@@ -537,16 +537,26 @@ function decorSVG(seaId, side) {
 function renderSeas(stats) {
   const box = document.getElementById("seas");
   const money = stats.totalValue - stats.spent;
-  box.innerHTML = SEAS.map((sea) => {
+  // ボタンは作り直さずに中身だけ変える（ピルが閉じるアニメーションが途切れないように）
+  if (box.children.length !== SEAS.length) {
+    box.innerHTML = SEAS.map((sea) => `<button type="button" class="sea" data-sea="${sea.id}" style="--sea:${sea.color}"></button>`).join("");
+  }
+  // 泡の出る順番：今の海から近い順に開き、遠い順に閉じる
+  const cur = Math.max(0, SEAS.findIndex((s) => s.id === stats.sea));
+  SEAS.forEach((sea, n) => {
+    const el = box.children[n];
+    const dist = Math.abs(n - cur);
+    el.style.setProperty("--do", dist * 70 + "ms");
+    el.style.setProperty("--dc", (SEAS.length - 1 - dist) * 45 + "ms");
+    el.style.setProperty("--ph", n * -0.7 + "s");
     const open = stats.seas.includes(sea.id);
     const current = stats.sea === sea.id;
     const can = !open && money >= sea.price;
-    return `<button type="button" class="sea${current ? " is-current" : ""}${open ? "" : " is-locked"}${can ? " is-buyable" : ""}"
-      data-sea="${sea.id}" style="--sea:${sea.color}" aria-pressed="${current}"
-      title="${sea.name}（${sea.sub}）${open ? "" : "：" + yen(sea.price) + "で開放"}">
-      <i></i><span>${sea.name}</span>${open ? "" : `<small><svg viewBox="0 0 16 16" aria-hidden="true"><rect x="3" y="7" width="10" height="8" rx="1.5"/><path d="M5 7V5a3 3 0 0 1 6 0v2"/></svg><b class="p-long">${yen(sea.price)}</b><b class="p-short">${yenShort(sea.price)}</b></small>`}
-    </button>`;
-  }).join("");
+    el.className = `sea${current ? " is-current" : ""}${open ? "" : " is-locked"}${can ? " is-buyable" : ""}`;
+    el.setAttribute("aria-pressed", current);
+    el.title = `${sea.name}（${sea.sub}）${open ? "" : "：" + yen(sea.price) + "で開放"}`;
+    el.innerHTML = `<i></i><span>${sea.name}</span>${current ? `<svg class="sea__chev" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 6l4 4 4-4"/></svg>` : ""}${open ? "" : `<small><svg viewBox="0 0 16 16" aria-hidden="true"><rect x="3" y="7" width="10" height="8" rx="1.5"/><path d="M5 7V5a3 3 0 0 1 6 0v2"/></svg><b class="p-long">${yen(sea.price)}</b><b class="p-short">${yenShort(sea.price)}</b></small>`}`;
+  });
   document.getElementById("money").textContent = yen(money);
   document.body.dataset.sea = stats.sea;
   document.getElementById("decorL").innerHTML = decorSVG(stats.sea, "left");

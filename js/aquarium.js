@@ -226,6 +226,7 @@ const Aquarium = (() => {
   // ---------- 水槽 ----------
 
   function renderTank() {
+    syncEmpty();
     syncBonus();
     // 飾り
     itemLayer.innerHTML = "";
@@ -880,8 +881,31 @@ const Aquarium = (() => {
   // いまのおなか（0〜1）：最後にえさを食べてから、少しずつ減る
   function fullness(now = Date.now()) {
     if (!stats.fullAt) stats.fullAt = now;
-    return Math.max(0, stats.full - (now - stats.fullAt) / (HUNGER_TIME * (1 + bonus().slow)));
+    const t = stats.emptyAt ? Math.min(now, stats.emptyAt) : now; // 魚がいない間は減らない
+    return Math.max(0, stats.full - (t - stats.fullAt) / (HUNGER_TIME * (1 + bonus().slow)));
   }
+  // 水槽が空のあいだは、おなかも「えさなしの時間」も止める
+  function syncEmpty(now = Date.now()) {
+    const empty = !stats.aquaFish.length;
+    let changed = false;
+    if (!stats.emptyRule) {
+      // 前のバージョンから：すでに空なら、最後のえさから止まっていたことにする
+      stats.emptyRule = 1;
+      if (empty) stats.emptyAt = Math.min(now, Math.max(stats.fedAt || now, stats.fullAt || 0));
+      changed = true;
+    } else if (empty && !stats.emptyAt) {
+      stats.emptyAt = now;
+      changed = true;
+    } else if (!empty && stats.emptyAt) {
+      const pause = Math.max(0, now - stats.emptyAt);
+      if (stats.fullAt) stats.fullAt += pause;
+      if (stats.fedAt) stats.fedAt += pause;
+      delete stats.emptyAt;
+      changed = true;
+    }
+    if (changed) save();
+  }
+
   function feedFull(amount) {
     const now = Date.now();
     accrue(now);
@@ -895,7 +919,8 @@ const Aquarium = (() => {
   // 死んでしまったときの知らせを返す（quiet なら自分では出さない）
   function starve(quiet = false, now = Date.now()) {
     if (!stats.fedAt) { stats.fedAt = now; stats.starved = 0; return ""; }
-    const k = Math.floor((now - stats.fedAt) / STARVE);
+    const t = stats.emptyAt ? Math.min(now, stats.emptyAt) : now;
+    const k = Math.floor((t - stats.fedAt) / STARVE);
     if (stats.starved >= k) return "";
     accrue(now);
     const dead = [];
@@ -914,6 +939,7 @@ const Aquarium = (() => {
       });
     }
     stats.dead += dead.length;
+    if (!stats.aquaFish.length) stats.emptyAt = Math.min(now, stats.fedAt + k * STARVE);
     save();
     if (!dead.length) return "";
     const names = dead.map((a) => `${fishData.find((f) => f.id === a.id).name}（${SIZES[a.s].name}）`);
@@ -1179,7 +1205,7 @@ const Aquarium = (() => {
   $("shopBtn").addEventListener("click", () => open("shop"));
 
   // ページを開いたときにも（水族館を開かなくても）確かめる
-  setTimeout(() => starve(), 0);
+  setTimeout(() => { syncEmpty(); starve(); }, 0);
 
   return { open, close };
 })();
