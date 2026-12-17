@@ -354,5 +354,30 @@ document.getElementById("result").addEventListener("click", (e) => {
   if (e.target.closest('[data-action="again"]')) startFishing();
 });
 
+// 下のドック：楕円の波。上のふちが ゆっくり波打つ（iOS 版と同じ）
+(function dockWave() {
+  const path = document.getElementById("dockPath");
+  if (!path) return;
+  const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const shape = (t) => {
+    let d = "M0,200";
+    for (let i = 0; i <= 60; i++) {
+      const x = i / 60, u = Math.abs(2 * x - 1);
+      // 楕円：まん中が高く、両はしは なめらかに細くなって消える
+      const h = 178 * Math.pow(Math.max(0, 1 - u * u), 1.2);
+      const k = x * Math.PI * 2;
+      const wave = 6 * Math.sin(k * 1.5 + t) + 2.5 * Math.sin(k * 3.2 - t * 1.3);
+      d += ` L${(x * 1000).toFixed(1)},${Math.min(200, 200 - h + wave * (h / 178)).toFixed(1)}`;
+    }
+    return d + " L1000,200 Z";
+  };
+  if (still) { path.setAttribute("d", shape(0)); return; }
+  const loop = (ms) => {
+    if (!document.body.classList.contains("is-playing")) path.setAttribute("d", shape(ms / 1000 * 0.9));
+    requestAnimationFrame(loop);
+  };
+  requestAnimationFrame(loop);
+})();
+
 load();
 showNotice("「釣りをする」を押してはじめよう。遊び方は「チュートリアル」へ。");
