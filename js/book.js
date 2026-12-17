@@ -24,12 +24,26 @@ const Book = (() => {
   const LAST = JUNK_FIRST + JUNK_PAGES; // 最後のページ（おわり）
   const SPREADS = Math.ceil((LAST + 1) / 2);
 
-  const SECTIONS = [
-    { label: "遊び方", page: 1 },
-    { label: "記録", page: 4 },
-    { label: "図鑑", page: FISH_FIRST },
-    { label: "がらくた", page: JUNK_FIRST },
-  ];
+  // 2冊の本：チュートリアル（遊び方・記録）と 図鑑（海ごと・がらくた）
+  const BOOKS = {
+    tuto: {
+      spreads: [0, Math.floor((FISH_FIRST - 1) / 2)],
+      tabs: [
+        { label: "遊び方", page: 1, color: "var(--turquoise)" },
+        { label: "記録", page: 4, color: "#2F9E6E" },
+      ],
+      cover: { kicker: "FISHING NOTE", title: "釣り手帳", sub: "遊び方・記録", cls: "" },
+    },
+    zukan: {
+      spreads: [Math.floor(FISH_FIRST / 2), SPREADS - 1],
+      tabs: [
+        ...SEAS.map((sea) => ({ label: sea.name, page: seaFirstPage(sea.id), color: sea.color })),
+        { label: "がらくた", page: JUNK_FIRST, color: "#8A7A5C" },
+      ],
+      cover: { kicker: "FISH ENCYCLOPEDIA", title: "魚図鑑", sub: "海ごとの魚・がらくた", cls: " cover--zukan" },
+    },
+  };
+  let mode = "tuto";
 
   let spread = 0;
   let busy = false;
@@ -50,19 +64,18 @@ const Book = (() => {
     return "";
   }
 
+  // ページ番号：図鑑は図鑑の最初のページを 1 として数える
   function folio(n) {
-    return `<p class="folio">${n}</p>`;
+    return `<p class="folio">${n >= FISH_FIRST ? n - FISH_FIRST + 1 : n}</p>`;
   }
 
   function menuPage() {
     return `
       <h2 class="ptitle">目次</h2>
       <ol class="toc">
-        ${SECTIONS.map((s) => `<li><button type="button" data-goto="${s.page}"><span>${s.label}</span><i></i><b>${s.page}</b></button></li>`).join("")}
+        ${BOOKS.tuto.tabs.map((s) => `<li><button type="button" data-goto="${s.page}"><span>${s.label}</span><i></i><b>${s.page}</b></button></li>`).join("")}
       </ol>
-      <ol class="toc toc--sub">
-        ${SEAS.map((sea) => `<li><button type="button" data-goto="${seaFirstPage(sea.id)}"><span style="color:${sea.color}">${sea.name}</span><i></i><b>${seaFirstPage(sea.id)}</b></button></li>`).join("")}
-      </ol>
+      <p class="pnote">魚の図鑑は、下の「図鑑」ボタンから。</p>
       <p class="pnote">ページの端をクリック、左右にドラッグ（スマホはスワイプ）、または ← → キーでめくれます。<br>Esc で本を閉じます。</p>
       <div class="stamp">釣り<br>手帳</div>`;
   }
@@ -86,7 +99,7 @@ const Book = (() => {
       </section>
       <section class="step">
         <h3><span>+</span>水族館とショップ</h3>
-        <p>釣った魚を20匹まで水槽に入れられます。ショップで買った飾りは、ドラッグで自由に置けます。水槽をクリックすると、ガラスをたたけます（魚がびっくりして、飾りのかげに隠れる魚も）。</p>
+        <p>釣った魚を20匹まで水槽に入れられます。水族館の「ショップ」で買った飾りは、ドラッグで自由に置けます。水槽をクリックすると、ガラスをたたけます（魚がびっくりして、飾りのかげに隠れる魚も）。</p>
         <p>魚を展示すると、お客さんの入館料がたまります（12時間分まで）。魚のおなかがすくと入館料が減り、26時間えさがないと死んでしまう魚も。1つの海の魚を全種類そろえると、入館料が +25%。水槽に置いた飾りにも、それぞれ効果があります（高い飾りほど強い）。モアイ像を置くと魚を30匹、クトゥルフの神殿なら40匹まで入れられます。</p>
         <p>魚の大きさは「小・中・大・特大」の4つ。ごくまれに、とても大きな「ヌシ」が釣れます。いらない魚は水族館で売れます（釣ったときの値段の10%）。</p>
         <p>上のバーでニックネームを決めると、「釣り免許証」が作られます。</p>
@@ -253,17 +266,19 @@ const Book = (() => {
   }
 
   function updateNav() {
-    book.querySelector("[data-flip='-1']").disabled = spread === 0;
-    book.querySelector("[data-flip='1']").disabled = spread === SPREADS - 1;
-    book.querySelectorAll(".book__tabs button").forEach((b) => {
-      const p = +b.dataset.goto;
-      b.classList.toggle("is-current", Math.floor(p / 2) === spread || (p === FISH_FIRST && spread * 2 >= FISH_FIRST && spread * 2 < JUNK_FIRST));
-    });
+    const [a, z] = BOOKS[mode].spreads;
+    book.querySelector("[data-flip='-1']").disabled = spread <= a;
+    book.querySelector("[data-flip='1']").disabled = spread >= z;
+    // 見開きの右ページまでに始まる、いちばん後ろのしおりが「今」
+    const tabs = [...book.querySelectorAll(".book__tabs button")];
+    const cur = tabs.filter((b) => +b.dataset.goto <= spread * 2 + 1).pop() || tabs[0];
+    tabs.forEach((b) => b.classList.toggle("is-current", b === cur));
   }
 
   // めくる
   function goSpread(n) {
-    n = Math.max(0, Math.min(SPREADS - 1, n));
+    const [a, z] = BOOKS[mode].spreads;
+    n = Math.max(a, Math.min(z, n));
     if (n === spread || busy) return;
     const fwd = n > spread;
     const leaf = document.createElement("div");
@@ -291,23 +306,28 @@ const Book = (() => {
 
   // ---------- 開く・閉じる ----------
 
-  function show() {
+  // m：開く本（"tuto" = チュートリアル、"zukan" = 図鑑）
+  function show(m = "tuto") {
     if (open) return;
     open = true;
-    spread = 0;
+    mode = BOOKS[m] ? m : "tuto";
+    spread = BOOKS[mode].spreads[0];
+    book.dataset.book = mode;
+    book.querySelector(".book__tabs").innerHTML = BOOKS[mode].tabs
+      .map((s) => `<button type="button" data-goto="${s.page}" style="background:${s.color}">${s.label}</button>`).join("");
     render();
     book.hidden = false;
     book.classList.add("is-closed", "is-opening");
     const cover = document.createElement("div");
     cover.className = "leaf leaf--fwd leaf--cover";
     cover.innerHTML = `
-      <div class="leaf__face cover">
-        <p class="cover__kicker">FISHING NOTE</p>
-        <h2 class="cover__title">釣り手帳</h2>
-        <div class="cover__fish">${fishSVG(fishData[0])}</div>
-        <p class="cover__sub">遊び方・記録・図鑑</p>
+      <div class="leaf__face cover${BOOKS[mode].cover.cls}">
+        <p class="cover__kicker">${BOOKS[mode].cover.kicker}</p>
+        <h2 class="cover__title">${BOOKS[mode].cover.title}</h2>
+        <div class="cover__fish">${fishSVG(mode === "zukan" ? fishData[fishData.length - 1] : fishData[0])}</div>
+        <p class="cover__sub">${BOOKS[mode].cover.sub}</p>
       </div>
-      <div class="leaf__face leaf__back page page--left">${page(0)}</div>`;
+      <div class="leaf__face leaf__back page page--left">${page(spread * 2)}</div>`;
     spreadEl.appendChild(cover);
     busy = true;
     requestAnimationFrame(() => requestAnimationFrame(() => {
@@ -434,13 +454,14 @@ const Book = (() => {
     if (e.key === "ArrowLeft") goSpread(spread - 1);
   });
 
+  // 下のドック：「図鑑」は図鑑のページ、「チュートリアル」は遊び方のページで開く
   $("bookBtn").addEventListener("click", () => {
-    if (!Game.playing) show();
+    if (!Game.playing) show("zukan");
+  });
+  $("tutoBtn").addEventListener("click", () => {
+    if (!Game.playing) show("tuto");
   });
 
-  // タブ
-  book.querySelector(".book__tabs").innerHTML = SECTIONS
-    .map((s) => `<button type="button" data-goto="${s.page}">${s.label}</button>`).join("");
 
   return { show, hide, refresh, openDetail: openDetailFor };
 })();
