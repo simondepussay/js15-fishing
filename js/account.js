@@ -170,9 +170,16 @@ const Account = (() => {
       box.querySelector("details").removeAttribute("open");
       License.open();
     }
-    if (e.target.closest("[data-reset]") && confirm("釣果・図鑑・記録をすべてリセットしますか？")) {
+    if (e.target.closest("[data-reset]")) {
       box.querySelector("details").removeAttribute("open");
-      reset();
+      ask({
+        kicker: "リセット",
+        title: "最初からやり直しますか？",
+        text: "釣った魚・図鑑・記録・水族館がすべて消えます。ニックネームと釣り免許証は残ります。",
+        ok: "リセットする",
+        cancel: "やめる",
+        danger: true,
+      }).then((yes) => { if (yes) reset(); });
     }
     if (e.target.closest("[data-login]")) app.loginRedirect({ scopes: [cfg.scope] });
     if (e.target.closest("[data-logout]")) app.logoutRedirect({ account: me });

@@ -1982,3 +1982,209 @@ body:not(.lamp-on) .decor .lamp { fill: #D5DDE0; }
     linear-gradient(135deg, #2D4FA0, #16285E);
 }
 body:has(.book:not([hidden])) .dock, body:has(.book:not([hidden])) .seas { opacity: 0; pointer-events: none; }
+
+/* ---------- 確認のパネル（confirm の代わり） ---------- */
+.ask {
+  position: fixed;
+  inset: 0;
+  z-index: 200;
+  display: grid;
+  place-items: center;
+  padding: 16px;
+  background: rgba(18, 50, 70, .35);
+  animation: ask-in .25s ease;
+}
+.ask.is-leaving { animation: ask-out .25s ease forwards; }
+@keyframes ask-in { from { opacity: 0; } }
+@keyframes ask-out { to { opacity: 0; } }
+.ask__card {
+  --c: var(--b-fill);
+  width: min(420px, 100%);
+  overflow: hidden;
+  border-radius: 26px;
+  background: #fff;
+  box-shadow: 0 24px 60px rgba(18, 50, 70, .25);
+  animation: ask-pop .5s cubic-bezier(.3, 1.6, .5, 1);
+}
+.ask.is-leaving .ask__card { animation: ask-shrink .25s ease forwards; }
+@keyframes ask-pop { from { scale: .8; opacity: 0; } }
+@keyframes ask-shrink { to { scale: .9; opacity: 0; } }
+.ask__body { padding: 20px 22px 22px; }
+.ask__kicker { margin: 0 0 2px; font-size: 12px; letter-spacing: .2em; color: var(--c); font-weight: bold; }
+.ask__title { margin: 0; font-size: 24px; color: var(--encre); }
+.ask__title small { margin-left: 8px; font-size: 13px; font-weight: normal; color: var(--gris); }
+.ask__text { margin: 10px 0 0; font-size: 14px; line-height: 1.6; color: var(--encre); }
+.ask__chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 14px 0 0; padding: 0; list-style: none; }
+.ask__chips li {
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--c) 12%, #fff);
+  color: color-mix(in srgb, var(--c) 75%, #000);
+  font-size: 12px;
+  font-weight: bold;
+}
+.ask__btns { display: flex; gap: 8px; margin-top: 18px; }
+.ask__btns button {
+  flex: 1;
+  padding: 12px 14px;
+  border: 0;
+  border-radius: 16px;
+  font: inherit;
+  font-weight: bold;
+  font-size: 14px;
+  cursor: pointer;
+  transition: transform .15s, filter .2s;
+}
+.ask__btns button:active { transform: scale(.97); }
+.ask__no { background: var(--b-soft); color: var(--b-ink); }
+.ask__yes { background: var(--c); color: #fff; }
+.ask__yes:hover { filter: brightness(.93); }
+.ask__card.is-danger { --c: var(--rouge); }
+
+/* 新しい海の絵：海の色・その海の飾り・まだ見ぬ魚のシルエット */
+.seaart {
+  position: relative;
+  height: 170px;
+  overflow: hidden;
+  background:
+    radial-gradient(ellipse at 50% -20%, rgba(255, 255, 255, .45), transparent 60%),
+    linear-gradient(color-mix(in srgb, var(--sea) 55%, #fff), var(--sea));
+}
+.seaart__l, .seaart__r { position: absolute; bottom: -4px; width: 46%; opacity: .95; }
+.seaart__l { left: -6%; }
+.seaart__r { right: -6%; }
+.seaart svg { display: block; width: 100%; height: auto; }
+.seaart__fish { position: absolute; inset: 18px 0 auto; display: flex; justify-content: center; gap: 14px; }
+.seaart__fish span {
+  width: 78px;
+  filter: brightness(0) invert(1);
+  opacity: .75;
+  animation: seaart-swim 3s ease-in-out calc(var(--i) * -1s) infinite alternate;
+}
+.seaart__fish span:nth-child(2) { width: 96px; margin-top: 30px; }
+@keyframes seaart-swim { from { translate: -6px -4px; } to { translate: 6px 4px; } }
+.seaart .sway { transform-box: fill-box; transform-origin: 50% 100%; animation: sway 4s ease-in-out infinite alternate; }
+.seaart .blink { animation: pika 1.6s ease-in-out infinite alternate; }
+@media (prefers-reduced-motion: reduce) { .seaart__fish span, .ask__card { animation: none; } }
+
+/* ==========================================================
+   海ごとのしかけ（ミニゲーム）
+   ========================================================== */
+.gimmick { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
+
+/* 港の海：船と引き波 */
+.boat {
+  position: absolute;
+  left: 0;
+  width: 150px;
+  animation: boat-go 1.6s cubic-bezier(.4, .1, .6, .9) forwards;
+}
+.boat svg { display: block; width: 100%; animation: boat-bob .5s ease-in-out infinite alternate; }
+.boat.is-left { animation-name: boat-back; }
+.boat.is-left svg { scale: -1 1; }
+@keyframes boat-go   { from { translate: -140px 0; } to { translate: calc(100vw + 30px) 0; } }
+@keyframes boat-back { from { translate: calc(100vw + 30px) 0; } to { translate: -140px 0; } }
+@keyframes boat-bob  { to { rotate: -3deg; translate: 0 2px; } }
+.wake { position: absolute; left: 0; top: 0; width: 0; height: 0; will-change: width, height, opacity; }
+.wake svg { display: block; width: 100%; height: 100%; overflow: visible; }
+.wake circle { fill: none; stroke: var(--turquoise); vector-effect: non-scaling-stroke; stroke-width: 5; opacity: .7; }
+.wake circle:nth-child(2) { stroke-width: 4; opacity: .45; }
+.wake circle:nth-child(3) { stroke-width: 3; opacity: .25; }
+.world.tension .wake circle { stroke: #BFF4F6; }
+.target.is-pushed .target__ring { animation: pushed .45s ease-out; }
+@keyframes pushed { 30% { box-shadow: 0 0 0 10px rgba(91, 199, 205, .35); } }
+
+/* 黒潮の沖：潮流の線 */
+.current { position: absolute; inset: 0; opacity: 0; transition: opacity .5s; }
+.world.is-current .current { opacity: 1; }
+.current i {
+  position: absolute;
+  left: 0;
+  width: var(--w);
+  height: 3px;
+  border-radius: 3px;
+  background: linear-gradient(90deg, transparent, rgba(35, 84, 165, .55));
+  animation: ryu .9s linear var(--d) infinite;
+}
+.world.tension .current i { background: linear-gradient(90deg, transparent, rgba(190, 225, 255, .6)); }
+@keyframes ryu { from { translate: -300px 0; } to { translate: calc(100vw + 300px) 0; } }
+.world.is-current .mizu { animation: ryu-mizu .6s linear infinite; }
+@keyframes ryu-mizu { to { background-position: 50px 0; } }
+
+/* 珊瑚の海：影の泡 */
+.shade {
+  position: absolute;
+  left: -35px;
+  top: -35px;
+  width: 70px;
+  height: 70px;
+  will-change: transform;
+}
+.shade svg { display: block; width: 100%; height: 100%; animation: shade-in .5s cubic-bezier(.3, 1.8, .5, 1); overflow: visible; }
+.shade svg > circle:first-child { fill: rgba(255, 255, 255, .14); stroke: rgba(255, 255, 255, .75); stroke-width: 2.5; }
+.shade__fish { fill: rgba(10, 20, 40, .65); animation: oyogu .5s ease-in-out infinite alternate; }
+.shade__shine { fill: rgba(255, 255, 255, .7); }
+.shade.is-pop svg { animation: shade-pop .45s ease-out forwards; }
+@keyframes shade-in { from { scale: 0; } }
+@keyframes shade-pop { 40% { scale: 1.35; opacity: .9; } to { scale: 1.6; opacity: 0; } }
+.pop--pop { color: #FF7A59; }
+.pop--pop strong { font-size: 26px; }
+/* ゲージの上限 50% */
+.gauge.is-capped .gauge__bar::after {
+  content: "";
+  position: absolute;
+  left: -2px;
+  right: -2px;
+  bottom: 50%;
+  height: 50%;
+  background: repeating-linear-gradient(-45deg, rgba(255, 122, 89, .55) 0 6px, transparent 6px 12px);
+  border-bottom: 3px solid #FF7A59;
+}
+
+/* 深海：まっくら。カーソルのまわりと、アンコウの光だけ明るい */
+.dark {
+  --mx: -999px; --my: -999px; --lx: -999px; --ly: -999px; --lr: 0px;
+  position: fixed;
+  inset: 0;
+  z-index: 15;
+  pointer-events: none;
+  background: #05071A;
+  -webkit-mask-image:
+    radial-gradient(circle at var(--mx) var(--my), transparent 0 80px, #000 170px),
+    radial-gradient(circle at var(--lx) var(--ly), transparent 0 calc(var(--lr) * .45), #000 var(--lr));
+  -webkit-mask-composite: source-in;
+          mask-image:
+    radial-gradient(circle at var(--mx) var(--my), transparent 0 80px, #000 170px),
+    radial-gradient(circle at var(--lx) var(--ly), transparent 0 calc(var(--lr) * .45), #000 var(--lr));
+          mask-composite: intersect;
+  opacity: .96;
+  animation: dark-in .8s ease;
+}
+@keyframes dark-in { from { opacity: 0; } }
+/* アンコウの光（暗やみの上に浮かぶ小さな光） */
+.lure {
+  --lk: 0;
+  position: fixed;
+  z-index: 16;
+  left: 0;
+  top: 0;
+  width: 14px;
+  height: 14px;
+  margin: -7px 0 0 -7px;
+  border-radius: 50%;
+  pointer-events: none;
+  background: #E9FFF6;
+  box-shadow: 0 0 12px 6px rgba(150, 255, 220, .8), 0 0 50px 20px rgba(120, 230, 255, .35);
+  opacity: var(--lk);
+}
+.ask__rule { display: block; margin-top: 10px; padding: 8px 12px; border-radius: 12px; background: var(--b-soft, #EEF7F8); font-size: 13px; line-height: 1.5; }
+.ask__rule b { display: block; color: var(--b-ink, #1F6F80); font-size: 12px; letter-spacing: .05em; }
+.rules { margin: 4px 0 0; padding: 0; list-style: none; font-size: 12px; line-height: 1.45; }
+.rules li { margin: 0 0 5px; }
+.rules b { display: block; font-size: 12px; }
+.rule { margin: 0 0 14px; padding: 10px 12px 8px; border-radius: 14px; background: color-mix(in srgb, var(--c) 9%, #fff); border-left: 4px solid var(--c); }
+.rule__art svg { display: block; width: 100%; max-width: 230px; height: auto; margin: 0 auto 4px; }
+.rule h3 { margin: 0 0 2px; font-size: 15px; color: var(--c); }
+.rule h3 small { margin-left: 8px; padding: 1px 8px; border-radius: 999px; background: var(--c); color: #fff; font-size: 11px; vertical-align: 2px; }
+.rule p { margin: 0; font-size: 12.5px; line-height: 1.55; }
+.rule .rule__lock { margin-top: 4px; font-size: 11px; opacity: .6; }

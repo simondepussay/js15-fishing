@@ -9,7 +9,7 @@ const Book = (() => {
   const modal = $("detail");
 
   const PER_PAGE = 2;
-  const FISH_FIRST = 6;
+  const FISH_FIRST = 8;
   // 図鑑は海ごとに、1ページ2匹
   const FISH_LIST = [];
   SEAS.forEach((sea) => {
@@ -30,7 +30,8 @@ const Book = (() => {
       spreads: [0, Math.floor((FISH_FIRST - 1) / 2)],
       tabs: [
         { label: "遊び方", page: 1, color: "var(--turquoise)" },
-        { label: "記録", page: 4, color: "#2F9E6E" },
+        { label: "海のしかけ", page: 4, color: "#2354A5" },
+        { label: "記録", page: 6, color: "#2F9E6E" },
       ],
       cover: { kicker: "FISHING NOTE", title: "釣り手帳", sub: "遊び方・記録", cls: "" },
     },
@@ -56,8 +57,10 @@ const Book = (() => {
     if (n === 1) return tuto1();
     if (n === 2) return tuto2();
     if (n === 3) return tuto3();
-    if (n === 4) return stats1();
-    if (n === 5) return stats2();
+    if (n === 4) return rules(["port", "kuroshio"], 1);
+    if (n === 5) return rules(["sango", "shinkai"], 2);
+    if (n === 6) return stats1();
+    if (n === 7) return stats2();
     if (n >= FISH_FIRST && n < JUNK_FIRST) return fishPage(n - FISH_FIRST);
     if (n >= JUNK_FIRST && n < LAST) return junkPage(n - JUNK_FIRST);
     if (n === LAST) return endPage();
@@ -152,6 +155,49 @@ const Book = (() => {
       ${folio(3)}`;
   }
 
+  // 海ごとのしかけ：1ページに2つの海
+  function rules(ids, k) {
+    const cards = ids.map((id) => {
+      const sea = SEAS.find((s) => s.id === id);
+      const r = SEA_RULE[id];
+      const open = stats.seas.includes(id);
+      return `
+      <section class="rule" style="--c:${sea.color}">
+        <div class="rule__art">${RULE_ART[id]}</div>
+        <h3>${sea.name}<small>${r.name}</small></h3>
+        <p>${r.text}</p>
+        ${open ? "" : `<p class="rule__lock">まだ開放していない海</p>`}
+      </section>`;
+    }).join("");
+    return `
+      <h2 class="ptitle">海のしかけ <small>${k} / 2</small></h2>
+      ${k === 1 ? `<p class="pnote">海ごとに、釣りのじゃまが ひとつあります。</p>` : ""}
+      ${cards}
+      ${folio(3 + k)}`;
+  }
+
+  // しかけの小さな絵
+  const RULE_ART = {
+    port: `<svg viewBox="0 0 200 70" aria-hidden="true">
+      <g fill="none" stroke="#5BC7CD" stroke-linecap="round"><circle cx="58" cy="22" r="20" stroke-width="3" opacity=".7"/><circle cx="58" cy="22" r="34" stroke-width="2.5" opacity=".45"/><circle cx="58" cy="22" r="48" stroke-width="2" opacity=".25"/></g>
+      <path d="M44 4 v12 M44 5 l12 10 h-12 Z" fill="#fff" stroke="#3E4A50" stroke-width="1.6"/><path d="M30 17 h48 l-6 7 h-36 Z" fill="#fff" stroke="#3E4A50" stroke-width="1.6"/>
+      <circle cx="150" cy="40" r="17" fill="rgba(91,199,205,.15)" stroke="#5BC7CD" stroke-width="2.5"/><path d="M118 40 h-14 M122 34 l-8 -5 M122 46 l-8 5" stroke="#5BC7CD" stroke-width="2.5" stroke-linecap="round"/></svg>`,
+    kuroshio: `<svg viewBox="0 0 200 70" aria-hidden="true">
+      <g stroke="#2354A5" stroke-width="2.5" stroke-linecap="round" opacity=".55"><path d="M10 16 h60"/><path d="M30 32 h80"/><path d="M6 50 h50"/><path d="M60 60 h40"/></g>
+      <circle cx="150" cy="36" r="17" fill="rgba(35,84,165,.12)" stroke="#2354A5" stroke-width="2.5"/><path d="M114 30 l10 6 -10 6 M104 30 l10 6 -10 6" fill="none" stroke="#2354A5" stroke-width="2.5" stroke-linejoin="round"/>
+      <text x="178" y="16" font-size="13" font-weight="bold" fill="#C2185B" text-anchor="end">+20%</text></svg>`,
+    sango: `<svg viewBox="0 0 200 70" aria-hidden="true">
+      <circle cx="100" cy="36" r="17" fill="rgba(226,68,62,.2)" stroke="#E2443E" stroke-width="3"/>
+      <g fill="rgba(255,255,255,.6)" stroke="#FF7A59" stroke-width="2"><circle cx="58" cy="30" r="11"/><circle cx="140" cy="22" r="11"/><circle cx="128" cy="58" r="9"/></g>
+      <g fill="rgba(10,20,40,.55)"><ellipse cx="58" cy="31" rx="6" ry="3"/><ellipse cx="140" cy="23" rx="6" ry="3"/><ellipse cx="128" cy="58" rx="5" ry="2.5"/></g>
+      <path d="M100 6 a30 30 0 0 1 30 30" fill="none" stroke="#FF7A59" stroke-width="1.5" stroke-dasharray="3 4"/></svg>`,
+    shinkai: `<svg viewBox="0 0 200 70" aria-hidden="true">
+      <rect width="200" height="70" rx="10" fill="#0B0E2A"/>
+      <defs><radialGradient id="rg-l"><stop offset="0" stop-color="#C9C6F2"/><stop offset="1" stop-color="#C9C6F2" stop-opacity="0"/></radialGradient></defs>
+      <circle cx="72" cy="36" r="30" fill="url(#rg-l)" opacity=".8"/><path d="M68 32 l10 4 -5 2 4 6 -3 2 -4 -6 -4 3 Z" fill="#fff"/>
+      <circle cx="150" cy="26" r="4" fill="#E9FFF6"/><circle cx="150" cy="26" r="12" fill="rgba(150,255,220,.35)"/><path d="M150 30 q-6 14 -20 18" fill="none" stroke="#3A3F70" stroke-width="2"/></svg>`,
+  };
+
   function stats1() {
     const total = fishData.reduce((n, f) => n + (catches[f.id] || 0), 0);
     const found = fishData.filter((f) => catches[f.id]).length;
@@ -169,7 +215,7 @@ const Book = (() => {
         <div><dt>PERFECT 合計</dt><dd>${stats.perfects}</dd></div>
         <div><dt>1回の最多 PERFECT</dt><dd>${stats.bestPerfects}</dd></div>
       </dl>
-      ${folio(4)}`;
+      ${folio(6)}`;
   }
 
   function stats2() {
@@ -188,7 +234,7 @@ const Book = (() => {
       </ul>
       <h2 class="ptitle ptitle--sub">最近の釣果</h2>
       <ul class="log">${log}</ul>
-      ${folio(5)}`;
+      ${folio(7)}`;
   }
 
   function fishPage(i) {
