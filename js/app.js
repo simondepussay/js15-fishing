@@ -1,0 +1,330 @@
+// 釣りの本体：fish() と reset()
+
+const SAVE_KEY = "js15-fishing-v1";
+
+// 魚のidをキー、獲得数を値とするオブジェクト
+let catches = {};
+// 記録（本の「記録」ページで使う）
+let stats = newStats();
+
+function newStats() {
+  return {
+    totalValue: 0,  // 総額
+    fights: 0,      // 挑戦した回数
+    landed: 0,      // 魚が釣れた回数
+    perfects: 0,    // PERFECT の合計
+    bestPerfects: 0,
+    junk: {},       // がらくた id → 個数
+    best: {},       // 魚 id → 最大サイズ
+    first: {},      // 魚 id → はじめて釣った日
+    log: [],        // 最近の釣果
+    spent: 0,       // 海の開放に使ったお金
+    seas: ["port"], // 開放した海
+    sea: "port",    // いまの海
+    aquaFish: [],   // 水槽の魚 { id, s }（s = サイズの段階）、最大20
+    bag: {},        // 持っている魚：id → サイズ段階ごとの [匹数, 釣ったときの値段の合計]
+    sold: 0,        // 魚を売って得たお金
+    bestCatch: null, // いちばんの大物 { id, size, s, value }
+    nickname: "",   // ニックネーム（釣り免許証）
+    licenseNo: "",
+    licenseDate: "",
+    aquaItems: [],  // 水槽の飾り { uid, id, x, y, flip, placed }
+    full: 0.6,      // 水槽の魚のおなか（0〜1）。fullAt から24時間でからっぽになる
+    fullAt: 0,
+    gate: 0,        // たまっている入館料（まだ受け取っていない）
+    gateAt: 0,      // 入館料を最後に計算した時刻
+    gateEarned: 0,  // 受け取った入館料の合計
+    fedAt: 0,       // 最後に魚がえさを食べた時刻
+    starved: 0,     // そのあと、26時間ごとの「死んでしまうか」をもう何回決めたか
+    dead: 0,        // 死んでしまった魚の数
+    graves: [],     // 水槽の下のお墓（十字架）{ uid, id, s, x }。クリックすると消える
+  };
+}
+
+// サイズの段階：小・中・大・特大・ヌシ（ヌシはとても大きく、とてもまれ）
+const SIZES = [
+  { name: "小",   p: 0.30,  from: 0,    to: 0.25, mult: 0.7, tank: 0.75 },
+  { name: "中",   p: 0.40,  from: 0.25, to: 0.55, mult: 1,   tank: 0.9 },
+  { name: "大",   p: 0.22,  from: 0.55, to: 0.85, mult: 1.5, tank: 1.05 },
+  { name: "特大", p: 0.075, from: 0.85, to: 1,    mult: 2.5, tank: 1.25 },
+  { name: "ヌシ", p: 0.005, from: 1.6,  to: 2.2,  mult: 10,  tank: 1.8 }, // 最大サイズの 1.6〜2.2 倍
+];
+
+function rollSize() {
+  let r = Math.random();
+  for (let i = 0; i < SIZES.length; i++) {
+    if (r < SIZES[i].p) return i;
+    r -= SIZES[i].p;
+  }
+  return 1;
+}
+
+// 持っている魚（サイズ段階ごと）
+function bagOf(id) {
+  if (!stats.bag[id]) stats.bag[id] = SIZES.map(() => [0, 0]);
+  return stats.bag[id];
+}
+function owned(id) {
+  return stats.bag[id] ? stats.bag[id].reduce((a, b) => a + b[0], 0) : 0;
+}
+function inTank(id, s) {
+  return stats.aquaFish.filter((f) => f.id === id && (s == null || f.s === s)).length;
+}
+// 売値：釣ったときの値段（その段階の平均）の 10%
+function sellPrice(id, s) {
+  const [n, sum] = bagOf(id)[s];
+  return n ? Math.max(1, Math.round(sum / n / 10)) : 0;
+}
+function sellFish(id, s) {
+  const b = bagOf(id)[s];
+  if (b[0] - inTank(id, s) <= 0) return 0;
+  const price = sellPrice(id, s);
+  b[1] -= price * 10;
+  b[0] -= 1;
+  if (b[0] === 0) b[1] = 0;
+  stats.sold += price;
+  return price;
+}
+
+// fishingPool からランダムに1匹
+function drawFromPool() {
+  const index = Math.floor(Math.random() * fishingPool.length);
+  return fishingPool[index];
+}
+
+// PERFECT はレアな魚の「重み」を少しずつ上げる（上限 10 回分）
+// 10 回で：アンコモン ×1.3、レア ×1.8、レジェンド ×2.2。コモンは変わらない
+const PERFECT_BOOST = { COMMON: 0, UNCOMMON: 0.03, RARE: 0.08, LEGENDARY: 0.12 };
+function weightOf(f, perfects) {
+  const b = Math.min(perfects, 10);
+  return 1 + PERFECT_BOOST[f.rarity] * b;
+}
+
+// 重みつきで1匹えらぶ（fishingPool にはコモンが多く入っている）
+function drawWeighted(perfects) {
+  let total = 0;
+  for (const f of fishingPool) total += weightOf(f, perfects);
+  let r = Math.random() * total;
+  for (const f of fishingPool) {
+    r -= weightOf(f, perfects);
+    if (r <= 0) return f;
+  }
+  return fishingPool[fishingPool.length - 1];
+}
+
+// レア以上が出る確率（表示用）
+function rareChance(perfects) {
+  let total = 0, rare = 0;
+  for (const f of fishingPool) {
+    const w = weightOf(f, perfects);
+    total += w;
+    if (RARITY[f.rarity].stars >= 3) rare += w;
+  }
+  return rare / total;
+}
+
+// 「釣りをする」：1匹釣る
+function fish(perfects = 0) {
+  const caught = perfects > 0 ? drawWeighted(perfects) : drawFromPool();
+
+  // 獲得数をふやす（はじめてなら 1）
+  if (catches[caught.id]) {
+    catches[caught.id] = catches[caught.id] + 1;
+  } else {
+    catches[caught.id] = 1;
+    stats.first[caught.id] = new Date().toISOString().slice(0, 10);
+  }
+
+  // サイズ（5段階）と価値
+  const [min, max] = caught.size;
+  const s = rollSize();
+  const k = SIZES[s];
+  const t = k.from + (k.to - k.from) * Math.random();
+  const size = Math.round(s === 4 ? max * t : min + (max - min) * t);
+  const value = Math.round(caught.value * k.mult * (0.9 + 0.2 * Math.random()) * (1 + 0.05 * Math.min(perfects, 10)));
+
+  stats.totalValue += value;
+  stats.landed++;
+  const b = bagOf(caught.id)[s];
+  b[0] += 1;
+  b[1] += value;
+  if (!stats.best[caught.id] || size > stats.best[caught.id]) stats.best[caught.id] = size;
+  if (!stats.bestCatch || value > stats.bestCatch.value) stats.bestCatch = { id: caught.id, size, s, value };
+  addLog(caught.name, size, value);
+
+  renderResult(caught, catches[caught.id], { size, value, perfects, sizeClass: s });
+  renderCollection(catches, openDetail);
+  showNotice(`${s === 4 ? "ヌシだ！ " : ""}${caught.name}（${size} cm・${k.name}）が釣れた！ ${yen(value)}`);
+  save();
+  return caught;
+}
+
+// ゲージが0になったとき：がらくた
+function fishJunk(perfects = 0) {
+  const junk = junkData[Math.floor(Math.random() * junkData.length)];
+  stats.junk[junk.id] = (stats.junk[junk.id] || 0) + 1;
+  stats.totalValue += junk.value;
+  addLog(junk.name, null, junk.value);
+
+  renderResult(junk, stats.junk[junk.id], { junk: true, value: junk.value, perfects });
+  renderCollection(catches, openDetail);
+  showNotice(`魚に逃げられた……。${junk.name}が釣れた。`);
+  save();
+}
+
+function addLog(name, size, value) {
+  stats.log.unshift({ name, size, value, at: Date.now() });
+  stats.log = stats.log.slice(0, 8);
+}
+
+// 「リセット」：釣果と図鑑を初期状態に戻す
+function reset() {
+  catches = {};
+  const id = identityOf(stats); // ニックネームと免許証はアカウントのものなので、リセットしても残す
+  stats = Object.assign(newStats(), id);
+  renderResult(null);
+  setSea("port");
+  showNotice("釣果と図鑑をリセットしました。");
+  save();
+}
+
+// ---------- 海 ----------
+
+function money() {
+  return stats.totalValue + stats.sold + stats.gateEarned - stats.spent;
+}
+
+function setSea(id) {
+  stats.sea = id;
+  buildPool(id);
+  renderCollection(catches, openDetail);
+}
+
+function pickSea(id) {
+  if (Game.playing) return;
+  const sea = SEAS.find((s) => s.id === id);
+  if (stats.seas.includes(id)) {
+    if (stats.sea === id) return;
+    setSea(id);
+    renderResult(null);
+    showNotice(`${sea.name}へ移動しました。`);
+    save();
+    return;
+  }
+  if (money() < sea.price) {
+    showNotice(`${sea.name}の開放には ${yen(sea.price)} 必要です（あと ${yen(sea.price - money())}）。`);
+    return;
+  }
+  if (!confirm(`${yen(sea.price)} を使って「${sea.name}」を開放しますか？`)) return;
+  stats.spent += sea.price;
+  stats.seas.push(id);
+  setSea(id);
+  renderResult(null);
+  showNotice(`${sea.name}を開放しました！ 新しい魚が待っています。`);
+  save();
+}
+
+document.getElementById("seas").addEventListener("click", (e) => {
+  const b = e.target.closest("[data-sea]");
+  if (b) pickSea(b.dataset.sea);
+});
+
+// ---------- 保存（ブラウザ） ----------
+
+// ニックネームと釣り免許証はアカウントに保存する（ブラウザには保存しない）
+const IDENTITY = ["nickname", "licenseNo", "licenseDate"];
+
+function identityOf(st) {
+  const id = {};
+  IDENTITY.forEach((k) => { if (st && st[k]) id[k] = st[k]; });
+  return id;
+}
+
+// ブラウザ用：ニックネームと免許証を取りのぞいて保存
+function storeLocal(data) {
+  const st = Object.assign({}, data.stats);
+  IDENTITY.forEach((k) => delete st[k]);
+  localStorage.setItem(SAVE_KEY, JSON.stringify(Object.assign({}, data, { stats: st })));
+}
+
+function save() {
+  const data = { catches, stats, savedAt: Date.now() };
+  storeLocal(data);
+  if (typeof Account !== "undefined") Account.push(data);
+}
+
+function load(data) {
+  if (!data) {
+    try { data = JSON.parse(localStorage.getItem(SAVE_KEY)); } catch (e) { data = null; }
+  }
+  catches = (data && data.catches) || {};
+  stats = Object.assign(newStats(), (data && data.stats) || {});
+  migrate();
+  if (!stats.seas.includes(stats.sea)) stats.sea = "port";
+  setSea(stats.sea);
+  if (typeof Account !== "undefined") Account.refresh();
+}
+
+// 古い記録（サイズ段階がないころ）を新しい形に
+function migrate() {
+  fishData.forEach((f) => {
+    const n = catches[f.id] || 0;
+    if (n && !stats.bag[f.id]) {
+      bagOf(f.id)[1] = [n, n * f.value]; // 「中」として持っていたことにする
+    }
+  });
+  stats.aquaFish = stats.aquaFish
+    .map((x) => (typeof x === "string" ? { id: x, s: 1 } : x))
+    .filter((x) => x && fishData.some((f) => f.id === x.id));
+  // 持っている数より多く水槽にいたら減らす
+  const seen = {};
+  stats.aquaFish = stats.aquaFish.filter((x) => {
+    const key = x.id + ":" + x.s;
+    seen[key] = (seen[key] || 0) + 1;
+    return seen[key] <= bagOf(x.id)[x.s][0];
+  });
+  if (!stats.bestCatch) {
+    let top = null;
+    Object.keys(stats.best).forEach((id) => {
+      const f = fishData.find((x) => x.id === id);
+      if (f && (!top || f.value > top.value)) top = { id, size: stats.best[id], s: null, value: f.value };
+    });
+    stats.bestCatch = top;
+  }
+}
+
+// ---------- ボタン ----------
+
+function startFishing() {
+  if (Game.playing) return;
+  renderResult(null);
+  stats.fights++;
+  document.body.classList.add("is-playing");
+  Game.start({
+    onLand(perfects) {
+      document.body.classList.remove("is-playing");
+      fish(perfects);
+    },
+    onLose(perfects) {
+      document.body.classList.remove("is-playing");
+      fishJunk(perfects);
+    },
+    onCancel() {
+      document.body.classList.remove("is-playing");
+      showNotice("釣りをやめました。");
+    },
+  });
+}
+
+document.getElementById("fishBtn").addEventListener("click", startFishing);
+
+// 釣りの途中でやめる（何も釣れない）
+document.getElementById("quitBtn").addEventListener("click", () => Game.cancel());
+
+
+document.getElementById("result").addEventListener("click", (e) => {
+  if (e.target.closest('[data-action="again"]')) startFishing();
+});
+
+load();
+showNotice("「釣りをする」を押してはじめよう。遊び方は本の中。");

@@ -1,5 +1,22 @@
 # 釣りシミュレーター
 
+JS15 の課題「釣りシミュレーター」を、ミニゲーム付きの釣りゲームに広げたものです。
+
+**遊ぶ：** https://tsurigame.simondepussay.com
+
+- 円をマウスで追いかけて、ゲージをためて釣る（GOOD / PERFECT）
+- 4つの海（港の海・黒潮の沖・珊瑚の海・深海）、30種類の魚、5つのサイズ
+- 本（遊び方・記録・図鑑）、釣り免許証
+- 水族館：魚の行動（群れ・隠れる・昼と夜）、えさ、入館料、飾りの効果
+- GitHub / Microsoft アカウントでログインすると、記録がクラウドに保存される
+
+構成：HTML・CSS・JavaScript（フレームワークなし）、Azure Static Web Apps、
+保存用 API は Azure Functions（`api/save`）＋ Table Storage。
+
+---
+
+## 元の課題
+
 配布されたHTML・CSS・魚データ・表示処理を使い、JavaScriptで釣り機能を完成させる。
 
 ## 仕様

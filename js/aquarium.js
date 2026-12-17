@@ -1,0 +1,1185 @@
+// 水族館とショップ
+// ・釣った魚を最大20匹まで水槽に入れる（サイズごと）。いらない魚は売れる（釣ったときの値段の10%）
+// ・ショップで飾りを買い、水槽の中に自由に置く（値段はどんどん高くなる）
+
+const AQUA_MAX = 20;
+
+// 値段は 300 × 3^n（2けたに丸める）
+const SHOP_ITEMS = [
+  { id: "mizukusa", name: "水草" },
+  { id: "kaigara",  name: "貝がら" },
+  { id: "hitode",   name: "ヒトデ" },
+  { id: "iwa",      name: "岩" },
+  { id: "sango",    name: "サンゴ" },
+  { id: "tsubo",    name: "つぼ" },
+  { id: "takara",   name: "宝箱" },
+  { id: "chinbotsu", name: "沈没船" },
+  { id: "torii",    name: "海の鳥居" },
+  { id: "sensui",   name: "潜水艦" },
+  { id: "moai",     name: "モアイ像" },
+  { id: "kutulu",   name: "クトゥルフの神殿" },
+].map((item, n) => {
+  const raw = 300 * Math.pow(3, n);
+  const p = Math.pow(10, Math.floor(Math.log10(raw)) - 1);
+  return Object.assign(item, { price: Math.round(raw / p) * p, w: [70, 54, 54, 110, 100, 80, 100, 220, 170, 200, 130, 220][n] });
+});
+
+// 魚ごとのくらし方
+// zone: 泳ぐ高さ（0 = 水面の近く / 1 = 砂の上）　school: 同じ魚どうしで群れる
+// hide: 飾りのかげに隠れる　bottom: ときどき砂の上で休む　pace: 泳ぐ速さ　puff: たたくとふくらむ
+// die: えさなしで26時間たつごとに死んでしまう確率（2回目は2倍、3回目は3倍…）
+// night: 夜に元気になる（昼はのんびり）　rise: 夜は上の方へ上がる　glow: 夜に光る
+// それ以外の魚は、夜になると下の方でゆっくり休む
+const HABITS = {
+  maaji:          { zone: [0.25, 0.55], school: true, die: 0.12 },
+  maiwashi:       { zone: [0.05, 0.35], school: true, pace: 1.2, die: 0.25 },
+  kasago:         { zone: [0.75, 1],    hide: true, bottom: true, pace: 0.5, die: 0.05, night: true },
+  mahaze:         { zone: [0.85, 1],    bottom: true, pace: 0.6, die: 0.06 },
+  madai:          { zone: [0.4, 0.75], die: 0.1 },
+  suzuki:         { zone: [0.25, 0.6], die: 0.08 },
+  kawahagi:       { zone: [0.5, 0.85],  hide: true, pace: 0.7, die: 0.1 },
+  mejina:         { zone: [0.35, 0.7],  hide: true, die: 0.08 },
+  hirame:         { zone: [0.92, 1],    bottom: true, pace: 0.5, die: 0.06 },
+  katsuo:         { zone: [0.1, 0.45],  school: true, pace: 1.4, die: 0.2 },
+  manbou:         { zone: [0.05, 0.4],  pace: 0.5, die: 0.2 },
+  ryugu:          { zone: [0.3, 0.6],   pace: 0.4, die: 0.25 },
+  harisenbon:     { zone: [0.5, 0.85],  hide: true, pace: 0.6, puff: true, die: 0.06, night: true },
+  shiira:         { zone: [0, 0.3],     pace: 1.3, die: 0.15 },
+  kihada:         { zone: [0.1, 0.45],  school: true, pace: 1.4, die: 0.2 },
+  rouninaji:      { zone: [0.3, 0.7],   pace: 1.1, die: 0.08 },
+  bashoukajiki:   { zone: [0, 0.35],    pace: 1.5, die: 0.2 },
+  manta:          { zone: [0.1, 0.45],  pace: 0.6, die: 0.15 },
+  kakurekumanomi: { zone: [0.55, 0.9],  hide: true, school: true, pace: 0.8, die: 0.12 },
+  minamihakofugu: { zone: [0.5, 0.85],  pace: 0.5, die: 0.1 },
+  nanyouhagi:     { zone: [0.35, 0.7],  school: true, die: 0.12 },
+  tsunodashi:     { zone: [0.4, 0.75], die: 0.15 },
+  nishikiyakko:   { zone: [0.55, 0.9],  hide: true, die: 0.15, night: true },
+  jinbeezame:     { zone: [0.1, 0.45],  pace: 0.45, die: 0.1 },
+  hadakaiwashi:   { zone: [0.55, 0.85], school: true, pace: 1.1, die: 0.2, night: true, rise: true, glow: true },
+  houraieso:      { zone: [0.7, 0.95],  pace: 0.6, die: 0.05, night: true, glow: true },
+  demenigisu:     { zone: [0.65, 0.9],  pace: 0.4, die: 0.08, night: true },
+  mitsukurizame:  { zone: [0.75, 1],    pace: 0.6, die: 0.05, night: true },
+  chouchinankou:  { zone: [0.85, 1],    bottom: true, pace: 0.3, die: 0.03, night: true, glow: true },
+  coelacanth:     { zone: [0.8, 1],     hide: true, pace: 0.4, die: 0.04, night: true },
+};
+const HABIT_DEFAULT = { zone: [0.15, 0.75], die: 0.1 };
+// 水族館のくらし：おなか・入館料・セット
+const HOUR = 3600 * 1000;
+const HUNGER_TIME = 24 * HOUR; // おなかいっぱいから、からっぽになるまで
+const GATE_RATE = 0.04;        // 入館料：1時間に、展示している魚の値打ちの 4%
+const GATE_MAX = 12 * HOUR;    // 入館料がたまるのは12時間分まで
+const SET_BONUS = 0.25;        // セット（1つの海の魚を全種類）1つにつき +25%
+// えさ1つぶで増えるおなか = PELLET_REF ÷ 水槽の魚の体長の合計（cm）
+// 例：30 cm の魚が10匹（合計300 cm）なら 1つぶ +4%。大きな魚がいるほど、たくさんえさがいる
+const PELLET_REF = 12;
+const STARVE = 26 * HOUR;      // えさなしでこれだけたつごとに、魚が死んでしまうことがある
+
+// 飾りの効果：水槽に置いてある飾りだけ。同じ飾りは3つまで効果が重なる
+// cap: 入館料をためられる量　rate: 入館料のたまる速さ　live: えさなしでも死ににくい
+// slow: おなかが減るのがゆっくり　pellet: えさ1つぶのおなか
+const ITEM_BONUS = {
+  mizukusa:  { cap: 0.01 },
+  kaigara:   { rate: 0.02 },
+  hitode:    { live: 0.02 },
+  iwa:       { cap: 0.2 },
+  sango:     { slow: 0.1 },
+  tsubo:     { rate: 0.2 },
+  takara:    { pellet: 0.3 },
+  chinbotsu: { live: 0.3 },
+  torii:     { rate: 0.5 },
+  sensui:    { cap: 1 },
+  moai:      { tank: 30 },
+  kutulu:    { tank: 40 },
+};
+const BONUS_MAX_SAME = 3;
+const BONUS_TEXT = {
+  cap: (v) => `ためられる入館料 +${v}%`,
+  rate: (v) => `入館料の速さ +${v}%`,
+  live: (v) => `えさなしで生き残る +${v}%`,
+  slow: (v) => `おなかが減りにくい +${v}%`,
+  pellet: (v) => `えさ1つぶ +${v}%`,
+  tank: (v) => `水槽の魚 ${v}匹まで`,
+};
+function bonusText(b) {
+  return Object.keys(BONUS_TEXT).filter((k) => b[k] && !(k === "tank" && b[k] <= AQUA_MAX))
+    .map((k) => BONUS_TEXT[k](k === "tank" ? b[k] : Math.round(b[k] * 100))).join("・");
+}
+
+// 魚が隠れられる飾り
+const COVERS = ["mizukusa", "iwa", "sango", "tsubo", "takara", "chinbotsu", "sensui", "moai", "kutulu"];
+
+function itemSVG(id) {
+  const art = {
+    mizukusa: `<g class="sway"><path d="M50,120 C38,90 58,70 46,30 C70,64 56,92 62,120 Z" fill="#3DA684"/></g>
+      <g class="sway"><path d="M66,120 C70,96 56,78 66,50 C84,80 76,100 80,120 Z" fill="#5FC79B"/></g>
+      <g class="sway"><path d="M34,120 C30,104 22,92 28,70 C44,92 40,106 46,120 Z" fill="#2E8C6E"/></g>`,
+    kaigara: `<path d="M20,110 C20,70 100,70 100,110 Z" fill="#FFD6C9" stroke="#E79C88" stroke-width="3"/>
+      ${[30, 45, 60, 75, 90].map((x) => `<path d="M60,112 L${x},78" stroke="#E79C88" stroke-width="2.5"/>`).join("")}
+      <rect x="48" y="106" width="24" height="10" rx="4" fill="#E79C88"/>`,
+    hitode: `<path d="M60,48 l10,26 l28,2 l-22,18 l8,26 l-24,-15 l-24,15 l8,-26 l-22,-18 l28,-2 Z" fill="#FF8C42" stroke="#D8692A" stroke-width="3" stroke-linejoin="round"/>
+      ${[[60, 64], [78, 80], [70, 100], [50, 100], [42, 80]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="2.5" fill="#FFD3A8"/>`).join("")}`,
+    iwa: `<path d="M8,120 C10,90 30,66 56,64 C80,52 106,70 112,96 C116,108 114,116 112,120 Z" fill="#7D8C99"/>
+      <path d="M30,84 C44,72 58,70 70,74 C58,80 46,86 36,98 Z" fill="#9FAEB9"/>
+      <path d="M70,120 C76,100 92,90 108,96 C112,108 112,116 112,120 Z" fill="#65737F"/>`,
+    sango: `<g class="sway"><path d="M60,118 V80 M60,92 L36,62 M36,62 L28,40 M36,62 L46,40 M60,82 L84,52 M84,52 L80,30 M84,52 L100,40" fill="none" stroke="#FF6F91" stroke-width="9" stroke-linecap="round"/></g>
+      <ellipse cx="60" cy="116" rx="24" ry="6" fill="#E85A7E"/>`,
+    tsubo: `<path d="M44,30 h32 v10 q22,14 22,42 q0,30 -18,36 h-40 q-18,-6 -18,-36 q0,-28 22,-42 Z" fill="#C8875A" stroke="#8E5A36" stroke-width="3"/>
+      <path d="M30,74 h60 M32,90 h56" stroke="#8E5A36" stroke-width="3"/><ellipse cx="60" cy="30" rx="18" ry="5" fill="#5A3A22"/>`,
+    takara: `<rect x="16" y="64" width="88" height="52" rx="4" fill="#A0622D" stroke="#6E3F18" stroke-width="3"/>
+      <path d="M16,64 C16,36 104,36 104,64 Z" fill="#B8733A" stroke="#6E3F18" stroke-width="3"/>
+      <path d="M16,64 h88 M36,46 V116 M84,46 V116" stroke="#E8B84A" stroke-width="5"/>
+      <rect x="52" y="60" width="16" height="18" rx="3" fill="#E8B84A"/>
+      <circle cx="30" cy="62" r="5" fill="#FFE27A"/><circle cx="92" cy="60" r="4" fill="#FFE27A"/><circle cx="60" cy="52" r="5" fill="#FFE27A"/>`,
+    chinbotsu: `<g transform="rotate(-8 60 90)">
+      <path d="M6,82 h108 l-16,32 h-80 Z" fill="#6B4A32" stroke="#4A3120" stroke-width="2"/>
+      <path d="M6,82 h108" stroke="#8A6446" stroke-width="5"/>
+      ${[24, 44, 64, 84].map((x) => `<circle cx="${x}" cy="96" r="4" fill="#2A3A4F"/>`).join("")}
+      <path d="M50,82 V30 M50,40 h26 M76,40 l-6,30" stroke="#4A3120" stroke-width="3" fill="none"/>
+      <path d="M52,42 q20,12 16,30 L52,70 Z" fill="#E9E1CF" opacity=".8"/>
+      <path d="M90,82 V54 l-8,-6" stroke="#4A3120" stroke-width="3" fill="none"/></g>
+      <path d="M0,118 q30,-8 60,-2 t60,0 V120 H0 Z" fill="#D9B877"/>`,
+    torii: `<path d="M14,30 q46,-14 92,0 l-4,10 q-42,-10 -84,0 Z" fill="#E2443E"/>
+      <rect x="20" y="44" width="80" height="8" fill="#E2443E"/><rect x="54" y="38" width="12" height="14" fill="#E2443E"/>
+      <rect x="28" y="40" width="10" height="80" fill="#E2443E"/><rect x="82" y="40" width="10" height="80" fill="#E2443E"/>
+      <path d="M14,28 q46,-14 92,0" stroke="#3E4A50" stroke-width="4" fill="none"/>
+      <rect x="26" y="112" width="14" height="8" fill="#3E4A50"/><rect x="80" y="112" width="14" height="8" fill="#3E4A50"/>`,
+    sensui: `<ellipse cx="60" cy="78" rx="52" ry="22" fill="#F2C230" stroke="#B38A12" stroke-width="3"/>
+      <rect x="44" y="40" width="28" height="22" rx="6" fill="#F2C230" stroke="#B38A12" stroke-width="3"/>
+      <path d="M58,40 V26 h10" stroke="#3E4A50" stroke-width="3" fill="none"/>
+      ${[38, 60, 82].map((x) => `<circle cx="${x}" cy="78" r="7" fill="#9FD4F5" stroke="#B38A12" stroke-width="2.5"/>`).join("")}
+      <path d="M112,78 l10,-10 v20 Z" fill="#3E4A50"/><path d="M60,100 v8 h-14" stroke="#B38A12" stroke-width="3" fill="none"/>`,
+    moai: `<rect x="42" y="2" width="38" height="11" rx="5" fill="#B5654A"/>
+      <path d="M38,118 L36,58 C34,28 44,12 61,12 C78,12 86,28 84,48 L86,118 Z" fill="#8E9A9C" stroke="#5E6A6C" stroke-width="3"/>
+      <path d="M42,44 H82" stroke="#5E6A6C" stroke-width="6" stroke-linecap="round"/>
+      <rect x="46" y="48" width="12" height="7" rx="3" fill="#4C5759"/><rect x="68" y="48" width="12" height="7" rx="3" fill="#4C5759"/>
+      <path d="M62,48 L72,78 H58 Z" fill="#7B8789"/>
+      <path d="M52,90 H78" stroke="#5E6A6C" stroke-width="4" stroke-linecap="round"/>
+      <path d="M48,100 q14,8 32,0" stroke="#5E6A6C" stroke-width="3" fill="none"/>
+      <ellipse cx="44" cy="112" rx="9" ry="5" fill="#5FA37E"/><ellipse cx="80" cy="30" rx="6" ry="3" fill="#5FA37E"/>`,
+    kutulu: `<g class="sway"><path d="M18,54 C2,34 18,12 32,22 C24,22 18,32 28,46 Z" fill="#6B4E8C"/></g>
+      <g class="sway"><path d="M102,54 C118,34 102,12 88,22 C96,22 102,32 92,46 Z" fill="#6B4E8C"/></g>
+      <path d="M12,52 L60,20 L108,52 Z" fill="#4A6B5E" stroke="#2F463E" stroke-width="3"/>
+      <ellipse cx="60" cy="40" rx="9" ry="6" fill="#B8F25A"/><rect x="58.5" y="35" width="3" height="10" rx="1.5" fill="#1E2E2A"/>
+      <rect x="16" y="52" width="88" height="6" fill="#3E5A52"/>
+      ${[22, 86].map((x) => `<rect x="${x}" y="58" width="12" height="40" fill="#5C7D6F" stroke="#2F463E" stroke-width="2"/>`).join("")}
+      <rect x="40" y="58" width="40" height="40" fill="#1E2E2A"/>
+      <circle cx="53" cy="74" r="3" fill="#B8F25A"/><circle cx="67" cy="74" r="3" fill="#B8F25A"/>
+      <path d="M46,98 C46,86 52,86 52,92 M60,98 C60,84 66,84 66,92 M74,98 C74,86 68,88 70,92" stroke="#6B4E8C" stroke-width="4" fill="none" stroke-linecap="round"/>
+      <rect x="18" y="98" width="84" height="9" fill="#3E5A52"/><rect x="10" y="107" width="100" height="11" fill="#2F463E"/>`,
+  }[id];
+  return `<svg viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">${art}</svg>`;
+}
+
+const Aquarium = (() => {
+  const $ = (id) => document.getElementById(id);
+  const root = $("aqua");
+  const tank = $("tank");
+  const fishLayer = $("tankFish");
+  const itemLayer = $("tankItems");
+  const panel = $("aquaPanel");
+  const tools = $("itemTools");
+
+  let tab = "fish";
+  let swimmers = [];
+  let raf = 0;
+  let selected = null;
+  let uid = Date.now();
+  let openId = null; // サブメニューを開いている魚
+
+  // ---------- 開く・閉じる ----------
+
+  function open(which = "fish") {
+    if (Game.playing) return;
+    tab = which;
+    root.hidden = false;
+    document.body.classList.add("aqua-open");
+    renderTank();
+    renderPanel();
+    cancelAnimationFrame(raf);
+    let last = performance.now(), lifeT = 0;
+    welcome();
+    updateLife();
+    setLight(true);
+    const loop = (now) => {
+      // 最初のフレームは now が last より少し前のことがあるので、マイナスにしない
+      const dt = Math.max(0, Math.min(0.05, (now - last) / 1000));
+      swim(dt);
+      lifeT += Math.max(0, now - last);
+      // 入館料・おなか・時刻は1秒ごと
+      if (lifeT > 1000) { lifeT = 0; starve(); updateLife(); target = lightTarget(); }
+      fadeLight(dt); // 昼と夜はゆっくり変わる
+      last = now;
+      raf = requestAnimationFrame(loop);
+    };
+    raf = requestAnimationFrame(loop);
+  }
+
+  function close() {
+    root.hidden = true;
+    document.body.classList.remove("aqua-open");
+    cancelAnimationFrame(raf);
+    select(null);
+    food.forEach((p) => p.el.remove());
+    food = [];
+  }
+
+  // ---------- 水槽 ----------
+
+  function renderTank() {
+    syncBonus();
+    // 飾り
+    itemLayer.innerHTML = "";
+    stats.aquaItems.filter((it) => it.placed).forEach((it) => itemLayer.appendChild(itemEl(it)));
+    stats.graves.forEach((g) => itemLayer.appendChild(graveEl(g)));
+    // 魚：本当の大きさ（cm）で描く。奥にいる魚ほど小さく見える
+    fishLayer.innerHTML = "";
+    const W = tank.clientWidth, H = tank.clientHeight;
+    swimmers = stats.aquaFish.map((a, i) => {
+      const f = fishData.find((x) => x.id === a.id);
+      const cm = specimenCm(f, a.s);
+      const depth = ((i * 37) % 100) / 100;               // 0 = 奥 / 1 = 手前
+      // 長さ → 画面の幅：そのままだと 5 cm と 12 m の差が大きすぎるので、平方根でちぢめる
+      // 水槽より大きくならないよう、大きい魚はなめらかにちぢめる（大小の順番は変わらない）
+      // 水槽がせまい（スマホ）ほど、みんな小さく
+      const zoom = Math.max(0.5, Math.min(1, W / 880));
+      const raw = 17 * zoom * Math.sqrt(cm), half = W * 0.35;
+      const w = raw <= half ? raw : half + half * (1 - Math.exp(-(raw - half) / half));
+      const el = document.createElement("div");
+      el.className = "swimmer" + ((HABITS[a.id] || {}).glow ? " is-glow" : "");
+      el.innerHTML = fishSVG(f);
+      el.style.width = w + "px";
+      el.dataset.label = `${f.name}・${SIZES[a.s].name}・${cm} cm`;
+      fishLayer.appendChild(el);
+      const h = HABITS[a.id] || HABIT_DEFAULT;
+      const pace = h.pace || 1;
+      const goalY = h.zone[0] + Math.random() * (h.zone[1] - h.zone[0]);
+      const baseY = 0.1 + 0.6 * goalY;
+      const dir = Math.random() < 0.5 ? -1 : 1;
+      const agi = (0.55 + Math.random() * 0.9) * Math.sqrt(pace); // すばやさ：魚ごとにちがう
+      return {
+        id: a.id, h, goalY,
+        nextGoal: 2 + Math.random() * 6,     // 泳ぐ高さを変えるまで
+        nextTurn: 4 + Math.random() * 10,    // 気まぐれにUターンするまで
+        nextHide: 3 + Math.random() * 12,    // 隠れに行くまで
+        hide: null,                          // { uid, ox, t } 隠れている飾り
+        resting: false, restT: 2 + Math.random() * 6,
+        scare: null, scareT: 0,              // びっくりした場所と残り時間
+        peek: null, peekT: 0,                // ふり向いて見る場所
+        puffT: 0, puffK: 1,
+        leader: null, slot: 0,               // 群れ：先頭の魚と自分の位置
+        agi,
+        feedD: 0.7 + Math.random() * 0.3,     // えさのとき出てくる深さ（みんな同じにしない）
+        el, w, cm,
+        x: (Math.random() * 0.8 + 0.1) * W,
+        y: baseY * H,
+        d: depth, baseD: depth, baseY,
+        dir,                                // 普段の泳ぐ向き
+        speed: (18 + Math.random() * 22) * agi * Math.sqrt(pace), // px/s（手前ほど速く見える）
+        vx: 0, vy: 0,
+        face: dir > 0 ? -1 : 1,
+        t: Math.random() * 10,
+        look: { x: 0, y: 0 },                // 目の向き（-1〜1）、両目で共通
+        nextLook: Math.random() * 2,
+        aim: null, nextAim: 0,               // えさを探すときの目標（少しずつずれる）
+      };
+    });
+    // 群れ：同じ魚が何匹かいたら、最初の1匹が先頭、ほかはそのうしろにつく
+    const heads = {};
+    swimmers.forEach((s) => {
+      if (!s.h.school) return;
+      const L = heads[s.id];
+      if (!L) { heads[s.id] = s; s.count = 0; return; }
+      s.leader = L;
+      s.slot = ++L.count;
+      s.d = s.baseD = Math.max(0, Math.min(1, L.baseD + (s.slot % 2 ? -0.06 : 0.06)));
+      s.x = L.x + (Math.random() - 0.5) * 60;
+      s.y = L.y + (Math.random() - 0.5) * 40;
+    });
+  }
+
+  // ---------- 隠れる ----------
+
+  // 飾りの見た目の大きさ（placeEl と同じ計算）と、うしろに隠れる深さ
+  function coverOf(it, W, H) {
+    const def = SHOP_ITEMS.find((d) => d.id === it.id);
+    const w = def.w * (0.5 + 0.7 * (it.y / 100));
+    return {
+      x: (it.x / 100) * W,
+      y: (it.y / 100) * H - w * 0.35,
+      w,
+      d: Math.max(0, (it.y * 10 - 100) / 1000 - 0.05), // 飾りの z-index より奥
+    };
+  }
+
+  // いちばん近くて、体が隠れるくらい大きい飾りへ向かう
+  function startHide(s, time) {
+    const W = tank.clientWidth, H = tank.clientHeight;
+    let best = null, bd = Infinity;
+    stats.aquaItems.forEach((it) => {
+      if (!it.placed || !COVERS.includes(it.id)) return;
+      const c = coverOf(it, W, H);
+      if (s.w * scaleOf(c.d) > c.w * 1.1) return; // 大きすぎて隠れられない
+      const d = Math.hypot(c.x - s.x, c.y - s.y);
+      if (d < bd) { bd = d; best = it; }
+    });
+    if (!best) return false;
+    s.hide = { uid: best.uid, ox: (Math.random() - 0.5) * 0.4, t: time };
+    s.resting = false;
+    return true;
+  }
+
+  // ---------- 水槽をたたく ----------
+  // 近い魚はびっくりして逃げる（隠れる魚は飾りのかげへ）。遠い魚はふり向くだけ
+
+  function tap(x, y) {
+    // 波紋：クリックした所を中心に、輪が1つ広がりながら消える
+    const wave = document.createElement("i");
+    wave.className = "tap-wave";
+    wave.style.left = x + "px";
+    wave.style.top = y + "px";
+    foodLayer.appendChild(wave);
+    setTimeout(() => wave.remove(), 1200);
+    const W = tank.clientWidth;
+    swimmers.forEach((s) => {
+      const d = Math.hypot(s.x - x, s.y - y) || 1;
+      const k = 1 - d / (W * 0.45);
+      s.peek = { x, y };
+      s.peekT = 1 + Math.random();
+      if (k <= 0) return;
+      s.scare = { x, y };
+      s.scareT = 0.5 + 1.3 * k;
+      s.vx += ((s.x - x) / d) * 260 * k * s.agi;
+      s.vy += ((s.y - y) / d) * 160 * k * s.agi;
+      s.resting = false;
+      if (s.h.puff) s.puffT = 3 + Math.random() * 2;
+      if (s.h.hide && !s.leader && startHide(s, 6 + Math.random() * 6)) s.scareT = 0;
+    });
+  }
+
+  // 水槽の中での大きさ（cm）：サイズ段階のまん中あたり
+  function specimenCm(f, s) {
+    const [min, max] = f.size;
+    const k = SIZES[s];
+    const t = (k.from + k.to) / 2;
+    return Math.round(s === 4 ? max * t : min + (max - min) * t);
+  }
+
+  // ---------- 泳ぐ・えさを食べる ----------
+
+  function swim(dt) {
+    const W = tank.clientWidth, H = tank.clientHeight;
+    moveFood(dt, W, H);
+    const feeding = food.length > 0;
+    hungry = stats.aquaFish.length > 0 && fullness() < 0.25;
+    const floor = H * 0.72; // これより下（砂の中）には入らない
+    swimmers.forEach((s) => {
+      s.t += dt;
+      const len = s.w * scaleOf(s.d);
+      let dvx, dvy, k;
+      if (feeding) {
+        // えさの近くへ。目標は少しずつずれるので、手さぐりで近づく
+        s.nextAim -= dt;
+        const mouth = mouthOf(s, len);
+        if (!s.aim || s.nextAim <= 0 || !food.includes(s.aim.p) || s.aim.p.eaten) {
+          const p = pickFood(s, mouth);
+          const miss = Math.min(70, 16 + Math.hypot(p.x - mouth.x, p.y - mouth.y) * 0.3) / s.agi;
+          s.aim = { p, ox: (Math.random() - 0.5) * 2 * miss, oy: (Math.random() - 0.5) * 2 * miss };
+          s.nextAim = (0.35 + Math.random() * 0.6) / s.agi;
+        }
+        const tx = s.aim.p.x + s.aim.ox, ty = s.aim.p.y + s.aim.oy;
+        const dx = tx - mouth.x, dy = ty - mouth.y;
+        const dist = Math.hypot(dx, dy) || 1;
+        const v = Math.min(120, 35 + dist * 0.8) * s.agi;
+        dvx = (dx / dist) * v;
+        dvy = (dy / dist) * v;
+        k = 2.2 * s.agi; // ゆっくり向きを変える（すばやい魚ほど早く）
+        s.d += (s.feedD - s.d) * Math.min(1, dt * 1.5); // 手前へ出てくる
+        // 口がえさにさわったら食べる
+        food.forEach((p) => {
+          if (!p.eaten && Math.hypot(p.x - mouth.x, p.y - mouth.y) < Math.max(10, len * 0.12)) eat(p);
+        });
+      } else {
+        ({ dvx, dvy, k } = live(s, dt, len, W, H, floor));
+      }
+      if (feeding) { s.hide = null; s.resting = false; }
+      // ほかの魚と重ならないよう、近くて同じくらいの深さなら離れる
+      swimmers.forEach((o) => {
+        if (o === s || Math.abs(o.d - s.d) > 0.3) return;
+        const ol = o.w * scaleOf(o.d);
+        const ex = o.x - s.x, ey = (o.y - s.y) * 1.6; // 魚は横長なので、たての重なりを強く見る
+        const d = Math.hypot(ex, ey) || 1;
+        const want = (len + ol) * 0.42;
+        if (d < want) {
+          const push = (want - d) * 4;
+          dvx -= (ex / d) * push;
+          dvy -= (ey / d) * push;
+        }
+      });
+      s.vx += (dvx - s.vx) * Math.min(1, dt * k);
+      s.vy += (dvy - s.vy) * Math.min(1, dt * k);
+      s.x += s.vx * dt;
+      s.y += s.vy * dt;
+      s.x = Math.max(-len * 0.3, Math.min(W + len * 0.3, s.x));
+      // 隠れているときだけ、手前の砂の上の飾りのうしろまで下りられる
+      const low = s.hide ? H * 0.97 : floor;
+      s.y = Math.max(H * 0.04 + len * 0.15, Math.min(low - len * 0.15, s.y));
+      if (Math.abs(s.vx) > 6) s.face = s.vx > 0 ? -1 : 1; // 絵は左向き。右へ泳ぐときは反転
+      if (!feeding) s.dir = s.face === -1 ? 1 : -1;
+
+      // ハリセンボンはふくらむ
+      s.puffT = Math.max(0, s.puffT - dt);
+      s.puffK += ((s.puffT > 0 ? 1.45 : 1) - s.puffK) * Math.min(1, dt * (s.puffT > 0 ? 10 : 1.5));
+      const nsc = scaleOf(s.d);
+      s.el.style.transform = `translate(${s.x - s.w / 2}px, ${s.y - s.w * 0.25}px) scale(${s.face * nsc * s.puffK}, ${nsc * s.puffK})`;
+      s.el.style.zIndex = Math.round(100 + s.d * 1000);
+      s.el.style.opacity = (0.7 + 0.3 * s.d).toFixed(2);
+      s.peekT = Math.max(0, s.peekT - dt);
+      const target = feeding && s.aim ? s.aim.p : s.peekT > 0 ? s.peek : null;
+      lookAt(s, s.x, s.y, s.face, dt, target);
+    });
+  }
+
+  // 普段のくらし：びっくり → 隠れる → 群れについていく → ひとりで泳ぐ・休む
+  function live(s, dt, len, W, H, floor) {
+    const top = H * 0.08, bot = floor - len * 0.15;
+    const zoneY = (f) => top + (bot - top) * f;
+    const clamp = (v, m) => Math.max(-m, Math.min(m, v));
+    let dvx, dvy, k, tdd = s.baseD, dk = 0.6;
+    s.scareT = Math.max(0, s.scareT - dt);
+
+    // 隠れている飾りが片づけられたら、やめる
+    const it = s.hide && stats.aquaItems.find((x) => x.uid === s.hide.uid && x.placed);
+    if (s.hide && !it) s.hide = null;
+
+    if (s.scareT > 0 && s.scare) {
+      // たたいた場所から、奥へ逃げる
+      const ex = s.x - s.scare.x, ey = s.y - s.scare.y, d = Math.hypot(ex, ey) || 1;
+      const v = s.speed * 3.5 + 60;
+      dvx = (ex / d) * v;
+      dvy = (ey / d) * v * 0.5;
+      k = 4;
+      tdd = Math.max(0, s.baseD - 0.35);
+      dk = 2;
+    } else if (s.hide) {
+      // 飾りのうしろへ行って、じっとする
+      s.hide.t -= dt;
+      const c = coverOf(it, W, H);
+      const dx = c.x + c.w * s.hide.ox - s.x, dy = c.y - s.y;
+      dvx = clamp(dx * 1.4, s.speed * 2.2 + 30);
+      dvy = clamp(dy * 1.4, s.speed * 1.6 + 20) + Math.sin(s.t * 2) * 3;
+      k = 2.5;
+      tdd = Math.min(s.baseD, c.d);
+      dk = Math.hypot(dx, dy) < c.w ? 2 : 0.8; // 近づいてから奥へ回りこむ
+      if (s.hide.t <= 0) {
+        s.hide = null;
+        s.nextHide = 8 + Math.random() * 16;
+      }
+    } else if (s.leader) {
+      // 群れ：先頭のななめうしろに並ぶ
+      const L = s.leader, ll = L.w * scaleOf(L.d);
+      const side = s.slot % 2 ? -1 : 1, row = Math.ceil(s.slot / 2);
+      const tx = L.x + L.face * ll * (0.45 + 0.4 * row) + Math.sin(s.t * 1.7 + s.slot) * 6;
+      const ty = L.y + side * ll * (0.22 + 0.12 * row) + Math.cos(s.t * 1.3 + s.slot) * 4;
+      dvx = L.vx + clamp((tx - s.x) * 1.6, 160);
+      dvy = L.vy + clamp((ty - s.y) * 1.6, 120);
+      k = 3 * s.agi;
+      tdd = Math.max(0, Math.min(1, L.d + side * 0.06));
+      dk = 1.5;
+    } else {
+      // ひとりで：ときどき高さを変え、気まぐれにUターン。底の魚は砂の上で休む
+      const h = s.h, margin = len / 2;
+      const dark = night > 0.6;
+      const sleepy = dark && !h.night; // 夜：昼の魚は下の方で休む
+      if ((s.nextGoal -= dt) <= 0) {
+        // おなかがすいていると、えさを待って水面の近くに上がってくる
+        s.goalY = hungry && Math.random() < 0.6 ? Math.random() * 0.12
+          : dark && h.rise ? 0.05 + Math.random() * 0.35
+          : sleepy ? Math.min(1, h.zone[1] + 0.15) - Math.random() * 0.15
+          : h.zone[0] + Math.random() * (h.zone[1] - h.zone[0]);
+        s.nextGoal = 3 + Math.random() * 6;
+      }
+      if ((s.nextTurn -= dt) <= 0) {
+        if (s.x > margin * 2 && s.x < W - margin * 2 && Math.random() < 0.6) s.dir *= -1;
+        s.nextTurn = 5 + Math.random() * 10;
+      }
+      if (h.hide && (s.nextHide -= dt) <= 0 && !startHide(s, 4 + Math.random() * 6)) s.nextHide = 6;
+      if (h.bottom && (s.restT -= dt) <= 0) {
+        s.resting = !s.resting;
+        s.restT = s.resting ? 3 + Math.random() * 6 : 4 + Math.random() * 8;
+      }
+      if (s.x < margin) s.dir = 1;
+      if (s.x > W - margin) s.dir = -1;
+      const y = s.resting ? bot : zoneY(s.goalY) + Math.sin(s.t * 1.3) * H * 0.015;
+      const awake = h.night ? (dark ? 1.25 : 0.7) : sleepy ? 0.3 : 1;
+      dvx = s.dir * s.speed * (0.6 + 0.6 * s.d) * (s.resting ? 0.05 : hungry ? 0.7 : 1) * awake;
+      dvy = (y - s.y) * (s.resting ? 1.5 : 0.8);
+      k = s.resting ? 2.5 : 1.5;
+    }
+    s.d += (tdd - s.d) * Math.min(1, dt * dk);
+    return { dvx, dvy, k };
+  }
+
+  // えさ選び：近いつぶ。ほかの魚がねらっているつぶは少し避ける
+  function pickFood(s, m) {
+    let best = food[0], bd = Infinity;
+    food.forEach((p) => {
+      if (p.eaten) return;
+      const crowd = swimmers.filter((o) => o !== s && o.aim && o.aim.p === p).length;
+      const d = Math.hypot(p.x - m.x, p.y - m.y) * (1 + crowd * 0.8);
+      if (d < bd) { bd = d; best = p; }
+    });
+    return best;
+  }
+
+  // 奥（d=0）は小さく、手前（d=1）は大きく
+  function scaleOf(d) {
+    return 0.55 + 0.45 * d;
+  }
+  function mouthOf(s, len) {
+    return { x: s.x - s.face * len * 0.45, y: s.y + len * 0.02 };
+  }
+  // 目：えさ、マウス、またはときどき別の場所を見る
+  let mouse = null;
+  tank.addEventListener("pointermove", (e) => {
+    const b = tank.getBoundingClientRect();
+    mouse = { x: e.clientX - b.left - tank.clientLeft, y: e.clientY - b.top - tank.clientTop };
+  });
+  tank.addEventListener("pointerleave", () => { mouse = null; });
+
+  function lookAt(s, fx, fy, flip, dt, target) {
+    let tx, ty;
+    const p = target || (mouse && Math.hypot(mouse.x - fx, mouse.y - fy) < 320 ? mouse : null);
+    if (p) {
+      const d = Math.hypot(p.x - fx, p.y - fy) || 1;
+      tx = (p.x - fx) / d;
+      ty = (p.y - fy) / d;
+      s.random = null;
+    } else {
+      s.nextLook -= dt;
+      if (!s.random || s.nextLook <= 0) {
+        const a = Math.random() * Math.PI * 2, r = Math.random();
+        s.random = { x: Math.cos(a) * r, y: Math.sin(a) * r * 0.7 };
+        s.nextLook = 1 + Math.random() * 3;
+      }
+      tx = s.random.x;
+      ty = s.random.y;
+    }
+    // なめらかに動かす
+    const k = Math.min(1, dt * 8);
+    s.look.x += (tx - s.look.x) * k;
+    s.look.y += (ty - s.look.y) * k;
+    // 体が反転しているときは、絵の中の向きも反転
+    s.el.style.setProperty("--lx", (s.look.x * flip).toFixed(3));
+    s.el.style.setProperty("--ly", s.look.y.toFixed(3));
+  }
+
+  // ---------- えさ ----------
+  // えさの缶をドラッグして水槽に落とすと、つぶが広がりながら沈む
+
+  const foodLayer = $("tankFood");
+  const feedBtn = $("feedBtn");
+  let food = [];
+
+  const FOOD_PRICE = 5;
+
+  function sprinkle(x, y) {
+    if (money() < FOOD_PRICE) {
+      showNotice(`えさを買うお金がありません（${yen(FOOD_PRICE)}）。`);
+      return;
+    }
+    stats.spent += FOOD_PRICE;
+    save();
+    $("aquaMoney").textContent = yen(money());
+    renderCollection(catches, openDetail);
+    const W = tank.clientWidth, H = tank.clientHeight;
+    for (let i = 0; i < 14; i++) {
+      const el = document.createElement("i");
+      el.className = "pellet";
+      foodLayer.appendChild(el);
+      const a = Math.random() * Math.PI * 2, sp = 30 + Math.random() * 90;
+      food.push({
+        el, x, y,
+        vx: Math.cos(a) * sp,
+        vy: Math.sin(a) * sp * 0.6 - 20,
+        rest: H * (0.6 + Math.random() * 0.1), // 砂の上で止まる高さ（魚が届くところ）
+        life: 30,
+        eaten: false,
+        sway: Math.random() * 6,
+      });
+    }
+    food.forEach((p) => { p.x = Math.max(6, Math.min(W - 6, p.x)); });
+  }
+
+  function moveFood(dt, W, H) {
+    food.forEach((p) => {
+      p.sway += dt;
+      p.vx *= Math.pow(0.25, dt);                 // 水の抵抗
+      p.vy += (16 - p.vy) * Math.min(1, dt * 1.5); // ゆっくり沈む
+      p.x += (p.vx + Math.sin(p.sway * 2) * 6) * dt;
+      p.y = Math.min(p.rest, p.y + p.vy * dt);
+      p.x = Math.max(4, Math.min(W - 4, p.x));
+      p.life -= dt;
+      p.el.style.transform = `translate(${p.x}px, ${p.y}px)`;
+      if (p.life < 3) p.el.style.opacity = Math.max(0, p.life / 3);
+    });
+    const gone = food.filter((p) => p.eaten || p.life <= 0);
+    if (gone.length) {
+      gone.forEach((p) => p.el.remove());
+      food = food.filter((p) => !gone.includes(p));
+    }
+  }
+
+  function eat(p) {
+    p.eaten = true;
+    feedFull(pelletFull());
+    save();
+    updateLife();
+    const pop = document.createElement("i");
+    pop.className = "pellet-pop";
+    pop.style.transform = `translate(${p.x}px, ${p.y}px)`;
+    foodLayer.appendChild(pop);
+    setTimeout(() => pop.remove(), 500);
+  }
+
+  // 缶をドラッグ（クリックだけなら、まん中あたりにまく）
+  let feedDrag = null;
+  feedBtn.addEventListener("pointerdown", (e) => {
+    e.preventDefault();
+    e.stopPropagation();
+    feedBtn.setPointerCapture(e.pointerId);
+    feedDrag = { sx: e.clientX, sy: e.clientY, moved: false };
+    feedBtn.classList.add("is-drag");
+  });
+  feedBtn.addEventListener("pointermove", (e) => {
+    if (!feedDrag) return;
+    const dx = e.clientX - feedDrag.sx, dy = e.clientY - feedDrag.sy;
+    if (Math.abs(dx) + Math.abs(dy) > 6) feedDrag.moved = true;
+    feedBtn.style.transform = `translate(${dx}px, ${dy}px) rotate(${Math.max(-60, Math.min(0, -dx / 3))}deg)`;
+  });
+  const dropFeed = (e) => {
+    if (!feedDrag) return;
+    const b = tank.getBoundingClientRect();
+    const inside = e.clientX > b.left && e.clientX < b.right && e.clientY > b.top && e.clientY < b.bottom;
+    if (feedDrag.moved && inside) sprinkle(e.clientX - b.left - tank.clientLeft, e.clientY - b.top - tank.clientTop);
+    else if (!feedDrag.moved) sprinkle(b.width * (0.35 + Math.random() * 0.3), b.height * 0.2);
+    feedDrag = null;
+    feedBtn.classList.remove("is-drag");
+    feedBtn.style.transform = "";
+  };
+  feedBtn.addEventListener("pointerup", dropFeed);
+  feedBtn.addEventListener("pointercancel", dropFeed);
+
+  // 飾り：下のまん中が (x%, y%)。下にあるほど手前なので大きく
+  function itemEl(it) {
+    const def = SHOP_ITEMS.find((d) => d.id === it.id);
+    const el = document.createElement("button");
+    el.type = "button";
+    el.className = "deco" + (selected === it.uid ? " is-selected" : "");
+    el.dataset.uid = it.uid;
+    el.setAttribute("aria-label", def.name + "（ドラッグで移動）");
+    el.innerHTML = itemSVG(it.id);
+    placeEl(el, it, def);
+    return el;
+  }
+
+  function placeEl(el, it, def) {
+    const scale = 0.5 + 0.7 * (it.y / 100);
+    el.style.left = it.x + "%";
+    el.style.top = it.y + "%";
+    el.style.width = def.w * scale + "px";
+    el.style.zIndex = Math.round(it.y * 10);
+    el.style.setProperty("--flip", it.flip ? -1 : 1);
+  }
+
+  // ドラッグで自由に置く
+  let drag = null;
+  itemLayer.addEventListener("pointerdown", (e) => {
+    const el = e.target.closest(".deco");
+    if (!el) return;
+    e.preventDefault();
+    const it = stats.aquaItems.find((x) => x.uid === +el.dataset.uid);
+    drag = { el, it, sx: e.clientX, sy: e.clientY, x: it.x, y: it.y, moved: false };
+    el.setPointerCapture(e.pointerId);
+    select(it.uid);
+  });
+  itemLayer.addEventListener("pointermove", (e) => {
+    if (!drag) return;
+    const b = tank.getBoundingClientRect();
+    const dx = ((e.clientX - drag.sx) / b.width) * 100;
+    const dy = ((e.clientY - drag.sy) / b.height) * 100;
+    if (Math.abs(dx) + Math.abs(dy) > 0.5) drag.moved = true;
+    drag.it.x = Math.max(2, Math.min(98, drag.x + dx));
+    drag.it.y = Math.max(15, Math.min(99, drag.y + dy));
+    placeEl(drag.el, drag.it, SHOP_ITEMS.find((d) => d.id === drag.it.id));
+    showTools();
+  });
+  itemLayer.addEventListener("pointerup", () => {
+    if (!drag) return;
+    if (drag.moved) save();
+    drag = null;
+  });
+
+  function select(u) {
+    selected = u;
+    itemLayer.querySelectorAll(".deco").forEach((el) => el.classList.toggle("is-selected", +el.dataset.uid === u));
+    showTools();
+  }
+
+  function showTools() {
+    const el = selected != null && itemLayer.querySelector(`[data-uid="${selected}"]`);
+    if (!el) { tools.hidden = true; return; }
+    const b = el.getBoundingClientRect(), t = tank.getBoundingClientRect();
+    tools.hidden = false;
+    tools.style.left = b.left - t.left + b.width / 2 + "px";
+    tools.style.top = Math.max(8, b.top - t.top - 44) + "px";
+  }
+
+  tools.addEventListener("click", (e) => {
+    const it = stats.aquaItems.find((x) => x.uid === selected);
+    if (!it) return;
+    const act = e.target.closest("[data-act]")?.dataset.act;
+    if (act === "flip") it.flip = !it.flip;
+    if (act === "store") {
+      it.placed = false;
+      const max = calcBonus().tank;
+      if (stats.aquaFish.length > max) {
+        it.placed = true;
+        return showNotice(`しまうと水槽は ${max} 匹までになります。先に魚を ${stats.aquaFish.length - max} 匹出してね。`);
+      }
+      selected = null;
+    }
+    save();
+    renderTank();
+    renderPanel();
+    select(selected);
+  });
+
+  tank.addEventListener("pointerdown", (e) => {
+    if (e.target.closest(".deco, .item-tools, .feed, .grave, .daynight")) return;
+    select(null);
+    const b = tank.getBoundingClientRect();
+    tap(e.clientX - b.left - tank.clientLeft, e.clientY - b.top - tank.clientTop);
+  });
+
+  // ---------- 昼と夜 ----------
+  // ふつうは本当の時刻で：7〜17時は昼、17〜19時は夕方、19〜5時は夜、5〜7時は朝
+  // ボタンで「自動 → 昼 → 夜」を切りかえられる（このブラウザに覚える）
+
+  const LIGHT_KEY = "js15-fishing-light";
+  const LIGHT_MODES = { auto: "自動", day: "昼", night: "夜" };
+  let lightMode = LIGHT_MODES[localStorage.getItem(LIGHT_KEY)] ? localStorage.getItem(LIGHT_KEY) : "auto";
+  let night = 0, dusk = 0, target = { night: 0, dusk: 0 };
+
+  function clockLight(d = new Date()) {
+    const h = d.getHours() + d.getMinutes() / 60;
+    const n = h < 5 || h >= 19 ? 1 : h < 7 ? 1 - (h - 5) / 2 : h < 17 ? 0 : (h - 17) / 2;
+    const k = Math.max(0, 1 - Math.abs(h - 18) / 1.3, 0.8 * (1 - Math.abs(h - 6) / 1.3)); // 夕焼け・朝焼け
+    return { night: n, dusk: k };
+  }
+  function lightTarget() {
+    if (lightMode === "day") return { night: 0, dusk: 0 };
+    if (lightMode === "night") return { night: 1, dusk: 0 };
+    return clockLight();
+  }
+  // now = true：すぐに（開いたとき）。ふだんはゆっくり変わる
+  function setLight(now) {
+    target = lightTarget();
+    if (now) { night = target.night; dusk = target.dusk; }
+    fadeLight(0);
+    const icon = lightMode === "night"
+      ? `<path d="M22 6 a11 11 0 1 0 8 18 a9 9 0 1 1 -8 -18 Z" fill="#FFE27A"/>`
+      : lightMode === "day"
+      ? `<circle cx="18" cy="18" r="6.5" fill="#FFC93C"/>${[0, 45, 90, 135, 180, 225, 270, 315].map((a) => `<rect x="16.8" y="3" width="2.4" height="6" rx="1.2" fill="#FFC93C" transform="rotate(${a} 18 18)"/>`).join("")}`
+      : `<path d="M18 5 a13 13 0 0 1 0 26 Z" fill="#2E4A7A"/><path d="M18 5 a13 13 0 0 0 0 26 Z" fill="#FFC93C"/><circle cx="18" cy="18" r="13" fill="none" stroke="#fff" stroke-width="2"/>`;
+    $("lightBtn").innerHTML = `<svg viewBox="0 0 36 36" aria-hidden="true">${icon}</svg><span>${LIGHT_MODES[lightMode]}</span>`;
+    $("lightBtn").setAttribute("aria-label", `明るさ：${LIGHT_MODES[lightMode]}（クリックで切りかえ）`);
+  }
+  function fadeLight(dt) {
+    const k = dt ? Math.min(1, dt * 1.2) : 0;
+    night += (target.night - night) * k;
+    dusk += (target.dusk - dusk) * k;
+    tank.style.setProperty("--night", night.toFixed(3));
+    tank.style.setProperty("--dusk", dusk.toFixed(3));
+    tank.classList.toggle("is-night", night > 0.5);
+  }
+  $("lightBtn").addEventListener("click", () => {
+    const order = ["auto", "day", "night"];
+    lightMode = order[(order.indexOf(lightMode) + 1) % order.length];
+    localStorage.setItem(LIGHT_KEY, lightMode);
+    setLight(false);
+    showNotice(lightMode === "auto" ? "明るさを本当の時刻に合わせます。" : `水族館を${LIGHT_MODES[lightMode]}にしました。`);
+  });
+
+  // ---------- お墓 ----------
+  // 死んでしまった魚の十字架。水槽のいちばん下（手前の砂）に立ち、クリックすると消える
+
+  function graveEl(g) {
+    const f = fishData.find((x) => x.id === g.id);
+    const el = document.createElement("button");
+    el.type = "button";
+    el.className = "grave";
+    el.dataset.grave = g.uid;
+    el.style.left = g.x + "%";
+    el.title = `${f ? f.name : ""}（${SIZES[g.s].name}）のお墓：クリックで片づける`;
+    el.setAttribute("aria-label", el.title);
+    el.innerHTML = `<svg viewBox="0 0 40 60" aria-hidden="true">
+      <ellipse cx="20" cy="56" rx="16" ry="4" fill="rgba(120,90,40,.35)"/>
+      <path d="M16 4 h8 v12 h10 v8 h-10 v32 h-8 v-32 h-10 v-8 h10 Z" fill="#F4EFE4" stroke="#8C7B62" stroke-width="2.5" stroke-linejoin="round"/>
+    </svg>`;
+    return el;
+  }
+
+  itemLayer.addEventListener("click", (e) => {
+    const el = e.target.closest(".grave");
+    if (!el) return;
+    stats.graves = stats.graves.filter((g) => g.uid !== +el.dataset.grave);
+    save();
+    el.classList.add("is-gone");
+    el.addEventListener("animationend", () => el.remove());
+  });
+
+  // ---------- くらし：おなか・入館料・セット ----------
+
+  let hungry = false;
+
+  // 飾りの効果の合計。置き方が変わったら、それまでの分を古い効果で計算してから切りかえる
+  let curBonus = null;
+  function calcBonus() {
+    const b = { cap: 0, rate: 0, live: 0, slow: 0, pellet: 0, tank: 0 };
+    const n = {};
+    (stats.aquaItems || []).filter((it) => it.placed).forEach((it) => {
+      n[it.id] = (n[it.id] || 0) + 1;
+      if (n[it.id] > BONUS_MAX_SAME) return;
+      const e = ITEM_BONUS[it.id] || {};
+      for (const k in e) b[k] = k === "tank" ? Math.max(b[k], e[k]) : b[k] + e[k];
+    });
+    b.live = Math.min(0.9, b.live);
+    b.tank = Math.max(AQUA_MAX, b.tank || 0);
+    return b;
+  }
+  // 水槽に入れられる魚の数（モアイ像で30、クトゥルフの神殿で40）
+  function aquaMax() {
+    syncBonus();
+    return bonus().tank;
+  }
+  function bonus() {
+    if (!curBonus) curBonus = calcBonus();
+    return curBonus;
+  }
+  function syncBonus() {
+    const next = calcBonus();
+    if (curBonus && JSON.stringify(next) === JSON.stringify(curBonus)) return;
+    if (curBonus) {
+      const now = Date.now();
+      accrue(now);
+      if (stats.fullAt) { stats.full = fullness(now); stats.fullAt = now; }
+    }
+    curBonus = next;
+  }
+
+  // いまのおなか（0〜1）：最後にえさを食べてから、少しずつ減る
+  function fullness(now = Date.now()) {
+    if (!stats.fullAt) stats.fullAt = now;
+    return Math.max(0, stats.full - (now - stats.fullAt) / (HUNGER_TIME * (1 + bonus().slow)));
+  }
+  function feedFull(amount) {
+    const now = Date.now();
+    accrue(now);
+    stats.full = Math.min(1, fullness(now) + amount);
+    stats.fullAt = now;
+    stats.fedAt = now;
+    stats.starved = 0;
+  }
+
+  // えさなしで26時間たつごとに、魚ごとの確率で死んでしまう（回を重ねるほど確率が上がる）
+  // 死んでしまったときの知らせを返す（quiet なら自分では出さない）
+  function starve(quiet = false, now = Date.now()) {
+    if (!stats.fedAt) { stats.fedAt = now; stats.starved = 0; return ""; }
+    const k = Math.floor((now - stats.fedAt) / STARVE);
+    if (stats.starved >= k) return "";
+    accrue(now);
+    const dead = [];
+    while (stats.starved < k) {
+      stats.starved++;
+      stats.aquaFish = stats.aquaFish.filter((a) => {
+        const p = Math.min(0.95, (HABITS[a.id] || HABIT_DEFAULT).die * stats.starved) * (1 - bonus().live);
+        if (Math.random() >= p) return true;
+        const b = bagOf(a.id)[a.s];
+        b[1] = Math.max(0, b[1] - (b[0] ? b[1] / b[0] : 0)); // 持っている魚からも減らす
+        b[0] = Math.max(0, b[0] - 1);
+        dead.push(a);
+        // 砂の上に十字架を立てる（クリックで消える）
+        stats.graves.push({ uid: uid++, id: a.id, s: a.s, x: 6 + Math.random() * 88 });
+        return false;
+      });
+    }
+    stats.dead += dead.length;
+    save();
+    if (!dead.length) return "";
+    const names = dead.map((a) => `${fishData.find((f) => f.id === a.id).name}（${SIZES[a.s].name}）`);
+    const msg = `えさがなくて、${names.join("、")}が死んでしまいました…`;
+    if (!quiet) showNotice(msg);
+    if (!root.hidden) { renderTank(); renderPanel(); }
+    return msg;
+  }
+  // 水槽の魚の体長の合計（cm）と、えさ1つぶのおなか（1つぶ 0.2%〜25%）
+  function tankCm() {
+    return stats.aquaFish.reduce((a, x) => {
+      const f = fishData.find((y) => y.id === x.id);
+      return a + (f ? specimenCm(f, x.s) : 0);
+    }, 0);
+  }
+  function pelletFull() {
+    const cm = tankCm();
+    return cm ? Math.min(0.25, Math.max(0.002, PELLET_REF / cm)) * (1 + bonus().pellet) : 0;
+  }
+
+  // おなかが半分以上なら入館料は満額、からっぽだと 30%
+  function hungerK(f) {
+    return 0.3 + 0.7 * Math.min(1, f / 0.5);
+  }
+  // 魚1匹の値打ち：釣ったときの値段（そのサイズの平均）
+  function worth(a) {
+    const [n, sum] = bagOf(a.id)[a.s];
+    return n ? sum / n : 0;
+  }
+  // セット：1つの海の魚が全種類、水槽にいる
+  function setsDone() {
+    return SEAS.filter((sea) => {
+      const fs = fishData.filter((f) => f.sea === sea.id);
+      return fs.length && fs.every((f) => stats.aquaFish.some((a) => a.id === f.id));
+    });
+  }
+  function perHour(f) {
+    const base = stats.aquaFish.reduce((a, x) => a + worth(x), 0) * GATE_RATE;
+    return base * hungerK(f) * (1 + SET_BONUS * setsDone().length) * (1 + bonus().rate);
+  }
+  // ためられる入館料（12時間分 × 飾りの効果）
+  function gateMax() {
+    return (perHour(1) * GATE_MAX * (1 + bonus().cap)) / HOUR;
+  }
+  // 前に計算したときから今までの入館料を足す（12時間分まで）
+  function accrue(now = Date.now()) {
+    if (!stats.gateAt) { stats.gateAt = now; return; }
+    const dt = Math.max(0, now - stats.gateAt);
+    stats.gateAt = now;
+    const add = (perHour(fullness(now - dt / 2)) * dt) / HOUR; // 途中のおなかは、まん中の時刻で
+    const max = gateMax();
+    stats.gate = Math.max(stats.gate, Math.min(max, stats.gate + add));
+  }
+
+  function collect() {
+    accrue();
+    const v = Math.floor(stats.gate);
+    if (v < 1) return;
+    stats.gate -= v;
+    stats.gateEarned += v;
+    save();
+    $("aquaMoney").textContent = yen(money());
+    renderCollection(catches, openDetail);
+    showNotice(`入館料 ${yen(v)} を受け取りました。`);
+    updateLife();
+  }
+
+  // 開いたとき：留守のあいだのことを知らせる
+  function welcome() {
+    const msg = [starve(true)].filter(Boolean);
+    accrue();
+    const v = Math.floor(stats.gate);
+    if (v >= 1) msg.push(`入館料が ${yen(v)} たまっています。`);
+    if (stats.aquaFish.length && fullness() < 0.25) msg.push("魚たちがおなかをすかせています。えさをあげよう！");
+    if (msg.length) showNotice(msg.join(""));
+  }
+
+  function updateLife() {
+    syncBonus();
+    accrue();
+    const f = fullness(), rate = perHour(f), max = gateMax();
+    const empty = !stats.aquaFish.length;
+    $("gateValue").textContent = yen(Math.floor(stats.gate));
+    $("gateRate").textContent = empty ? "魚がいません" : `1時間 ${yen(Math.round(rate))}`;
+    $("gateBar").style.width = (max ? Math.min(100, (stats.gate / max) * 100) : 0) + "%";
+    $("gateTake").disabled = stats.gate < 1;
+    $("gateNote").textContent = empty ? "魚を入れると、お客さんが来ます。"
+      : stats.gate >= max * 0.999 ? "いっぱいです。受け取ろう！"
+      : `いっぱいまで あと${Math.ceil(((max - stats.gate) / rate) * 60) >= 60 ? Math.ceil((max - stats.gate) / rate) + "時間" : Math.ceil(((max - stats.gate) / rate) * 60) + "分"}`;
+    const pct = Math.round(f * 100);
+    $("foodValue").textContent = pct + "%";
+    const pf = pelletFull() * 100;
+    $("foodRate").textContent = empty ? "" : `1つぶ +${pf >= 1 ? Math.round(pf) : pf.toFixed(1)}%`;
+    $("foodBar").style.width = pct + "%";
+    $("foodBar").parentNode.classList.toggle("is-low", f < 0.25);
+    const since = stats.fedAt ? (Date.now() - stats.fedAt) / HOUR : 0;
+    $("foodNote").textContent = since >= 18 && !empty
+      ? `最後のえさから ${Math.floor(since)} 時間。26時間たつと死んでしまう魚も…`
+      : f >= 0.5 ? "まんぷく。入館料は満額です。"
+      : f >= 0.25 ? `少しすいてきた（入館料 ${Math.round(hungerK(f) * 100)}%）`
+      : `おなかがすいています（入館料 ${Math.round(hungerK(f) * 100)}%）`;
+    $("foodNote").classList.toggle("is-warn", since >= 18 && !empty);
+    const done = setsDone();
+    $("aquaSets").innerHTML = SEAS.map((sea) => {
+      const fs = fishData.filter((x) => x.sea === sea.id);
+      const n = fs.filter((x) => stats.aquaFish.some((a) => a.id === x.id)).length;
+      return `<li class="${done.includes(sea) ? "is-done" : ""}" style="--c:${sea.color}"><b>${sea.name}</b><span>${n} / ${fs.length}</span></li>`;
+    }).join("");
+  }
+
+  $("gateTake").addEventListener("click", collect);
+
+  // ---------- パネル ----------
+
+  function renderPanel() {
+    root.querySelectorAll("[data-tab]").forEach((b) => b.classList.toggle("is-current", b.dataset.tab === tab));
+    $("aquaMoney").textContent = yen(money());
+    $("aquaCount").textContent = `${stats.aquaFish.length} / ${aquaMax()}`;
+    panel.innerHTML = tab === "fish" ? fishPanel() : shopPanel();
+  }
+
+  function fishPanel() {
+    const caught = fishData.filter((f) => owned(f.id) > 0);
+    if (!caught.length) return `<p class="aqua__empty">まだ魚がいません。釣ってから来よう！</p>`;
+    return `
+      <p class="aqua__help">魚をクリックすると水槽に入れる・出すができます（全部で ${aquaMax()} 匹まで）。何匹もいる魚は、サイズを選んだり売ったりできます。</p>
+      <ul class="pick">${caught.map((f) => {
+        const n = owned(f.id);
+        const t = inTank(f.id);
+        const one = n === 1;
+        const open = openId === f.id && !one;
+        return `<li class="${t ? "is-in" : ""}${open ? " is-open" : ""}">
+          <button type="button" class="pick__main" data-pick="${f.id}" aria-expanded="${open}">
+            <span class="pick__art">${fishSVG(f)}</span>
+            <span class="pick__name">${f.name}<small>${one ? sizesText(f.id) : `持っている ${n} 匹`}</small></span>
+            <span class="pick__state">${t ? `水槽 ${t}` : one ? "入れる" : "選ぶ ▾"}</span>
+          </button>
+          ${one && !t ? `<button type="button" class="pick__sell" data-sell="${f.id}:${onlySize(f.id)}">売る ${yen(sellPrice(f.id, onlySize(f.id)))}</button>` : ""}
+          ${open ? sizeMenu(f) : ""}
+        </li>`;
+      }).join("")}</ul>`;
+  }
+
+  function onlySize(id) {
+    return bagOf(id).findIndex((b) => b[0] > 0);
+  }
+  function sizesText(id) {
+    return bagOf(id).map((b, s) => (b[0] ? SIZES[s].name : "")).filter(Boolean).join("・") + "サイズ";
+  }
+
+  // サイズごとのサブメニュー：入れる・出す・売る（同じサイズが何匹もいれば ×N）
+  function sizeMenu(f) {
+    const full = stats.aquaFish.length >= aquaMax();
+    return `<ul class="sizes">${bagOf(f.id).map((b, s) => {
+      if (!b[0]) return "";
+      const t = inTank(f.id, s);
+      const free = b[0] - t;
+      return `<li>
+        <span class="sizes__name size-tag size-tag--${s}">${SIZES[s].name}</span>
+        <span class="sizes__n">×${b[0]}${t ? `<small>水槽 ${t}</small>` : ""}</span>
+        <button type="button" data-in="${f.id}:${s}" ${free > 0 && !full ? "" : "disabled"}>入れる</button>
+        <button type="button" data-out="${f.id}:${s}" ${t ? "" : "disabled"}>出す</button>
+        <button type="button" class="sizes__sell" data-sell="${f.id}:${s}" ${free > 0 ? "" : "disabled"}>売る ${yen(sellPrice(f.id, s))}</button>
+      </li>`;
+    }).join("")}</ul>`;
+  }
+
+  function shopPanel() {
+    syncBonus();
+    const stored = stats.aquaItems.filter((it) => !it.placed);
+    return `
+      <p class="aqua__help">買った飾りは水槽に置かれます。ドラッグで好きな場所へ。水槽に置いてある飾りだけ効果があります（同じ飾りは3つまで）。</p>
+      ${bonusText(bonus()) ? `<p class="aqua__bonus"><b>いまの効果</b>${bonusText(bonus())}</p>` : ""}
+      ${stored.length ? `<h3 class="aqua__h">しまってある飾り</h3><ul class="shop shop--stored">${stored.map((it) => `
+        <li><span class="shop__art">${itemSVG(it.id)}</span><span class="shop__name">${SHOP_ITEMS.find((d) => d.id === it.id).name}<small class="shop__bonus">${bonusText(ITEM_BONUS[it.id] || {})}</small></span>
+        <button type="button" class="btn" data-place="${it.uid}">置く</button></li>`).join("")}</ul>` : ""}
+      <h3 class="aqua__h">ショップ</h3>
+      <ul class="shop">${SHOP_ITEMS.map((d) => {
+        const owned = stats.aquaItems.filter((it) => it.id === d.id).length;
+        const can = money() >= d.price;
+        return `<li class="${can ? "" : "is-expensive"}">
+          <span class="shop__art">${itemSVG(d.id)}</span>
+          <span class="shop__name">${d.name}<small class="shop__bonus">${bonusText(ITEM_BONUS[d.id] || {})}</small><small>${owned ? `持っている：${owned}` : ""}</small></span>
+          <button type="button" class="btn" data-buy="${d.id}" ${can ? "" : "disabled"}>${yen(d.price)}</button>
+        </li>`;
+      }).join("")}</ul>`;
+  }
+
+  panel.addEventListener("click", (e) => {
+    const pick = e.target.closest("[data-pick]");
+    const put = e.target.closest("[data-in]");
+    const out = e.target.closest("[data-out]");
+    const sell = e.target.closest("[data-sell]");
+    const buy = e.target.closest("[data-buy]");
+    const place = e.target.closest("[data-place]");
+    const key = (el, name) => { const [id, s] = el.dataset[name].split(":"); return { id, s: +s }; };
+    if (pick) {
+      const id = pick.dataset.pick;
+      if (owned(id) === 1) {
+        // 1匹だけ：そのまま入れる／出す
+        const s = onlySize(id);
+        if (inTank(id)) removeFromTank(id, s);
+        else if (stats.aquaFish.length < aquaMax()) stats.aquaFish.push({ id, s });
+        else return showNotice(`水槽はいっぱいです（${aquaMax()} 匹まで）。`);
+      } else {
+        openId = openId === id ? null : id;
+        renderPanel();
+        return;
+      }
+    } else if (put) {
+      const k = key(put, "in");
+      if (stats.aquaFish.length >= aquaMax()) return;
+      stats.aquaFish.push(k);
+    } else if (out) {
+      const k = key(out, "out");
+      removeFromTank(k.id, k.s);
+    } else if (sell) {
+      const k = key(sell, "sell");
+      const f = fishData.find((x) => x.id === k.id);
+      const price = sellFish(k.id, k.s);
+      if (!price) return;
+      if (owned(k.id) <= 1) openId = null;
+      showNotice(`${f.name}（${SIZES[k.s].name}）を ${yen(price)} で売りました。`);
+    } else if (buy) {
+      const d = SHOP_ITEMS.find((x) => x.id === buy.dataset.buy);
+      if (money() < d.price) return;
+      stats.spent += d.price;
+      const it = { uid: uid++, id: d.id, x: 30 + Math.random() * 40, y: 80 + Math.random() * 12, flip: false, placed: true };
+      stats.aquaItems.push(it);
+      selected = it.uid;
+      showNotice(`${d.name}を買いました（${yen(d.price)}）。ドラッグで動かせます。`);
+    } else if (place) {
+      const it = stats.aquaItems.find((x) => x.uid === +place.dataset.place);
+      it.placed = true;
+      selected = it.uid;
+    } else {
+      return;
+    }
+    save();
+    renderCollection(catches, openDetail);
+    renderTank();
+    renderPanel();
+    select(selected);
+  });
+
+  function removeFromTank(id, s) {
+    const i = stats.aquaFish.findIndex((x) => x.id === id && x.s === s);
+    if (i >= 0) stats.aquaFish.splice(i, 1);
+  }
+
+  root.addEventListener("click", (e) => {
+    const t = e.target.closest("[data-tab]");
+    if (t) { tab = t.dataset.tab; renderPanel(); }
+    if (e.target.closest("[data-aqua-close]")) close();
+  });
+
+  addEventListener("keydown", (e) => {
+    if (e.key === "Escape" && !root.hidden) close();
+  });
+  addEventListener("resize", () => { if (!root.hidden) showTools(); });
+
+  $("aquaBtn").addEventListener("click", () => open("fish"));
+  $("shopBtn").addEventListener("click", () => open("shop"));
+
+  // ページを開いたときにも（水族館を開かなくても）確かめる
+  setTimeout(() => starve(), 0);
+
+  return { open, close };
+})();

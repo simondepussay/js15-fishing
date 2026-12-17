@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>釣りシミュレーター</title>
+  <meta name="description" content="円を追いかけ、リズムよくクリックして魚を釣るゲーム。図鑑つき。">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='14' fill='none' stroke='%235BC7CD' stroke-width='3'/%3E%3Cellipse cx='15' cy='16' rx='7' ry='4' fill='%235BC7CD'/%3E%3Cpath d='M21 16l5-4v8z' fill='%235BC7CD'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+  <!-- 海（ゆれ・ズームはこの中だけ） -->
+  <div class="world" id="world">
+    <div class="mizu"></div>
+    <div class="awa"></div>
+    <div class="awa awa_osoi"></div>
+    <div class="decor decor--left" id="decorL"></div>
+    <div class="decor decor--right" id="decorR"></div>
+    <div class="ambiance"></div>
+
+    <div class="target" id="target" hidden>
+      <span class="target__hook"></span>
+      <span class="target__fill"></span>
+      <span class="target__ring"></span>
+      <span class="target__shadow"></span>
+    </div>
+  </div>
+
+  <header class="hud">
+    <h1 class="logo">釣り<span>シミュレーター</span></h1>
+    <dl class="hud__stats">
+      <div><dt>合計</dt><dd><span id="total">0</span> 匹</dd></div>
+      <div><dt>発見</dt><dd id="found">0 / 12</dd></div>
+      <div><dt>総額</dt><dd id="value">¥0</dd></div>
+      <div><dt>所持金</dt><dd id="money">¥0</dd></div>
+    </dl>
+    <nav class="seas" id="seas" aria-label="海をえらぶ"></nav>
+    <div class="hud__actions">
+      <button type="button" class="iconbtn" id="bookBtn" aria-label="本を開く（遊び方・記録・図鑑）">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5.5C5.5 4 8.5 4 12 6c3.5-2 6.5-2 9-.5V19c-2.5-1.5-5.5-1.5-9 .5-3.5-2-6.5-2-9-.5Z"/><path d="M12 6v13.5"/></svg>
+        <span>本</span>
+      </button>
+      <button type="button" class="iconbtn" id="aquaBtn" aria-label="水族館">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 15c3-2 6 2 9 0s6-2 9 0"/><path d="M9 10c1.5-1.5 4-1.5 5 0-1 1.5-3.5 1.5-5 0Zm5 0 2-1.5v3Z"/></svg>
+        <span>水族館</span>
+      </button>
+      <button type="button" class="iconbtn" id="shopBtn" aria-label="ショップ">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h16l-1.5 11h-13Z"/><path d="M8 9V7a4 4 0 0 1 8 0v2"/></svg>
+        <span>ショップ</span>
+      </button>
+      <div id="account"></div>
+    </div>
+  </header>
+
+  <main class="stage">
+    <div class="start" id="start">
+      <button type="button" class="btn btn--big" id="fishBtn">釣りをする</button>
+    </div>
+    <section class="result" id="result" hidden aria-live="polite"></section>
+  </main>
+
+  <!-- ミニゲームの表示 -->
+  <div class="gauge" id="gauge" hidden>
+    <span class="gauge__label">ゲージ</span>
+    <div class="gauge__bar"><span class="gauge__fill"></span><span class="gauge__mark"></span></div>
+    <span class="gauge__value">20%</span>
+  </div>
+  <div class="combo" id="combo" hidden>
+    <p><span class="combo__label">PERFECT</span><span class="combo__count">0</span></p>
+    <p class="combo__streak"></p>
+    <p class="combo__chance"></p>
+  </div>
+  <p class="hint" id="hint" hidden></p>
+  <button type="button" class="btn btn--ghost quit" id="quitBtn">やめる <small>Esc</small></button>
+  <div class="fx" id="fx"></div>
+
+  <p class="notice" id="notice" role="status"></p>
+
+  <!-- 本 -->
+  <div class="book" id="book" hidden>
+    <div class="book__backdrop" data-close></div>
+    <div class="book__wrap">
+      <nav class="book__tabs" aria-label="本の目次"></nav>
+      <div class="book__spread">
+        <div class="page page--left" id="pageL"></div>
+        <div class="page page--right" id="pageR"></div>
+      </div>
+      <div class="book__nav">
+        <button type="button" class="btn btn--ghost" data-flip="-1">← 前</button>
+        <button type="button" class="btn btn--ghost" data-close>閉じる</button>
+        <button type="button" class="btn btn--ghost" data-flip="1">次 →</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 水族館 -->
+  <div class="aqua" id="aqua" hidden>
+    <div class="aqua__tank" id="tank">
+      <div class="aqua__rays"></div>
+      <div class="awa"></div>
+      <div class="awa awa_osoi"></div>
+      <svg class="aqua__dunes" viewBox="0 0 1000 300" preserveAspectRatio="none" aria-hidden="true">
+        <defs>
+          <linearGradient id="duneA" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#EFE2C0"/><stop offset="1" stop-color="#D9C493"/></linearGradient>
+          <linearGradient id="duneB" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#EBD39F"/><stop offset="1" stop-color="#D4B475"/></linearGradient>
+          <linearGradient id="duneC" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#E6C584"/><stop offset="1" stop-color="#C9A05A"/></linearGradient>
+        </defs>
+        <path d="M0,110 C140,60 300,100 450,72 C620,40 800,96 1000,60 V300 H0 Z" fill="url(#duneA)" opacity=".75"/>
+        <path d="M0,170 C200,118 380,182 560,138 C720,102 860,150 1000,124 V300 H0 Z" fill="url(#duneB)"/>
+        <path d="M0,232 C180,198 320,252 520,214 C700,182 850,236 1000,206 V300 H0 Z" fill="url(#duneC)"/>
+        <path d="M60,250 q60,-14 120,-4 M300,262 q80,-16 160,-6 M620,236 q70,-14 140,-2 M820,250 q60,-10 120,0" fill="none" stroke="rgba(255,255,255,.35)" stroke-width="3" stroke-linecap="round"/>
+        <path d="M180,160 q50,-14 100,-4 M640,140 q60,-12 120,0" fill="none" stroke="rgba(255,255,255,.3)" stroke-width="2.5" stroke-linecap="round"/>
+      </svg>
+      <div class="aqua__dusk" aria-hidden="true"></div>
+      <div class="aqua__night" aria-hidden="true"><i class="aqua__moon"></i><i class="aqua__plankton"></i><i class="aqua__plankton aqua__plankton_b"></i></div>
+      <div class="aqua__items" id="tankItems"></div>
+      <div class="aqua__fish" id="tankFish"></div>
+      <div class="aqua__food" id="tankFood"></div>
+      <button type="button" class="feed" id="feedBtn" aria-label="えさ ¥5（水槽にドラッグしてまく）">
+        <svg viewBox="0 0 64 64" aria-hidden="true">
+          <rect x="16" y="18" width="32" height="40" rx="6" fill="#F2B33D" stroke="#B9801C" stroke-width="2.5"/>
+          <rect x="14" y="10" width="36" height="10" rx="4" fill="#E2443E" stroke="#A8302B" stroke-width="2.5"/>
+          <circle cx="26" cy="15" r="1.8" fill="#fff"/><circle cx="32" cy="15" r="1.8" fill="#fff"/><circle cx="38" cy="15" r="1.8" fill="#fff"/>
+          <path d="M22 38 q5 -7 12 -3 q-3 5 -12 3 Z M34 35 l6 -4 v8 Z" fill="#fff" opacity=".9"/>
+        </svg>
+        <span>えさ <small>¥5</small></span>
+      </button>
+      <button type="button" class="daynight" id="lightBtn"></button>
+      <div class="item-tools" id="itemTools" hidden>
+        <button type="button" data-act="flip">反転</button>
+        <button type="button" data-act="store">しまう</button>
+      </div>
+      <div class="aqua__glass"></div>
+    </div>
+    <aside class="aqua__side">
+      <header class="aqua__head">
+        <h2>水族館</h2>
+        <button type="button" class="modal__close" data-aqua-close aria-label="閉じる">×</button>
+      </header>
+      <dl class="aqua__info">
+        <div><dt>水槽の魚</dt><dd id="aquaCount">0 / 20</dd></div>
+        <div><dt>所持金</dt><dd id="aquaMoney">¥0</dd></div>
+      </dl>
+      <div class="life">
+        <div class="life__card">
+          <p class="life__label">入館料 <small id="gateRate"></small></p>
+          <p class="life__value" id="gateValue">¥0</p>
+          <div class="life__bar"><i id="gateBar"></i></div>
+          <p class="life__note" id="gateNote"></p>
+          <button type="button" class="life__take" id="gateTake">受け取る</button>
+        </div>
+        <div class="life__card">
+          <p class="life__label">おなか <small id="foodRate"></small></p>
+          <p class="life__value" id="foodValue">0%</p>
+          <div class="life__bar is-food"><i id="foodBar"></i></div>
+          <p class="life__note" id="foodNote"></p>
+        </div>
+      </div>
+      <ul class="sets" id="aquaSets" aria-label="セット：1つの海の魚を全種類入れると入館料 +25%"></ul>
+      <div class="aqua__tabs">
+        <button type="button" data-tab="fish">魚を入れる</button>
+        <button type="button" data-tab="shop">ショップ</button>
+      </div>
+      <div class="aqua__panel" id="aquaPanel"></div>
+    </aside>
+  </div>
+
+  <!-- 魚の詳細 -->
+  <div class="license" id="license" hidden></div>
+
+  <div class="modal" id="detail" hidden role="dialog" aria-modal="true" aria-labelledby="detailTitle">
+    <div class="modal__box">
+      <button type="button" class="modal__close" aria-label="閉じる">×</button>
+      <div class="modal__body"></div>
+    </div>
+  </div>
+
+  <script src="js/fish-data.js"></script>
+  <script src="js/ui.js"></script>
+  <script src="js/game.js"></script>
+  <script src="js/book.js"></script>
+  <script src="js/app.js"></script>
+  <script src="js/aquarium.js"></script>
+  <script src="js/vendor/msal-browser.min.js"></script>
+  <script src="js/auth-config.js"></script>
+  <script src="js/license.js"></script>
+  <script src="js/account.js"></script>
+</body>
+</html>

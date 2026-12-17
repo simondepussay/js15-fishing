@@ -1,0 +1,9 @@
+{
+  "name": "js15-fishing-api",
+  "version": "1.0.0",
+  "private": true,
+  "dependencies": {
+    "@azure/data-tables": "^13.3.0",
+    "jose": "^5.9.6"
+  }
+}
