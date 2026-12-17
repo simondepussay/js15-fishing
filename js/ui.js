@@ -464,7 +464,7 @@ function decorSVG(seaId, side) {
         <path d="M156,132 L162,44 H184 L190,132 Z" fill="#fff" stroke="#B23A30" stroke-width="2.5"/>
         <path d="M159,98 L160,84 H186 L187,98 Z M161,70 L162,58 H184 L185,70 Z" fill="#E2443E"/>
         <rect x="158" y="32" width="30" height="13" rx="2" fill="#E2443E"/>
-        <rect x="164" y="22" width="18" height="11" fill="#FFE27A" stroke="#B23A30" stroke-width="2"/>
+        <rect class="lamp" x="164" y="22" width="18" height="11" fill="#FFE27A" stroke="#B23A30" stroke-width="2"/>
         <path d="M161,22 l12,-10 l12,10 Z" fill="#B23A30"/>
         <path class="blink" d="M182,27 l70,-18 v36 Z" fill="#FFE27A" opacity=".5"/>
         <rect x="168" y="112" width="10" height="20" rx="5" fill="#B23A30"/>
@@ -555,7 +555,7 @@ function renderSeas(stats) {
     el.className = `sea${current ? " is-current" : ""}${open ? "" : " is-locked"}${can ? " is-buyable" : ""}`;
     el.setAttribute("aria-pressed", current);
     el.title = `${sea.name}（${sea.sub}）${open ? "" : "：" + yen(sea.price) + "で開放"}`;
-    el.innerHTML = `<i></i><span>${sea.name}</span>${current ? `<svg class="sea__chev" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 6l4 4 4-4"/></svg>` : ""}${open ? "" : `<small><svg viewBox="0 0 16 16" aria-hidden="true"><rect x="3" y="7" width="10" height="8" rx="1.5"/><path d="M5 7V5a3 3 0 0 1 6 0v2"/></svg><b class="p-long">${yen(sea.price)}</b><b class="p-short">${yenShort(sea.price)}</b></small>`}`;
+    el.innerHTML = `<i></i><span>${sea.name}</span>${current ? `<svg class="sea__chev" viewBox="0 0 16 16" aria-hidden="true"><path d="M6 4l4 4-4 4"/></svg>` : ""}${open ? "" : `<small><svg viewBox="0 0 16 16" aria-hidden="true"><rect x="3" y="7" width="10" height="8" rx="1.5"/><path d="M5 7V5a3 3 0 0 1 6 0v2"/></svg><b class="p-long">${yen(sea.price)}</b><b class="p-short">${yenShort(sea.price)}</b></small>`}`;
   });
   document.getElementById("money").textContent = yen(money);
   document.body.dataset.sea = stats.sea;

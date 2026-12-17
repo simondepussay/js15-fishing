@@ -808,6 +808,7 @@ const Aquarium = (() => {
     lightMode = order[(order.indexOf(lightMode) + 1) % order.length];
     localStorage.setItem(LIGHT_KEY, lightMode);
     setLight(false);
+    updateLamp();
     showNotice(lightMode === "auto" ? "明るさを本当の時刻に合わせます。" : `水族館を${LIGHT_MODES[lightMode]}にしました。`);
   });
 
@@ -1202,7 +1203,12 @@ const Aquarium = (() => {
   addEventListener("resize", () => { if (!root.hidden) showTools(); });
 
   $("aquaBtn").addEventListener("click", () => open("fish"));
-  $("shopBtn").addEventListener("click", () => open("shop"));
+  // 灯台：水族館が「夜」のとき（自動なら本当の夜）だけ光る
+  function updateLamp() {
+    document.body.classList.toggle("lamp-on", lightTarget().night > 0.5);
+  }
+  updateLamp();
+  setInterval(updateLamp, 60 * 1000);
 
   // ページを開いたときにも（水族館を開かなくても）確かめる
   setTimeout(() => { syncEmpty(); starve(); }, 0);
