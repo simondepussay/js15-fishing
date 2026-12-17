@@ -574,3 +574,83 @@ document.addEventListener("pointerdown", (e) => {
 function yenShort(n) {
   return n >= 10000 ? "¥" + (n / 10000).toLocaleString("ja-JP") + "万" : yen(n);
 }
+
+// ---------- 確認のパネル（ブラウザの confirm の代わり） ----------
+// ask({ art, kicker, title, text, chips, ok, cancel, danger, color }) → Promise<true / false>
+// ok がないときは「閉じる」だけのお知らせになる
+
+function ask(o) {
+  return new Promise((resolve) => {
+    const box = document.createElement("div");
+    box.className = "ask";
+    box.setAttribute("role", "dialog");
+    box.setAttribute("aria-modal", "true");
+    box.innerHTML = `
+      <div class="ask__card${o.danger ? " is-danger" : ""}" style="${o.color ? `--c:${o.color}` : ""}">
+        ${o.art ? `<div class="ask__art">${o.art}</div>` : ""}
+        <div class="ask__body">
+          ${o.kicker ? `<p class="ask__kicker">${o.kicker}</p>` : ""}
+          <h2 class="ask__title">${o.title}</h2>
+          ${o.text ? `<p class="ask__text">${o.text}</p>` : ""}
+          ${o.chips ? `<ul class="ask__chips">${o.chips.map((c) => `<li>${c}</li>`).join("")}</ul>` : ""}
+          <div class="ask__btns">
+            <button type="button" class="ask__no" data-ans="0">${o.cancel || (o.ok ? "やめる" : "閉じる")}</button>
+            ${o.ok ? `<button type="button" class="ask__yes" data-ans="1">${o.ok}</button>` : ""}
+          </div>
+        </div>
+      </div>`;
+    const done = (v) => {
+      removeEventListener("keydown", key, true);
+      box.classList.add("is-leaving");
+      setTimeout(() => box.remove(), 250);
+      resolve(v);
+    };
+    const key = (e) => {
+      if (e.key === "Escape") { e.stopPropagation(); done(false); }
+    };
+    box.addEventListener("click", (e) => {
+      const b = e.target.closest("[data-ans]");
+      if (b) done(b.dataset.ans === "1");
+      else if (e.target === box) done(false);
+    });
+    addEventListener("keydown", key, true);
+    document.body.appendChild(box);
+    (box.querySelector(".ask__yes") || box.querySelector(".ask__no")).focus();
+  });
+}
+
+// 新しい海の紹介
+const SEA_INTRO = {
+  kuroshio: "あたたかい黒潮が流れる外洋へ。速く泳ぐ回遊魚や、見上げるほどの大物が待っている。",
+  sango: "色とりどりのサンゴ礁へ。南の海の、あざやかな魚たちに出会える。",
+  shinkai: "光のとどかない海の底へ。だれも見たことのない、ふしぎな魚たちが眠っている…",
+};
+
+// 海ごとのしかけ（ミニゲーム）。図鑑・遊び方でも使う
+const SEA_RULE = {
+  port: { name: "引き波", text: "ときどき船が通り、波の輪が円を横に押す。" },
+  kuroshio: { name: "潮流", text: "ときどき潮流が起き、その回は最後まで円がとても速くなる。そのかわりレア以上 +20%。" },
+  sango: { name: "影の泡", text: "アタリのあと、影の泡が円のまわりを回る。全部クリックするまでゲージは 50% まで。" },
+  shinkai: { name: "まっくら", text: "見えるのはカーソルのまわりだけ。アンコウの光にまどわされないで。" },
+};
+
+function seaAsk(sea, money) {
+  const fish = fishData.filter((f) => f.sea === sea.id);
+  const short = sea.price - money;
+  const art = `
+    <div class="seaart" style="--sea:${sea.color}">
+      <div class="seaart__l">${decorSVG(sea.id, "left")}</div>
+      <div class="seaart__r">${decorSVG(sea.id, "right")}</div>
+      <div class="seaart__fish">${fish.slice(0, 3).map((f, i) => `<span style="--i:${i}">${fishSVG(f)}</span>`).join("")}</div>
+    </div>`;
+  return ask({
+    art,
+    color: sea.color,
+    kicker: "新しい海",
+    title: `${sea.name}<small>${sea.sub}</small>`,
+    text: (SEA_INTRO[sea.id] || "") + (SEA_RULE[sea.id] ? `<span class="ask__rule"><b>この海のしかけ：${SEA_RULE[sea.id].name}</b>${SEA_RULE[sea.id].text}</span>` : ""),
+    chips: [`まだ見ぬ魚 ${fish.length} 種類`, "魚の値打ちが ぐっと上がる", ...(short > 0 ? [`開放 ${yen(sea.price)}`] : [])],
+    ok: short > 0 ? null : `${yen(sea.price)} で開放する`,
+    cancel: short > 0 ? `あと ${yen(short)}。もっと釣ろう！` : "あとで",
+  });
+}

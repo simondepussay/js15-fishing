@@ -124,8 +124,17 @@ function rareChance(perfects) {
 }
 
 // 「釣りをする」：1匹釣る
-function fish(perfects = 0) {
-  const caught = perfects > 0 ? drawWeighted(perfects) : drawFromPool();
+// rareBonus：黒潮の潮流などで「レア以上の確率」に足すポイント（0.2 = +20）
+function fish(perfects = 0, rareBonus = 0) {
+  let caught = perfects > 0 ? drawWeighted(perfects) : drawFromPool();
+  if (rareBonus > 0) {
+    const base = rareChance(perfects);
+    const rares = fishingPool.filter((f) => RARITY[f.rarity].stars >= 3);
+    // この確率でレア以上を選び直すと、全体で base + rareBonus になる
+    if (rares.length && base < 1 && Math.random() < Math.min(1, rareBonus / (1 - base))) {
+      caught = rares[Math.floor(Math.random() * rares.length)];
+    }
+  }
 
   // 獲得数をふやす（はじめてなら 1）
   if (catches[caught.id]) {
@@ -200,7 +209,7 @@ function setSea(id) {
   renderCollection(catches, openDetail);
 }
 
-function pickSea(id) {
+async function pickSea(id) {
   if (Game.playing) return;
   const sea = SEAS.find((s) => s.id === id);
   if (stats.seas.includes(id)) {
@@ -211,11 +220,8 @@ function pickSea(id) {
     save();
     return;
   }
-  if (money() < sea.price) {
-    showNotice(`${sea.name}の開放には ${yen(sea.price)} 必要です（あと ${yen(sea.price - money())}）。`);
-    return;
-  }
-  if (!confirm(`${yen(sea.price)} を使って「${sea.name}」を開放しますか？`)) return;
+  // 紹介のパネル（お金が足りないときは「あと いくら」だけ）
+  if (!(await seaAsk(sea, money())) || money() < sea.price || stats.seas.includes(id)) return;
   stats.spent += sea.price;
   stats.seas.push(id);
   setSea(id);
@@ -323,9 +329,9 @@ function startFishing() {
   stats.fights++;
   document.body.classList.add("is-playing");
   Game.start({
-    onLand(perfects) {
+    onLand(perfects, rareBonus) {
       document.body.classList.remove("is-playing");
-      fish(perfects);
+      fish(perfects, rareBonus);
     },
     onLose(perfects) {
       document.body.classList.remove("is-playing");

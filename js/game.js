@@ -49,7 +49,12 @@ const Game = (() => {
       streak: 0,
       phaseX: 0,
       x: 0, y: 0, r: 50,
+      ox: 0, vx: 0,          // 港の海：波で押されたずれ（ばねで戻る）
+      boost: 1, boostTo: 1,  // 黒潮の沖：潮流の速さ
+      rareBonus: 0,          // 黒潮の沖：潮流でレア以上 +20 ポイント
+      sea: stats.sea,
     };
+    Gimmick.start();
     document.getElementById("quitBtn").hidden = false;
     world.classList.remove("tension", "landed", "lost");
     target.className = "target is-follow";
@@ -65,6 +70,8 @@ const Game = (() => {
     const dt = Math.min(0.05, (now - s.last) / 1000);
     s.last = now;
     s.t += dt;
+    Gimmick.update(dt);
+    if (!s) return;
     move(dt);
     if (s.phase === "follow") follow(dt);
     else if (s.phase === "tension") tension(dt);
@@ -74,10 +81,14 @@ const Game = (() => {
   // 円の動き：右へ泳いで、端で折り返す。大きさも変わる
   function move(dt) {
     const speed = s.phase === "tension" ? 0.07 : 0.11;
-    s.phaseX += dt * speed * Math.PI;
+    s.boost += (s.boostTo - s.boost) * Math.min(1, dt * 3);
+    s.phaseX += dt * speed * s.boost * Math.PI;
     const u = 0.5 - 0.5 * Math.cos(s.phaseX);         // 0 → 1 → 0
     const W = innerWidth, H = innerHeight;
-    s.x = W * (0.12 + 0.68 * u);
+    // 波に押されたずれは、ばねでもとに戻る
+    s.vx += (-28 * s.ox - 7 * s.vx) * dt;
+    s.ox += s.vx * dt;
+    s.x = Math.max(s.r, Math.min(W - s.r, W * (0.12 + 0.68 * u) + s.ox));
     s.y = H * (0.52 + 0.16 * Math.sin(s.t * 1.2) + 0.05 * Math.sin(s.t * 3.3));
     // スマホでも押しやすいよう、最小の大きさを決めておく
     const base = Math.max(Math.min(W, H) * (s.phase === "tension" ? 0.095 : 0.085), s.phase === "tension" ? 44 : 40);
@@ -114,6 +125,7 @@ const Game = (() => {
     updateCombo();
     popup("アタリ！", s.x, s.y - s.r - 20, "bite");
     setHint(touch ? "中の円がいっぱいになった瞬間に、円をタップ！" : "中の円がいっぱいになった瞬間に、円をクリック！");
+    Gimmick.bite();
   }
 
   // ---- 2) テンション ----
@@ -132,6 +144,7 @@ const Game = (() => {
 
     // ゲージは自然に下がる。上にいるほど速く下がる
     s.gauge -= decayRate(s.gauge) * dt;
+    s.gauge = Math.min(s.gauge, Gimmick.cap());
     showGauge();
     if (s.gauge <= 0) return end(false);
     if (s.gauge >= 1) return end(true);
@@ -140,6 +153,7 @@ const Game = (() => {
   function onPress(e) {
     if (!s || s.phase !== "tension") return;
     if (e.target.closest("button, .book, .modal")) return;
+    if (Gimmick.press(e.clientX, e.clientY)) return; // 珊瑚の海：影の泡をクリックした
     const T = s.period * (1 - 0.15 * s.gauge);
     if (!inside(e.clientX, e.clientY)) {
       judge(null, "はずれ", e.clientX, e.clientY);
@@ -175,7 +189,7 @@ const Game = (() => {
       popup("MISS", x, y - 30, "miss", missText + (ms ? " " + ms : ""));
       world.classList.remove("jolt"); void world.offsetWidth; world.classList.add("jolt");
     }
-    s.gauge = Math.max(0, Math.min(1, s.gauge));
+    s.gauge = Math.max(0, Math.min(Gimmick.cap(), s.gauge));
     updateCombo();
     showGauge();
     if (s.gauge >= 1) end(true);
@@ -195,11 +209,12 @@ const Game = (() => {
     combo.querySelector(".combo__count").textContent = s.perfects;
     combo.querySelector(".combo__streak").textContent = s.streak > 1 ? `${s.streak} 連続` : "";
     combo.querySelector(".combo__chance").textContent =
-      `レア以上の確率 ${Math.round(rareChance(s.perfects) * 100)}%`;
+      `レア以上の確率 ${Math.round(Math.min(1, rareChance(s.perfects) + s.rareBonus) * 100)}%${s.rareBonus ? "（潮流 +20）" : ""}`;
   }
 
   function end(win) {
     const done = s;
+    Gimmick.stop();
     s = null;
     document.getElementById("quitBtn").hidden = true; // 結果の演出中はやめられない
     target.className = "target";
@@ -215,7 +230,7 @@ const Game = (() => {
       combo.hidden = true;
       world.classList.remove("landed", "lost");
       world.style.setProperty("--danger", 0);
-      if (win) done.cb.onLand(done.perfects);
+      if (win) done.cb.onLand(done.perfects, done.rareBonus);
       else done.cb.onLose(done.perfects);
     }, 1100);
   }
@@ -223,6 +238,7 @@ const Game = (() => {
   function cancel() {
     if (!s) return;
     const done = s;
+    Gimmick.stop();
     s = null;
     target.hidden = true;
     gauge.hidden = true;
@@ -237,6 +253,204 @@ const Game = (() => {
   addEventListener("keydown", (e) => {
     if (e.key === "Escape" && s && !document.querySelector(".book.is-open")) cancel();
   });
+
+  // ---- 海ごとのしかけ ----
+  // 港の海：船の引き波が円を横に押す
+  // 黒潮の沖：ときどき潮流が起き、その回の最後まで円がとても速い。起きたらレア以上 +20 ポイント
+  // 珊瑚の海：アタリのあと、影の泡が円のまわりを回る。全部クリックするまでゲージは 50% まで
+  // 深海：まっくら。カーソルのまわりだけ明るい。ときどきチョウチンアンコウの光
+  const CURRENT_CHANCE = 0.5; // 黒潮：1回の釣りで潮流が起きる確率
+  const CURRENT_SPEED = 5;    // 潮流のときの円の速さ（ふだんの何倍）
+  const Gimmick = (() => {
+    let layer = null, g = null;
+
+    function el(cls, html = "") {
+      const d = document.createElement("div");
+      d.className = cls;
+      d.innerHTML = html;
+      layer.appendChild(d);
+      return d;
+    }
+    const rand = (a, b) => a + Math.random() * (b - a);
+
+    function start() {
+      stop();
+      layer = document.createElement("div");
+      layer.className = "gimmick gimmick--" + s.sea;
+      world.appendChild(layer);
+      g = { next: rand(3.5, 6), wave: null, cur: 0, shadows: [], lure: null, lureNext: rand(5, 9) };
+      if (s.sea === "shinkai") {
+        g.dark = document.createElement("div");
+        g.dark.className = "dark";
+        document.body.appendChild(g.dark);
+        g.glow = document.createElement("div");
+        g.glow.className = "lure";
+        document.body.appendChild(g.glow);
+      }
+    }
+    function stop() {
+      if (layer) layer.remove();
+      if (g && g.dark) { g.dark.remove(); g.glow.remove(); }
+      world.classList.remove("is-current");
+      layer = null;
+      g = null;
+    }
+
+    function update(dt) {
+      if (!g) return;
+      if (s.sea === "port") port(dt);
+      if (s.sea === "kuroshio") kuroshio(dt);
+      if (s.sea === "sango") sango(dt);
+      if (s.sea === "shinkai") shinkai(dt);
+    }
+
+    // --- 港の海：船が横切り、少しあとに引き波が来る ---
+    function port(dt) {
+      g.next -= dt;
+      if (!g.wave && g.next <= 0) {
+        const dir = Math.random() < 0.5 ? 1 : -1; // 船の進む向き
+        const boat = el("boat" + (dir < 0 ? " is-left" : ""), BOAT_SVG);
+        boat.style.top = rand(10, 18) + "%";
+        g.wave = { dir, boat, t: 0, hit: false, node: null };
+        g.next = rand(6, 10);
+      }
+      const w = g.wave;
+      if (!w) return;
+      w.t += dt;
+      const W = innerWidth, H = innerHeight;
+      // 船が画面のまん中あたりを通ったとき、船から波の輪が広がる
+      if (!w.node && w.t > 0.8) {
+        const wb = world.getBoundingClientRect(), k = wb.width / W;
+        const bb = w.boat.getBoundingClientRect();
+        w.cx = (bb.left + bb.width / 2 - wb.left) / k;
+        w.cy = (bb.bottom - wb.top) / k;
+        w.max = Math.hypot(Math.max(w.cx, W - w.cx), H - w.cy) + 40;
+        w.node = el("wake", WAKE_SVG);
+        w.node.style.left = w.cx + "px";
+        w.node.style.top = w.cy + "px";
+        w.r0 = w.t;
+      }
+      if (w.node) {
+        const k = Math.min(1, (w.t - w.r0) / 2.2);
+        const R = w.max * (1 - Math.pow(1 - k, 2.2)); // はじめ速く、だんだんゆっくり
+        w.node.style.width = w.node.style.height = R * 2 + "px";
+        w.node.style.margin = -R + "px 0 0 " + -R + "px";
+        w.node.style.opacity = (1 - k) * 0.95;
+        const dx = s.x - w.cx, dy = s.y - w.cy, d = Math.hypot(dx, dy);
+        if (!w.hit && R >= d - s.r * 0.3) {
+          w.hit = true;
+          const side = Math.abs(dx) < 1 ? (Math.random() < 0.5 ? -1 : 1) : Math.sign(dx);
+          s.vx += side * Math.max(560, W * 0.72) * Math.max(0.65, Math.abs(dx) / (d || 1));
+          target.classList.remove("is-pushed"); void target.offsetWidth; target.classList.add("is-pushed");
+        }
+        if (k >= 1) {
+          w.boat.remove(); w.node.remove();
+          g.wave = null;
+        }
+      }
+    }
+
+    // --- 黒潮の沖：潮流（起きるかどうかは毎回ランダム。起きたら最後まで続く） ---
+    function kuroshio(dt) {
+      if (g.cur || g.noCurrent) return;
+      if (g.noCurrent == null) {
+        g.noCurrent = Math.random() >= CURRENT_CHANCE;
+        g.next = rand(2, 9);
+        if (g.noCurrent) return;
+      }
+      g.next -= dt;
+      if (g.next > 0) return;
+      g.cur = true;
+      s.boostTo = CURRENT_SPEED;
+      world.classList.add("is-current");
+      el("current", Array.from({ length: 14 }, (_, i) =>
+        `<i style="top:${5 + i * 6.8}%;--d:${(-Math.random() * 0.9).toFixed(2)}s;--w:${Math.round(rand(80, 260))}px"></i>`).join(""));
+      s.rareBonus = 0.2;
+      updateCombo();
+    }
+
+    // --- 珊瑚の海：影の泡 ---
+    function bite() {
+      if (!g || s.sea !== "sango") return;
+      const n = 3;
+      for (let i = 0; i < n; i++) {
+        const node = el("shade", SHADE_SVG);
+        g.shadows.push({ node, a: (i / n) * Math.PI * 2, sp: rand(0.9, 1.5) * (i % 2 ? -1 : 1), d: rand(1.55, 1.95), x: 0, y: 0 });
+      }
+      document.getElementById("gauge").classList.add("is-capped");
+      setHint("影の泡をクリックして追いはらおう！ それまでゲージは 50% まで");
+    }
+    function sango(dt) {
+      g.shadows.forEach((h) => {
+        h.a += h.sp * dt;
+        const R = s.r * h.d;
+        h.x = s.x + Math.cos(h.a) * R;
+        h.y = s.y + Math.sin(h.a) * R * 0.8;
+        h.node.style.transform = `translate(${h.x}px, ${h.y}px)`;
+      });
+    }
+    function cap() {
+      return g && g.shadows.length ? 0.5 : 1;
+    }
+    function press(x, y) {
+      if (!g || !g.shadows.length) return false;
+      const b = world.getBoundingClientRect(); // テンション中はズームしている
+      const k = b.width / innerWidth;
+      const h = g.shadows.find((h) => Math.hypot(x - (b.left + h.x * k), y - (b.top + h.y * k)) < 34 * k + 8);
+      if (!h) return false;
+      g.shadows = g.shadows.filter((o) => o !== h);
+      h.node.classList.add("is-pop");
+      setTimeout(() => h.node.remove(), 450);
+      popup("ぱちん！", x, y - 26, "pop", g.shadows.length ? `あと ${g.shadows.length}` : "ゲージの上限が もどった！");
+      if (!g.shadows.length) {
+        document.getElementById("gauge").classList.remove("is-capped");
+        setHint(touch ? "中の円がいっぱいになった瞬間に、円をタップ！" : "中の円がいっぱいになった瞬間に、円をクリック！");
+      }
+      return true;
+    }
+
+    // --- 深海：まっくら＋アンコウの光 ---
+    function shinkai(dt) {
+      g.dark.style.setProperty("--mx", mouse.x + "px");
+      g.dark.style.setProperty("--my", mouse.y + "px");
+      g.lureNext -= dt;
+      if (!g.lure && g.lureNext <= 0) {
+        g.lure = { t: 0, x: rand(0.15, 0.85) * innerWidth, y: rand(0.25, 0.75) * innerHeight, life: rand(2.2, 3.2) };
+        g.lureNext = rand(6, 10);
+      }
+      if (g.lure) {
+        const L = g.lure;
+        L.t += dt;
+        const k = Math.sin(Math.min(1, L.t / L.life) * Math.PI); // ふわっと明るくなって消える
+        L.x += Math.sin(L.t * 1.7) * 18 * dt;
+        L.y += Math.cos(L.t * 1.3) * 12 * dt;
+        g.dark.style.setProperty("--lx", L.x + "px");
+        g.dark.style.setProperty("--ly", L.y + "px");
+        g.dark.style.setProperty("--lr", Math.round(110 * k) + "px");
+        g.glow.style.setProperty("--lk", k.toFixed(3));
+        g.glow.style.transform = `translate(${L.x}px, ${L.y}px)`;
+        if (L.t >= L.life) { g.lure = null; g.dark.style.setProperty("--lr", "0px"); g.glow.style.setProperty("--lk", 0); }
+      }
+    }
+
+    return { start, stop, update, bite, cap, press };
+  })();
+
+  const BOAT_SVG = `<svg viewBox="0 0 120 60" aria-hidden="true">
+    <path d="M44 10 v26 M44 12 l26 22 h-26 Z" fill="#fff" stroke="#3E4A50" stroke-width="2.5" stroke-linejoin="round"/>
+    <path d="M10 38 h100 l-12 14 h-76 Z" fill="#fff" stroke="#3E4A50" stroke-width="2.5" stroke-linejoin="round"/>
+    <path d="M18 44 h86" stroke="#E2443E" stroke-width="3"/>
+    <path d="M0 56 q10 -5 20 0 t20 0 t20 0 t20 0 t20 0 t20 0" fill="none" stroke="#fff" stroke-width="2.5" stroke-linecap="round" opacity=".9"/>
+  </svg>`;
+  // 引き波：船から広がる3本の輪（水の円と同じ線）
+  const WAKE_SVG = `<svg viewBox="0 0 200 200" aria-hidden="true">
+    <circle cx="100" cy="100" r="98"/><circle cx="100" cy="100" r="91"/><circle cx="100" cy="100" r="84"/>
+  </svg>`;
+  const SHADE_SVG = `<svg viewBox="0 0 70 70" aria-hidden="true">
+    <circle cx="35" cy="35" r="31"/>
+    <path class="shade__fish" d="M16 36 c6 -9 22 -11 32 -3 l8 -6 v16 l-8 -6 c-10 8 -26 6 -32 -1 Z"/>
+    <circle class="shade__shine" cx="24" cy="22" r="6"/>
+  </svg>`;
 
   // ---- 演出 ----
   function popup(text, x, y, cls, sub = "") {
