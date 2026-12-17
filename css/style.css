@@ -1968,3 +1968,17 @@ body:has(.dock .login[open]) .notice, body:has(.seas.is-open) .notice { opacity:
 }
 .dock .login { flex: 1 1 auto; }
 .dock .login summary.iconbtn { width: 100%; }
+
+/* 灯台：夜だけ光る（昼は消えている） */
+.decor .lamp { transition: fill 1s; }
+.decor .blink { transition: opacity 1s; }
+body:not(.lamp-on) .decor .blink { animation: none; opacity: 0; }
+body:not(.lamp-on) .decor .lamp { fill: #D5DDE0; }
+
+/* 図鑑の表紙は深い青 */
+.cover.cover--zukan {
+  background:
+    repeating-radial-gradient(circle at 50% 130%, transparent 0 22px, rgba(255, 255, 255, .07) 22px 24px),
+    linear-gradient(135deg, #2D4FA0, #16285E);
+}
+body:has(.book:not([hidden])) .dock, body:has(.book:not([hidden])) .seas { opacity: 0; pointer-events: none; }

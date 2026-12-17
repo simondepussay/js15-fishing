@@ -349,4 +349,4 @@ document.getElementById("result").addEventListener("click", (e) => {
 });
 
 load();
-showNotice("「釣りをする」を押してはじめよう。遊び方は本の中。");
+showNotice("「釣りをする」を押してはじめよう。遊び方は「チュートリアル」へ。");
