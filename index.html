@@ -40,9 +40,20 @@
   <nav class="seas" id="seas" aria-label="海をえらぶ"></nav>
 
   <nav class="dock" aria-label="メニュー">
-      <button type="button" class="iconbtn" id="bookBtn" aria-label="図鑑（海ごとの魚・がらくた）">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5.5C5.5 4 8.5 4 12 6c3.5-2 6.5-2 9-.5V19c-2.5-1.5-5.5-1.5-9 .5-3.5-2-6.5-2-9-.5Z"/><path d="M12 6v13.5"/></svg>
-        <span>図鑑</span>
+      <!-- 波の形：色は左から右へ だんだん明るく（1つの色が1つのボタン）。形は js/app.js の dockWave() が動かす -->
+      <svg class="dock__bg" viewBox="0 0 1000 200" preserveAspectRatio="none" aria-hidden="true">
+        <defs><clipPath id="dockShape"><path id="dockPath" d="M0,200 C0,60 300,20 500,20 C700,20 1000,60 1000,200 Z"/></clipPath></defs>
+        <g clip-path="url(#dockShape)">
+          <rect x="0" y="0" width="238" height="200" fill="#1E3A5F"/>
+          <rect x="238" y="0" width="148" height="200" fill="#1F6F80"/>
+          <rect x="386" y="0" width="230" height="200" fill="#2BA3AA"/>
+          <rect x="616" y="0" width="148" height="200" fill="#5BC7CD"/>
+          <rect x="764" y="0" width="236" height="200" fill="#9FE0E3"/>
+        </g>
+      </svg>
+      <button type="button" class="iconbtn" id="tutoBtn" aria-label="チュートリアル（遊び方）">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .8-1 1.5V14"/><path d="M12 17.2v.3"/></svg>
+        <span>チュートリアル</span>
       </button>
       <button type="button" class="iconbtn" id="aquaBtn" aria-label="水族館">
         <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 15c3-2 6 2 9 0s6-2 9 0"/><path d="M9 10c1.5-1.5 4-1.5 5 0-1 1.5-3.5 1.5-5 0Zm5 0 2-1.5v3Z"/></svg>
@@ -52,9 +63,9 @@
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 21 18 4"/><path d="M18 4v11"/><path d="M18 15c0 2-3 2-3 0"/><path d="M3 21h5"/></svg>
         <span>釣りをする</span>
       </button>
-      <button type="button" class="iconbtn" id="tutoBtn" aria-label="チュートリアル（遊び方）">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .8-1 1.5V14"/><path d="M12 17.2v.3"/></svg>
-        <span>チュートリアル</span>
+      <button type="button" class="iconbtn" id="bookBtn" aria-label="図鑑（海ごとの魚・がらくた）">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5.5C5.5 4 8.5 4 12 6c3.5-2 6.5-2 9-.5V19c-2.5-1.5-5.5-1.5-9 .5-3.5-2-6.5-2-9-.5Z"/><path d="M12 6v13.5"/></svg>
+        <span>図鑑</span>
       </button>
       <div id="account"></div>
   </nav>

@@ -985,11 +985,28 @@ body:has(.book:not([hidden])) .notice { opacity: 0; }
 .decor--left  { left: 0; }
 .decor--right { right: 0; }
 .world.tension .decor { opacity: .35; }
-.decor .sway { transform-box: fill-box; transform-origin: 50% 100%; animation: sway 4s ease-in-out infinite alternate; }
+.decor .sway { transform-box: fill-box; transform-origin: 50% 100%; animation: sway 3.2s ease-in-out infinite alternate; }
 .decor .bob  { animation: bob 3s ease-in-out infinite alternate; }
-.decor .flap { animation: bob 1.2s ease-in-out infinite alternate; }
 .decor .blink { animation: pika 1.6s ease-in-out infinite alternate; }
-@keyframes sway { from { transform: rotate(-4deg); } to { transform: rotate(4deg); } }
+@keyframes sway { from { transform: rotate(-7deg); } to { transform: rotate(7deg); } }
+/* 飾りの生きもの・煙・光 */
+:is(.decor, .seaart) :is(.puff, .jelly, .tent, .crab, .buoy, .flap, .beam, .spark) { transform-box: fill-box; }
+:is(.decor, .seaart) .puff { transform-origin: 50% 50%; fill-opacity: 0; animation: puff 3.6s linear infinite; }
+@keyframes puff { 0% { transform: translateY(40px) scale(.4); fill-opacity: 0; } 15% { fill-opacity: .55; } 100% { transform: translateY(-34px) scale(1.5); fill-opacity: 0; } }
+:is(.decor, .seaart) .jelly { animation: jelly 2.6s ease-in-out infinite; }
+@keyframes jelly { 0%, 100% { transform: translateY(0) scaleY(1); } 30% { transform: translateY(-14px) scaleY(.88); } 60% { transform: translateY(-9px) scaleY(1.06); } }
+:is(.decor, .seaart) .tent { transform-origin: 50% 0%; animation: tent 1.3s ease-in-out infinite alternate; }
+@keyframes tent { from { transform: skewX(-14deg); } to { transform: skewX(14deg); } }
+:is(.decor, .seaart) .crab { transform-origin: 50% 100%; animation: crab 2.2s ease-in-out infinite; }
+@keyframes crab { 0%, 100% { transform: translateX(-8px) rotate(-3deg); } 25%, 75% { transform: translateY(-3px); } 50% { transform: translateX(8px) rotate(3deg); } }
+:is(.decor, .seaart) .buoy { transform-origin: 50% 100%; animation: buoy 2.8s ease-in-out infinite alternate; }
+@keyframes buoy { from { transform: translateY(-4px) rotate(-6deg); } to { transform: translateY(5px) rotate(6deg); } }
+:is(.decor, .seaart) .flap { transform-box: fill-box; transform-origin: 50% 50%; animation: flap .5s ease-in-out infinite alternate; }
+@keyframes flap { from { transform: scaleY(1); } to { transform: scaleY(-.5) translateY(4px); } }
+:is(.decor, .seaart) .blink.beam { transform-origin: 0% 50%; animation: beam 3s ease-in-out infinite alternate; }
+@keyframes beam { from { transform: rotate(-12deg); opacity: .25; } 50% { opacity: .6; } to { transform: rotate(10deg); opacity: .35; } }
+:is(.decor, .seaart) .spark { transform-origin: 50% 50%; animation: spark 3.4s ease-in-out infinite alternate; }
+@keyframes spark { from { transform: translate(-4px, 6px); opacity: .3; } to { transform: translate(4px, -8px); opacity: 1; } }
 @keyframes bob  { to { transform: translateY(5px); } }
 
 /* 海をえらぶ（上のバー） */
@@ -1839,53 +1856,62 @@ body.is-playing { touch-action: none; } /* 指で円を追うとき、画面が�
 .seas.is-open .sea__chev { rotate: 180deg; }
 body.is-playing .seas { opacity: 0; pointer-events: none; }
 
-/* 下：道具のドック（まん中が「釣りをする」） */
+/* 下：道具のドック。楕円の波を、色の帯で切ったもの（まん中が「釣りをする」） */
 .dock {
   position: fixed;
   left: 50%;
-  bottom: 14px;
+  bottom: 0;
   transform: translateX(-50%);
   z-index: 30;
+  --dock-h: 80px;
+  --dock-w: min(400px, calc(100vw - 32px));
+  width: var(--dock-w);
+  height: var(--dock-h);
+  padding: 0 calc(var(--dock-w) * .09); /* 両はしの細いところにはボタンを置かない */
+  box-sizing: border-box;
   display: flex;
   align-items: stretch;
-  gap: 6px;
-  padding: 6px;
-  border-radius: 22px;
-  background: var(--b-card);
-  border: 1px solid var(--b-line);
-  box-shadow: var(--b-shadow);
   transition: opacity .4s, translate .4s;
 }
+.dock__bg { position: absolute; inset: 0; width: 100%; height: 100%; z-index: -1; filter: drop-shadow(0 -4px 14px rgba(20, 60, 80, .12)); }
 body.is-playing .dock { opacity: 0; translate: 0 20px; pointer-events: none; }
 body.aqua-open .dock, body.aqua-open .seas { visibility: hidden; }
+.dock > * { flex: 0 0 18%; min-width: 0; display: flex; box-sizing: border-box; }
+.dock > .dock__main { flex-basis: 28%; }
+.dock > .dock__bg { flex: none; }
 .dock .iconbtn, .dock .login summary.iconbtn {
   display: flex;
-  flex-direction: column;
-  align-items: center;
+  align-items: flex-end;
   justify-content: center;
-  gap: 3px;
-  min-width: 76px;
+  width: 100%;
+  min-width: 0;
   max-width: none;
   height: 100%;
-  padding: 9px 12px;
+  /* アイコンの中心を、その帯の見えている部分（波の下）のまん中に置く */
+  --icon: 26px;
+  padding: 0 0 calc(var(--dock-h) * var(--y, .37) - var(--icon) / 2);
   border: 0;
-  border-radius: 16px;
-  background: var(--b-soft);
-  color: var(--b-ink);
-  font-size: 12px;
-  transition: background-color .2s, transform .15s;
+  border-radius: 0;
+  background: transparent;
+  color: #fff;
+  transition: transform .15s, filter .2s;
 }
-.dock .iconbtn:hover { background: #DDF0F2; }
-.dock .iconbtn:active { transform: scale(.96); }
-.dock .iconbtn svg { width: 22px; height: 22px; stroke: var(--b-ink); }
-.dock .iconbtn span { max-width: 7em; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.dock .dock__main { min-width: 132px; background: var(--b-fill); color: #fff; font-size: 14px; letter-spacing: .06em; }
-.dock .dock__main:hover { background: #23929A; }
-.dock .dock__main svg { stroke: #fff; width: 24px; height: 24px; }
-.dock .iconbtn.is-nick { background: var(--b-soft); }
+.dock .iconbtn:hover { filter: brightness(1.12); }
+.dock .iconbtn:active { transform: scale(.92); }
+.dock .iconbtn svg { width: var(--icon); height: var(--icon); flex: none; stroke: #fff; stroke-width: 1.8; }
+/* 両はしは波が低いので、アイコンを下へ・少し内側へ */
+.dock > :first-child + .iconbtn, .dock #tutoBtn { --y: .25; padding-left: 14px; }
+.dock #account .iconbtn { --y: .25; padding-right: 14px; }
+.dock .iconbtn span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.dock .dock__main { --y: .45; --icon: 36px; }
+.dock .dock__main svg { stroke-width: 2; }
+.dock #account .iconbtn svg { stroke: #1F4A55; }
+.dock #account .iconbtn { color: #1F4A55; }
+.dock .iconbtn.is-nick { background: transparent; }
+.dock .iconbtn:focus-visible { outline: 3px solid #FFD54A; outline-offset: -8px; border-radius: 18px; }
 .dock #account { display: flex; }
-.dock .login { display: flex; }
-.dock .login__menu { top: auto; bottom: calc(100% + 14px); right: -6px; border-radius: 20px; }
+.dock .login { display: flex; width: 100%; position: relative; }
+.dock .login__menu { top: auto; bottom: calc(100% + 10px); right: 8px; border-radius: 20px; }
 
 /* お知らせはドックの上に */
 .notice { bottom: 104px; background: var(--b-card); border: 1px solid var(--b-line); box-shadow: var(--b-shadow); }
@@ -1906,12 +1932,10 @@ body.aqua-open .dock, body.aqua-open .seas { visibility: hidden; }
   .hud__stats dd, .hud__stats div:last-child dd { font-size: 14px; }
   .seas { top: 64px; max-width: calc(100vw - 16px); }
   .seas.is-open .sea { flex: 1 1 auto; min-width: 0; padding: 6px 8px; }
-  .dock { left: 8px; right: 8px; bottom: 8px; transform: none; gap: 4px; padding: 5px; }
-  .dock > *, .dock #account { flex: 1 1 0; min-width: 0; }
-  .dock .iconbtn, .dock .login summary.iconbtn { min-width: 0; width: 100%; padding: 7px 4px; font-size: 10.5px; }
-  .dock .iconbtn span { max-width: 100%; }
-  .dock .dock__main { flex: 1.5 1 0; font-size: 12px; }
-  .notice { bottom: 84px; font-size: 12px; }
+  .dock { --dock-h: 72px; --dock-w: min(340px, calc(100vw - 32px)); }
+  .dock .iconbtn, .dock .login summary.iconbtn { --icon: 23px; }
+  .dock .dock__main { --icon: 30px; }
+  .notice { bottom: 90px; font-size: 12px; }
 }
 body:has(.dock .login[open]) .notice, body:has(.seas.is-open) .notice { opacity: 0; }
 @media (max-width: 760px) {
@@ -2063,7 +2087,8 @@ body:has(.book:not([hidden])) .dock, body:has(.book:not([hidden])) .seas { opaci
 }
 .seaart__fish span:nth-child(2) { width: 96px; margin-top: 30px; }
 @keyframes seaart-swim { from { translate: -6px -4px; } to { translate: 6px 4px; } }
-.seaart .sway { transform-box: fill-box; transform-origin: 50% 100%; animation: sway 4s ease-in-out infinite alternate; }
+.seaart .sway { transform-box: fill-box; transform-origin: 50% 100%; animation: sway 3.2s ease-in-out infinite alternate; }
+@media (prefers-reduced-motion: reduce) { :is(.decor, .seaart) * { animation: none !important; } }
 .seaart .blink { animation: pika 1.6s ease-in-out infinite alternate; }
 @media (prefers-reduced-motion: reduce) { .seaart__fish span, .ask__card { animation: none; } }
 

@@ -452,8 +452,8 @@ function decorSVG(seaId, side) {
         <path d="M52,92 h16 M52,120 h16" stroke="#7E6145" stroke-width="2"/>
         <path d="M68,84 q30,16 30,50" fill="none" stroke="#D8C49A" stroke-width="3"/>
         <ellipse cx="34" cy="152" rx="22" ry="12" fill="#97A7AE"/><ellipse cx="100" cy="158" rx="16" ry="9" fill="#8E9DA5"/>
-        <g class="sway"><path d="M124,170 C112,140 130,120 120,90 C138,118 126,142 138,170 Z" fill="#5FA77F"/></g>
-        <g class="sway"><path d="M146,172 C150,152 138,136 146,116 C160,138 154,156 160,172 Z" fill="#7CC59B"/></g>`,
+        <g class="sway" style="animation-delay:-0.0s"><path d="M124,170 C112,140 130,120 120,90 C138,118 126,142 138,170 Z" fill="#5FA77F"/></g>
+        <g class="sway" style="animation-delay:-0.9s"><path d="M146,172 C150,152 138,136 146,116 C160,138 154,156 160,172 Z" fill="#7CC59B"/></g>`,
       right: `
         <path d="M40,180 C60,150 90,140 140,138 C190,136 230,150 260,170 V180 Z" fill="#8E9DA5"/>
         <path d="M90,180 C110,160 140,152 180,154 C220,156 245,166 260,176 V180 Z" fill="#A7B5BC"/>
@@ -466,7 +466,7 @@ function decorSVG(seaId, side) {
         <rect x="158" y="32" width="30" height="13" rx="2" fill="#E2443E"/>
         <rect class="lamp" x="164" y="22" width="18" height="11" fill="#FFE27A" stroke="#B23A30" stroke-width="2"/>
         <path d="M161,22 l12,-10 l12,10 Z" fill="#B23A30"/>
-        <path class="blink" d="M182,27 l70,-18 v36 Z" fill="#FFE27A" opacity=".5"/>
+        <path class="blink beam" d="M182,27 l70,-18 v36 Z" fill="#FFE27A" opacity=".5"/>
         <rect x="168" y="112" width="10" height="20" rx="5" fill="#B23A30"/>
         </g>`,
     },
@@ -474,9 +474,9 @@ function decorSVG(seaId, side) {
       left: `
         <path d="M0,180 V140 C40,130 90,132 140,146 C180,158 210,170 230,180 Z" fill="#3E5470"/>
         <path d="M0,180 V160 C50,150 100,154 150,166 C170,171 185,176 190,180 Z" fill="#567092"/>
-        <g class="sway"><path d="M40,146 C30,110 52,90 40,52 C66,90 50,112 58,146 Z" fill="#2E8C6E"/></g>
-        <g class="sway"><path d="M86,144 C80,118 96,100 90,74 C108,102 98,120 102,146 Z" fill="#3DA684"/></g>
-        <g class="bob">
+        <g class="sway" style="animation-delay:-1.8s"><path d="M40,146 C30,110 52,90 40,52 C66,90 50,112 58,146 Z" fill="#2E8C6E"/></g>
+        <g class="sway" style="animation-delay:-2.7s"><path d="M86,144 C80,118 96,100 90,74 C108,102 98,120 102,146 Z" fill="#3DA684"/></g>
+        <g class="buoy">
           <path d="M150,104 V160" stroke="#2A3A4F" stroke-width="2" stroke-dasharray="4 3"/>
           <circle cx="150" cy="96" r="16" fill="#FF7A1A" stroke="#C2560C" stroke-width="2"/>
           <path d="M136,92 a16,16 0 0 1 28,0" fill="#fff" opacity=".35"/>
@@ -485,7 +485,7 @@ function decorSVG(seaId, side) {
         <path d="M60,180 L84,126 L112,104 L140,122 L164,110 L196,138 L236,180 Z" fill="#46556A"/>
         <path d="M112,104 L140,122 L130,150 L100,140 Z M164,110 L196,138 L176,150 Z" fill="#5C6C82"/>
         <path d="M84,126 L112,104 L106,124 Z" fill="#6F7F95"/>
-        <g class="flap"><path d="M110,56 q12,-12 22,0 q10,-12 22,0" fill="none" stroke="#3E4A50" stroke-width="3" stroke-linecap="round"/></g>
+        <g class="flap" style="animation-delay:-.2s"><path d="M110,56 q12,-12 22,0 q10,-12 22,0" fill="none" stroke="#3E4A50" stroke-width="3" stroke-linecap="round"/></g>
         <g class="flap"><path d="M176,34 q9,-9 16,0 q7,-9 16,0" fill="none" stroke="#3E4A50" stroke-width="2.5" stroke-linecap="round"/></g>
         <path d="M0,172 q30,-8 60,0 t60,0 t60,0 t60,0 t60,0 V180 H0 Z" fill="#2354A5" opacity=".2"/>`,
     },
@@ -493,14 +493,14 @@ function decorSVG(seaId, side) {
       left: `
         <path d="M0,180 V160 C60,146 140,150 200,164 C230,171 250,176 260,180 Z" fill="#F3DDAE"/>
         <path d="M0,180 V170 C70,160 150,164 230,180 Z" fill="#F8E8C4"/>
-        <g class="sway"><path d="M62,166 V124 M62,140 L40,108 M40,108 L30,90 M40,108 L48,88 M62,126 L84,96 M84,96 L80,74 M84,96 L100,86" fill="none" stroke="#FF6F91" stroke-width="9" stroke-linecap="round"/></g>
-        <g class="sway"><path d="M150,168 C146,140 156,124 166,110 M152,146 C138,136 130,124 128,108 M166,110 C178,104 184,94 186,82" fill="none" stroke="#FF9F43" stroke-width="8" stroke-linecap="round"/></g>
+        <g class="sway" style="animation-delay:-3.6s"><path d="M62,166 V124 M62,140 L40,108 M40,108 L30,90 M40,108 L48,88 M62,126 L84,96 M84,96 L80,74 M84,96 L100,86" fill="none" stroke="#FF6F91" stroke-width="9" stroke-linecap="round"/></g>
+        <g class="sway" style="animation-delay:-0.5s"><path d="M150,168 C146,140 156,124 166,110 M152,146 C138,136 130,124 128,108 M166,110 C178,104 184,94 186,82" fill="none" stroke="#FF9F43" stroke-width="8" stroke-linecap="round"/></g>
         <ellipse cx="206" cy="166" rx="16" ry="9" fill="#9B5DE5"/><ellipse cx="200" cy="162" rx="7" ry="4" fill="#C9A3FF"/>`,
       right: `
         <path d="M0,180 V170 C80,156 170,154 260,166 V180 Z" fill="#F3DDAE"/>
         <path d="M150,168 C126,138 120,90 140,52 C150,92 158,112 168,52 C188,96 184,140 164,168 Z" fill="#E76F51" opacity=".85"/>
         <path d="M150,168 C138,140 136,104 146,80 M164,168 C170,140 172,110 170,84" fill="none" stroke="#C8553D" stroke-width="2" opacity=".6"/>
-        <g class="sway">${[0, 1, 2, 3, 4, 5, 6].map((i) => `<path d="M${76 + i * 7},166 q${(i - 3) * 5},-28 ${(i - 3) * 9},-46" fill="none" stroke="#F4A6C8" stroke-width="5" stroke-linecap="round"/><circle cx="${76 + i * 7 + (i - 3) * 9}" cy="120" r="3.5" fill="#FF8FC0"/>`).join("")}</g>
+        <g class="sway" style="animation-delay:-1.4s">${[0, 1, 2, 3, 4, 5, 6].map((i) => `<path d="M${76 + i * 7},166 q${(i - 3) * 5},-28 ${(i - 3) * 9},-46" fill="none" stroke="#F4A6C8" stroke-width="5" stroke-linecap="round"/><circle cx="${76 + i * 7 + (i - 3) * 9}" cy="120" r="3.5" fill="#FF8FC0"/>`).join("")}</g>
         <ellipse cx="96" cy="166" rx="30" ry="9" fill="#C77DFF"/>
         <path d="M222,168 l5,-12 l5,12 l13,1 l-10,8 l4,12 l-12,-7 l-12,7 l4,-12 l-10,-8 Z" fill="#FFB703"/>`,
     },
@@ -508,25 +508,25 @@ function decorSVG(seaId, side) {
       left: `
         <path d="M0,180 V150 C50,140 110,146 170,160 C210,170 240,176 260,180 Z" fill="#1E2450"/>
         <path d="M0,180 V166 C60,158 130,162 220,180 Z" fill="#2A3166"/>
-        <g class="bob"><circle cx="76" cy="92" r="10" fill="#6E6A90" opacity=".5"/><circle cx="82" cy="72" r="13" fill="#6E6A90" opacity=".35"/><circle cx="74" cy="50" r="16" fill="#6E6A90" opacity=".2"/></g>
+        <g><circle class="puff" cx="76" cy="92" r="10" fill="#6E6A90"/><circle class="puff" style="animation-delay:-1.2s" cx="82" cy="72" r="13" fill="#6E6A90"/><circle class="puff" style="animation-delay:-2.4s" cx="74" cy="50" r="16" fill="#6E6A90"/></g>
         <path d="M58,166 L66,110 L78,102 L88,112 L96,166 Z" fill="#3A3552"/>
         <path d="M66,110 L78,102 L88,112 L80,118 Z" fill="#FF8A3D" opacity=".7"/>
-        ${[0, 1, 2, 3, 4].map((i) => `<g class="sway"><path d="M${118 + i * 10},168 V${128 + (i % 2) * 12}" stroke="#E9E4F2" stroke-width="5" stroke-linecap="round"/><circle cx="${118 + i * 10}" cy="${126 + (i % 2) * 12}" r="5" fill="#FF4F6D"/></g>`).join("")}
-        ${[[30, 40], [150, 70], [200, 30], [110, 50]].map(([x, y]) => `<circle class="glow" cx="${x}" cy="${y}" r="2.5" fill="#9DFFEA"/>`).join("")}`,
+        ${[0, 1, 2, 3, 4].map((i) => `<g class="sway" style="animation-delay:-${(i * 0.7).toFixed(1)}s"><path d="M${118 + i * 10},168 V${128 + (i % 2) * 12}" stroke="#E9E4F2" stroke-width="5" stroke-linecap="round"/><circle cx="${118 + i * 10}" cy="${126 + (i % 2) * 12}" r="5" fill="#FF4F6D"/></g>`).join("")}
+        ${[[30, 40], [150, 70], [200, 30], [110, 50]].map(([x, y]) => `<circle class="spark" style="animation-delay:-${(x % 7) * 0.5}s" cx="${x}" cy="${y}" r="2.5" fill="#9DFFEA"/>`).join("")}`,
       right: `
         <path d="M0,180 V168 C80,154 170,150 260,160 V180 Z" fill="#1E2450"/>
         <path d="M60,170 C56,132 70,112 64,82" stroke="#C9B8F0" stroke-width="4" fill="none" stroke-linecap="round"/>
-        <g class="sway"><circle cx="64" cy="80" r="7" fill="#C9B8F0"/>${[0, 1, 2, 3, 4].map((i) => `<path d="M64,80 q${(i - 2) * 8},-14 ${(i - 2) * 12},-22" stroke="#E0D4FF" stroke-width="2.5" fill="none" stroke-linecap="round"/>`).join("")}</g>
-        <g class="bob">
+        <g class="sway" style="animation-delay:-3.2s"><circle cx="64" cy="80" r="7" fill="#C9B8F0"/>${[0, 1, 2, 3, 4].map((i) => `<path d="M64,80 q${(i - 2) * 8},-14 ${(i - 2) * 12},-22" stroke="#E0D4FF" stroke-width="2.5" fill="none" stroke-linecap="round"/>`).join("")}</g>
+        <g class="crab">
           <ellipse cx="132" cy="130" rx="8" ry="4.5" fill="#F08F76" transform="rotate(-30 132 130)"/>
           <ellipse cx="168" cy="130" rx="8" ry="4.5" fill="#F08F76" transform="rotate(30 168 130)"/>
           <path d="M126,150 C124,122 176,122 174,150 C166,147 160,156 150,152 C140,156 134,147 126,150 Z" fill="#E8735A"/>
           <circle cx="141" cy="138" r="3" fill="#1d2a30"/><circle cx="159" cy="138" r="3" fill="#1d2a30"/>
         </g>
-        <g class="bob glow">
+        <g class="jelly"><g class="glow">
           <path d="M196,66 C196,44 228,44 228,66 Z" fill="#9DFFEA" opacity=".6"/>
-          ${[0, 1, 2, 3].map((i) => `<path d="M${200 + i * 8},66 q4,14 -2,28" stroke="#9DFFEA" stroke-width="2" fill="none" opacity=".7"/>`).join("")}
-        </g>`,
+          ${[0, 1, 2, 3].map((i) => `<path class="tent" style="animation-delay:-${i % 2 * 0.65}s" d="M${200 + i * 8},66 q4,14 -2,28" stroke="#9DFFEA" stroke-width="2" fill="none" opacity=".7"/>`).join("")}
+        </g></g>`,
     },
   }[seaId][side];
   return `<svg viewBox="0 0 260 180" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">${art}</svg>`;
