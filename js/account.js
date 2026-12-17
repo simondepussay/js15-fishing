@@ -85,7 +85,10 @@ const Account = (() => {
     }
     box.innerHTML = `
       <details class="login"${editing ? " open" : ""}>
-        <summary class="iconbtn${nick ? " is-nick" : ""}" title="${esc(nick || who || label)}">${esc(short(label))}</summary>
+        <summary class="iconbtn${nick ? " is-nick" : ""}" title="${esc(nick || who || label)}">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4.5 4.5-6.5 8-6.5s7 2 8 6.5"/></svg>
+          <span>${esc(short(label))}</span>
+        </summary>
         <div class="login__menu">${menu}</div>
       </details>`;
     if (editing) box.querySelector("[data-nick-input]")?.focus();

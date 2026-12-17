@@ -224,9 +224,31 @@ function pickSea(id) {
   save();
 }
 
-document.getElementById("seas").addEventListener("click", (e) => {
+// 海のピル：ふだんは今の海だけ。押すと広がって、海ごとに分かれる
+const seasBox = document.getElementById("seas");
+function openSeas(on) {
+  if (seasBox.classList.contains("is-open") === on) return;
+  seasBox.classList.toggle("is-open", on);
+  // 今の海の泡が、ぷにっとはずむ
+  seasBox.classList.remove("is-boing");
+  void seasBox.offsetWidth;
+  seasBox.classList.add("is-boing");
+  clearTimeout(openSeas.t);
+  openSeas.t = setTimeout(() => seasBox.classList.remove("is-boing"), 600);
+  seasBox.setAttribute("aria-expanded", on);
+}
+seasBox.addEventListener("click", (e) => {
   const b = e.target.closest("[data-sea]");
-  if (b) pickSea(b.dataset.sea);
+  if (!b || Game.playing) return;
+  if (!seasBox.classList.contains("is-open")) return openSeas(true);
+  openSeas(false);
+  pickSea(b.dataset.sea);
+});
+document.addEventListener("pointerdown", (e) => {
+  if (!seasBox.contains(e.target)) openSeas(false);
+});
+addEventListener("keydown", (e) => {
+  if (e.key === "Escape") openSeas(false);
 });
 
 // ---------- 保存（ブラウザ） ----------
