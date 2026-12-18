@@ -536,7 +536,7 @@ function decorSVG(seaId, side) {
 
 function renderSeas(stats) {
   const box = document.getElementById("seas");
-  const money = stats.totalValue - stats.spent;
+  const money = typeof window.money === "function" ? window.money() : stats.totalValue + stats.sold + stats.gateEarned - stats.spent; // 所持金はどこでも同じ計算（売上・入館料もふくむ）
   // ボタンは作り直さずに中身だけ変える（ピルが閉じるアニメーションが途切れないように）
   if (box.children.length !== SEAS.length) {
     box.innerHTML = SEAS.map((sea) => `<button type="button" class="sea" data-sea="${sea.id}" style="--sea:${sea.color}"></button>`).join("");
@@ -576,7 +576,7 @@ function yenShort(n) {
 }
 
 // ---------- 確認のパネル（ブラウザの confirm の代わり） ----------
-// ask({ art, kicker, title, text, chips, ok, cancel, danger, color }) → Promise<true / false>
+// ask({ art, kicker, title, text, domes, ok, cancel, danger, color }) → Promise<true / false>
 // ok がないときは「閉じる」だけのお知らせになる
 
 function ask(o) {
@@ -592,7 +592,7 @@ function ask(o) {
           ${o.kicker ? `<p class="ask__kicker">${o.kicker}</p>` : ""}
           <h2 class="ask__title">${o.title}</h2>
           ${o.text ? `<p class="ask__text">${o.text}</p>` : ""}
-          ${o.chips ? `<ul class="ask__chips">${o.chips.map((c) => `<li>${c}</li>`).join("")}</ul>` : ""}
+          ${o.domes ? `<ul class="ask__domes">${o.domes.map((d, i) => `<li style="--i:${i}"><b>${d.big}</b><span>${d.label}</span></li>`).join("")}</ul>` : ""}
           <div class="ask__btns">
             <button type="button" class="ask__no" data-ans="0">${o.cancel || (o.ok ? "やめる" : "閉じる")}</button>
             ${o.ok ? `<button type="button" class="ask__yes" data-ans="1">${o.ok}</button>` : ""}
@@ -649,7 +649,10 @@ function seaAsk(sea, money) {
     kicker: "新しい海",
     title: `${sea.name}<small>${sea.sub}</small>`,
     text: (SEA_INTRO[sea.id] || "") + (SEA_RULE[sea.id] ? `<span class="ask__rule"><b>この海のしかけ：${SEA_RULE[sea.id].name}</b>${SEA_RULE[sea.id].text}</span>` : ""),
-    chips: [`まだ見ぬ魚 ${fish.length} 種類`, "魚の値打ちが ぐっと上がる", ...(short > 0 ? [`開放 ${yen(sea.price)}`] : [])],
+    domes: [
+      { big: `${fish.length}<small>種</small>`, label: "まだ見ぬ魚" },
+      { big: `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 15l7-7 7 7"/><path d="M5 21l7-7 7 7" opacity=".55"/></svg>`, label: "魚の値打ち" },
+    ],
     ok: short > 0 ? null : `${yen(sea.price)} で開放する`,
     cancel: short > 0 ? `あと ${yen(short)}。もっと釣ろう！` : "あとで",
   });
