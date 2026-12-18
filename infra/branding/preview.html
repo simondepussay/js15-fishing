@@ -1,0 +1,25 @@
+<!doctype html><html lang="ja"><meta charset="utf-8"><meta name="viewport" content="width=device-width">
+<link rel="stylesheet" href="custom.css">
+<style>
+/* imitation simplifiée de la page Microsoft, pour l'aperçu seulement */
+body{margin:0;font-family:"Segoe UI",sans-serif}
+.ext-background-image{position:fixed;inset:0;background:#fff url(background.png) center bottom/cover no-repeat}
+.ext-middle{position:relative;min-height:100vh;display:flex;align-items:center;justify-content:center}
+.ext-sign-in-box{background:#fff;width:440px;padding:44px;box-sizing:border-box;border:1px solid #ddd}
+.ext-sign-in-box img{display:block;height:36px;margin-bottom:16px}
+.ext-title{font-size:24px;margin:0 0 12px}
+.ext-subtitle{font-size:15px;margin:0 0 20px}
+.ext-input.ext-text-box{width:100%;font-size:15px;padding:6px 0;border:0;border-bottom:1px solid;outline:none;background:none}
+a.l{display:block;margin:18px 0 26px;font-size:13px;color:#1F6F80;text-decoration:none}
+.r{text-align:right}.ext-button{font-size:15px;padding:8px 32px;border:1px solid}
+@media (max-width:600px){.ext-sign-in-box{width:100%;min-height:100vh;border-radius:0;box-shadow:none;padding:24px}.ext-middle{align-items:flex-start}}
+</style>
+<div class="ext-background-image"></div>
+<div class="ext-middle"><div class="ext-sign-in-box">
+<img src="banner.png" alt="">
+<h1 class="ext-title">サインイン</h1>
+<p class="ext-subtitle">サインインして tsurisimulator にアクセスします</p>
+<input class="ext-input ext-text-box" placeholder="メール アドレス">
+<a class="l" href="#">アカウントをお持ちでない場合、作成できます</a>
+<div class="r"><button class="ext-button ext-primary">次へ</button></div>
+</div></div>
