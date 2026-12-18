@@ -1908,7 +1908,8 @@ body.aqua-open .dock, body.aqua-open .seas { visibility: hidden; }
 .dock #account .iconbtn svg { stroke: #1F4A55; }
 .dock #account .iconbtn { color: #1F4A55; }
 .dock .iconbtn.is-nick { background: transparent; }
-.dock .iconbtn:focus-visible { outline: 3px solid #FFD54A; outline-offset: -8px; border-radius: 18px; }
+.dock .iconbtn:focus-visible { outline: 2px solid rgba(255, 255, 255, .7); outline-offset: -10px; border-radius: 16px; }
+.dock .login summary:focus:not(:focus-visible) { outline: none; }
 .dock #account { display: flex; }
 .dock .login { display: flex; width: 100%; position: relative; }
 .dock .login__menu { top: auto; bottom: calc(100% + 10px); right: 8px; border-radius: 20px; }
@@ -1937,7 +1938,9 @@ body.aqua-open .dock, body.aqua-open .seas { visibility: hidden; }
   .dock .dock__main { --icon: 30px; }
   .notice { bottom: 90px; font-size: 12px; }
 }
-body:has(.dock .login[open]) .notice, body:has(.seas.is-open) .notice { opacity: 0; }
+body:has(.dock .login[open]) .notice, body:has(.seas.is-open) .notice { opacity: 0; visibility: hidden; }
+/* お知らせは読むだけ：下のボタンのクリックをじゃましない */
+.notice { pointer-events: none; }
 @media (max-width: 760px) {
   .seas { top: 80px; }
   .seas:not(.is-open) .sea { flex: 0 0 auto; }
