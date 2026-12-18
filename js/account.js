@@ -199,7 +199,11 @@ const Account = (() => {
         ok: "リセットする",
         cancel: "やめる",
         danger: true,
-      }).then((yes) => { if (yes) reset(); });
+      }).then((yes) => {
+        if (!yes) return;
+        whole = true; // リセットは「差」ではなく、まるごと置きかえる
+        reset();
+      });
     }
     if (e.target.closest("[data-login]")) app.loginRedirect({ scopes: [cfg.scope] });
     if (e.target.closest("[data-logout]")) app.logoutRedirect({ account: me });
@@ -238,7 +242,52 @@ const Account = (() => {
     });
   }
 
-  // サーバーの記録を読む（ニックネームと免許証もここから）
+  // ---- 同期 ----
+  // base = 前回サーバーとそろえた記録。送るのは base といまの記録の「差」（js/sync.js の操作）だけ。
+  // サーバーはその差を自分の記録に足すので、2台で同時に遊んでもたがいに消しあわない。
+  const BASE_KEY = "js15-fishing-base";
+  let base = null;      // { catches, stats }
+  let rev = -1;         // サーバーの記録が何回目か
+  let flushing = false, again = false, needPull = false;
+  let resend = null;    // 届いたかわからない送信 { id, ops }：同じ id で送りなおす（二重に足さない）
+  let whole = false;    // 次はまるごと置きかえる（リセットのあと）
+
+  const snapshot = () => Sync.clone({ catches, stats });
+  const core = (d) => ({ catches: d.catches || {}, stats: d.stats || {} });
+  // 釣りの最中と水族館を開いているあいだは、記録をさしかえない（あとでまとめる）
+  const busy = () => document.body.classList.contains("is-playing") || document.body.classList.contains("aqua-open");
+
+  function saveBase() {
+    const st = Object.assign({}, base.stats);
+    IDENTITY.forEach((k) => delete st[k]); // ブラウザにはニックネームを残さない
+    localStorage.setItem(BASE_KEY, JSON.stringify({ user: me.homeAccountId, rev, data: { catches: base.catches, stats: st } }));
+  }
+
+  function storedBase() {
+    try {
+      const b = JSON.parse(localStorage.getItem(BASE_KEY) || "null");
+      if (!b || b.user !== me.homeAccountId) return null;
+      IDENTITY.forEach((k) => { b.data.stats[k] = stats[k]; }); // ニックネームは差に入れない
+      return b.data;
+    } catch (e) {
+      return null;
+    }
+  }
+
+  // サーバーの記録に、まだ送っていない手もとの変化をのせて、ゲームに反映する
+  function adopt(server, pend) {
+    const merged = Sync.apply(Sync.clone(core(server)), pend);
+    base = Sync.clone(core(server)); // copie : la partie ne doit pas modifier la base
+    rev = server.rev;
+    saveBase();
+    if (!Sync.same(merged, snapshot())) {
+      load(merged);
+      storeLocal({ ...merged, savedAt: Date.now() });
+    }
+    if (pend.length) push();
+  }
+
+  // ログインした直後：アカウントの記録を読む（ニックネームと免許証もここから）
   async function pull() {
     let r;
     try { r = await api("GET"); } catch (e) { r = null; }
@@ -253,18 +302,34 @@ const Account = (() => {
     if (r.status === 200) {
       const cloud = await r.json();
       id = identityOf(cloud.stats);
-      // このブラウザの記録が同じユーザーのもので、より新しいならそちらを残す
+      const old = storedBase();
+      if (mine && old) {
+        // このブラウザで前に同期していた：そのあとの変化だけをアカウントの記録にのせる
+        const pend = Sync.diff(old, snapshot());
+        IDENTITY.forEach((k) => { stats[k] = id[k] || ""; });
+        sync = "ok";
+        localStorage.setItem(LINK_KEY, me.homeAccountId);
+        adopt(cloud, pend);
+        return render();
+      }
       if (mine && local && (local.savedAt || 0) > (cloud.savedAt || 0)) {
+        // 古い版の記録：このブラウザのほうが新しければ、まるごと送る
+        whole = true;
         send = true;
       } else {
         load(cloud);
         storeLocal(cloud);
         showNotice("アカウントの記録を読み込みました。");
       }
-    } else if (local) {
+      base = Sync.clone(core(cloud));
+      rev = cloud.rev || 0;
+    } else {
       // はじめてのログイン：このブラウザの記録をアカウントへ
+      if (local) showNotice("このブラウザの記録をアカウントに保存しました。");
+      whole = true;
       send = true;
-      showNotice("このブラウザの記録をアカウントに保存しました。");
+      base = { catches: {}, stats: {} };
+      rev = 0;
     }
     // アカウントにまだニックネームがなければ、このブラウザの古いニックネームを引きつぐ
     if (!id.nickname && legacy.nickname && (!linked || mine)) {
@@ -274,23 +339,82 @@ const Account = (() => {
     IDENTITY.forEach((k) => { stats[k] = id[k] || ""; });
     sync = "ok";
     localStorage.setItem(LINK_KEY, me.homeAccountId);
+    saveBase();
     if (send) save(); // ブラウザにはニックネームぬきで、アカウントには全部
     render();
   }
 
-  // 記録を送る（続けて釣ったときは1.5秒まとめる）
-  function push(data) {
-    if (!me) return;
-    clearTimeout(timer);
-    timer = setTimeout(async () => {
-      try {
-        const r = await api("PUT", { catches: data.catches, stats: data.stats });
-        if (!r.ok) throw new Error(r.status);
-      } catch (e) {
-        showNotice("アカウントに保存できませんでした。ブラウザには保存されています。");
-      }
-    }, 1500);
+  // ほかの端末で遊んだぶんを取りこむ（タブにもどったとき。釣り・水族館のあとは次にもどったとき）
+  async function refreshFromServer() {
+    if (!me || sync !== "ok" || !base || flushing) return;
+    if (busy()) { needPull = true; return; }
+    needPull = false;
+    let r;
+    try { r = await api("GET"); } catch (e) { return; }
+    if (!r || r.status !== 200) return;
+    const server = await r.json();
+    if (server.rev === rev || busy() || flushing) return;
+    adopt(server, Sync.diff(base, snapshot()));
+    showNotice("ほかの端末で遊んだ記録を取りこみました。");
   }
+
+  // 記録を送る（続けて釣ったときは1.5秒まとめる）
+  function push() {
+    if (!me || sync !== "ok") return;
+    clearTimeout(timer);
+    timer = setTimeout(flush, 1500);
+  }
+
+  async function flush() {
+    if (!me || !base) return;
+    if (flushing) { again = true; return; }
+    const sent = snapshot();
+    let r;
+    flushing = true;
+    try {
+      if (whole) {
+        r = await api("PUT", { catches: sent.catches, stats: sent.stats });
+        if (!r.ok) throw new Error(r.status);
+        whole = false;
+        base = sent;
+        rev = -1; // 次に読んだときに番号をそろえる
+        saveBase();
+      } else {
+        const retry = !!resend;
+        const ops = retry ? resend.ops : Sync.diff(base, sent);
+        if (!ops.length) return;
+        resend = resend || { id: Date.now().toString(36) + Math.random().toString(36).slice(2), ops };
+        r = await api("POST", resend);
+        if (!r.ok) throw new Error(r.status);
+        const server = await r.json();
+        resend = null;
+        if (retry) {
+          // 前に届かなかったぶんだけ済んだ：base を進めて、残りの差はこのあと送る
+          base = Sync.apply(Sync.clone(base), ops);
+          rev = -1;
+          needPull = true;
+          saveBase();
+          again = true;
+        } else if (busy()) {
+          // いまは記録をさしかえない：サーバーには送ったぶんだけ入ったことにして、あとで取りこむ
+          base = sent;
+          rev = -1;
+          needPull = true;
+          saveBase();
+        } else {
+          adopt(server, Sync.diff(sent, snapshot()));
+        }
+      }
+    } catch (e) {
+      showNotice("アカウントに保存できませんでした。ブラウザには保存されています。");
+    } finally {
+      flushing = false;
+      if (again) { again = false; push(); }
+    }
+  }
+
+  document.addEventListener("visibilitychange", () => { if (!document.hidden) refreshFromServer(); });
+  window.addEventListener("focus", () => refreshFromServer());
 
   function short(s) {
     return s.length > 14 ? s.slice(0, 13) + "…" : s;

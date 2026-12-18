@@ -1,9 +1,12 @@
-// GET /api/save : ログイン中のユーザーの記録を返す
-// PUT /api/save : 記録を保存する
+// GET  /api/save : ログイン中のユーザーの記録を返す（rev = 何回目の記録か）
+// POST /api/save : { id, ops } 前回からの変化（操作）を記録に足す。2台で同時に遊んでも消しあわない
+// PUT  /api/save : 記録をまるごと置きかえる（古いページ用）
 const { TableClient } = require("@azure/data-tables");
 
 const table = TableClient.fromConnectionString(process.env.STORAGE_CONNECTION, "saves");
 const MAX = 32 * 1024; // 1人あたり 32KB まで
+// sync.js は js/sync.js のコピー（デプロイ前に cp js/sync.js api/save/sync.js）
+const Sync = require("./sync.js");
 
 // ログイン：External ID のアクセストークンを x-tsuri-token ヘッダーで受け取る
 // （Authorization ヘッダーは SWA が使うので使わない）。
@@ -46,19 +49,56 @@ async function user(req) {
   }
 }
 
+async function read(userId) {
+  try {
+    return await table.getEntity("save", userId);
+  } catch (err) {
+    if (err.statusCode === 404) return null;
+    throw err;
+  }
+}
+
+const json = (body) => ({ headers: { "Content-Type": "application/json" }, body });
+
 module.exports = async function (context, req) {
   const u = await user(req);
   if (!u) return (context.res = { status: 401, body: { error: "login required" } });
 
   if (req.method === "GET") {
-    try {
-      const e = await table.getEntity("save", u.userId);
-      context.res = { headers: { "Content-Type": "application/json" }, body: e.data };
-    } catch (err) {
-      if (err.statusCode === 404) context.res = { status: 204 };
-      else throw err;
-    }
+    const e = await read(u.userId);
+    if (!e) return (context.res = { status: 204 });
+    context.res = json({ ...JSON.parse(e.data), rev: e.rev || 0 });
     return;
+  }
+
+  if (req.method === "POST") {
+    const body = req.body || {};
+    if (typeof body.id !== "string" || body.id.length > 64 || !Array.isArray(body.ops) || body.ops.length > 2000) {
+      return (context.res = { status: 400, body: { error: "bad ops" } });
+    }
+    // ほかの端末と同時に書いたら（etag がちがったら）読みなおして、もう一度足す
+    for (let attempt = 0; attempt < 8; attempt++) {
+      const e = await read(u.userId);
+      const data = e ? JSON.parse(e.data) : { catches: {}, stats: {} };
+      const ids = e && e.ids ? JSON.parse(e.ids) : [];
+      let rev = (e && e.rev) || 0;
+      if (ids.includes(body.id)) return (context.res = json({ ...data, rev })); // 送りなおし：もう足してある
+      Sync.apply(data, body.ops);
+      data.savedAt = Date.now();
+      rev++;
+      const text = JSON.stringify(data);
+      if (text.length > MAX) return (context.res = { status: 413, body: { error: "too large" } });
+      const entity = { partitionKey: "save", rowKey: u.userId, data: text, name: u.name, rev, ids: JSON.stringify([body.id, ...ids].slice(0, 30)) };
+      try {
+        if (e) await table.updateEntity(entity, "Replace", { etag: e.etag });
+        else await table.createEntity(entity);
+        return (context.res = json({ ...data, rev }));
+      } catch (err) {
+        if (err.statusCode === 412 || err.statusCode === 409) continue;
+        throw err;
+      }
+    }
+    return (context.res = { status: 503, body: { error: "busy" } });
   }
 
   const body = req.body;
@@ -68,8 +108,9 @@ module.exports = async function (context, req) {
   const data = JSON.stringify({ catches: body.catches, stats: body.stats, savedAt: Date.now() });
   if (data.length > MAX) return (context.res = { status: 413, body: { error: "too large" } });
 
+  const old = await read(u.userId);
   await table.upsertEntity(
-    { partitionKey: "save", rowKey: u.userId, data, name: u.name },
+    { partitionKey: "save", rowKey: u.userId, data, name: u.name, rev: ((old && old.rev) || 0) + 1, ids: (old && old.ids) || "[]" },
     "Replace"
   );
   context.res = { status: 204 };
