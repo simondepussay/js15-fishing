@@ -195,6 +195,7 @@ const Aquarium = (() => {
     document.body.classList.add("aqua-open");
     renderTank();
     renderPanel();
+    signsStart();
     cancelAnimationFrame(raf);
     let last = performance.now(), lifeT = 0;
     welcome();
@@ -218,6 +219,8 @@ const Aquarium = (() => {
     root.hidden = true;
     document.body.classList.remove("aqua-open");
     cancelAnimationFrame(raf);
+    stopQueue();
+    signsStop();
     select(null);
     food.forEach((p) => p.el.remove());
     food = [];
@@ -590,7 +593,7 @@ const Aquarium = (() => {
     }
     stats.spent += FOOD_PRICE;
     save();
-    $("aquaMoney").textContent = yen(money());
+    slot();
     renderCollection(catches, openDetail);
     const W = tank.clientWidth, H = tank.clientHeight;
     for (let i = 0; i < 14; i++) {
@@ -1002,7 +1005,7 @@ const Aquarium = (() => {
     stats.gate -= v;
     stats.gateEarned += v;
     save();
-    $("aquaMoney").textContent = yen(money());
+    slot();
     renderCollection(catches, openDetail);
     showNotice(`入館料 ${yen(v)} を受け取りました。`);
     updateLife();
@@ -1018,141 +1021,320 @@ const Aquarium = (() => {
     if (msg.length) showNotice(msg.join(""));
   }
 
+  // ---------- 入館料（行列と がま口）・おなか ----------
+  const NS = "http://www.w3.org/2000/svg";
+  const PURSE = "M134 46C128 62 130 88 168 88C206 88 208 62 202 46C190 38 146 38 134 46Z";
+  const BELLY = "M30 8c0 12-18 14-20 38-3 32 20 50 44 48 24-2 36-20 34-38-2-18-16-20-22-32C62 14 66 4 56 4c-10 0-7 12-14 12S38 2 30 8z";
+  const GUESTS = ["#F07C5A", "#2BA3AA", "#6B4FA0", "#FFB547", "#1F6F80", "#E86A92", "#5BB58A"];
+  $("gateTake").innerHTML = `<svg viewBox="0 0 214 96" aria-hidden="true">
+    <rect x="0" y="86" width="214" height="5" rx="2.5" fill="#E2EEF0"/>
+    <g class="gate__queue"></g>
+    <rect x="94" y="32" width="26" height="54" rx="4" fill="#9AA7AE"/><rect x="99" y="38" width="16" height="44" rx="3" fill="#C9D2D6"/><circle cx="112" cy="60" r="1.8" fill="#6F7C82"/>
+    <g class="purse">
+      <defs><clipPath id="purseClip"><path d="${PURSE}"/></clipPath></defs>
+      <g class="purse__knob purse__knob--back"><path d="M166 41L173 29" stroke="#4A3208" stroke-width="3.2" stroke-linecap="round"/><circle cx="173" cy="28" r="4.2" fill="#EDC03E" stroke="#4A3208" stroke-width="2.4"/></g>
+      <path d="${PURSE}" fill="#FFF6DA"/>
+      <g clip-path="url(#purseClip)"><path class="purse__gold" fill="#EDC03E"/></g>
+      <path d="${PURSE}" fill="none" stroke="#4A3208" stroke-width="3.2" stroke-linejoin="round"/>
+      <path d="M136 46C148 39 188 39 200 46" fill="none" stroke="#B9871F" stroke-width="5" stroke-linecap="round"/>
+      <path d="M136 43.4C148 36.4 188 36.4 200 43.4" fill="none" stroke="#4A3208" stroke-width="1.6" stroke-linecap="round"/>
+      <g class="purse__knob purse__knob--front"><path d="M170 41L163 29" stroke="#4A3208" stroke-width="3.2" stroke-linecap="round"/><circle cx="163" cy="28" r="4.2" fill="#EDC03E" stroke="#4A3208" stroke-width="2.4"/></g>
+      <text class="purse__amt" x="168" y="71" text-anchor="middle"></text>
+    </g>
+  </svg>`;
+  const queueG = $("gateTake").querySelector(".gate__queue");
+  let queue = [], queueTimer = 0, queueEvery = 0, queueLen = 0, guestN = 0;
+  const slotX = (i) => 82 - i * 18;
+  function placeQueue() {
+    queue.forEach((g, i) => { g.style.transform = `translate(${slotX(i)}px,86px)`; g.style.animationDelay = i * 0.13 + "s"; });
+  }
+  function addGuest() {
+    const g = document.createElementNS(NS, "g");
+    const c = GUESTS[guestN++ % GUESTS.length];
+    g.setAttribute("class", "guest");
+    g.innerHTML = `<circle cx="0" cy="-30" r="6" fill="${c}"/><path d="M-7 0v-12a7 7 0 0 1 14 0v12z" fill="${c}"/>`;
+    g.style.opacity = 0;
+    g.style.transform = `translate(${slotX(queue.length) - 14}px,86px)`;
+    queueG.appendChild(g);
+    queue.push(g);
+    g.getBoundingClientRect(); // いまの位置を確定してから動かす
+    g.style.opacity = 1;
+    placeQueue();
+  }
+  function guestIn() {
+    const g = queue.shift();
+    if (!g) return;
+    g.classList.add("is-in");
+    g.style.transform = "translate(107px,86px)";
+    setTimeout(() => { g.style.opacity = 0; }, 350);
+    setTimeout(() => g.remove(), 1000);
+    placeQueue();
+    setTimeout(() => { if (queueEvery && queue.length < queueLen) addGuest(); }, 500);
+  }
+  // 魚が多いほど、行列が長く、早く進む。魚がいなければだれも来ない
+  function runQueue() {
+    const n = root.hidden ? 0 : stats.aquaFish.length;
+    const every = n ? Math.max(1200, 4000 - n * 160) : 0;
+    const len = n ? (n >= 8 ? 4 : n >= 3 ? 3 : 2) : 0;
+    if (every !== queueEvery) { clearInterval(queueTimer); queueEvery = every; if (every) queueTimer = setInterval(guestIn, every); }
+    queueLen = len;
+    while (queue.length > len) queue.pop().remove();
+    while (queue.length < len) addGuest();
+  }
+  function stopQueue() {
+    clearInterval(queueTimer); queueEvery = 0;
+    queue.forEach((g) => g.remove()); queue = [];
+  }
+
+  function waveD(y, x0 = -40, x1 = 260) {
+    let d = `M${x0} ${y}`;
+    for (let x = x0; x < x1; x += 20) d += " q5 -4 10 0 t10 0";
+    return d + ` V120 H${x0}Z`;
+  }
+  let bellyFace = "";
+  function bellySVG(f) {
+    const face = f >= 0.6 ? "happy" : f >= 0.3 ? "ok" : f > 0.005 ? "sad" : "cry";
+    const faces = {
+      happy: `<circle cx="38" cy="54" r="3.2"/><circle cx="58" cy="54" r="3.2"/><path d="M40 64q8 8 16 0" class="belly__line"/>`,
+      ok: `<circle cx="38" cy="54" r="3.2"/><circle cx="58" cy="54" r="3.2"/><path d="M41 66h14" class="belly__line"/>`,
+      sad: `<path d="M34 50l7 3M62 50l-7 3" class="belly__line" stroke-width="2.5"/><circle cx="38" cy="56" r="3"/><circle cx="58" cy="56" r="3"/><path d="M40 70q8 -7 16 0" class="belly__line"/>`,
+      cry: `<path d="M33 54q5 -4 10 0M53 54q5 -4 10 0" class="belly__line"/><path d="M40 72q8 -9 16 0" class="belly__line"/><path class="tear" d="M36 58q-3 6 0 9q3-3 0-9z"/><path class="tear tear--b" d="M60 58q-3 6 0 9q3-3 0-9z"/>`,
+    };
+    if (face !== bellyFace) {
+      bellyFace = face;
+      $("belly").innerHTML = `<svg viewBox="0 0 96 100" aria-hidden="true"><defs><clipPath id="bellyClip"><path d="${BELLY}"/></clipPath></defs>
+        <path d="${BELLY}" fill="#FFF1EC"/><g clip-path="url(#bellyClip)"><path class="belly__food" fill="#F7A184"/></g>
+        <path d="${BELLY}" fill="none" stroke="#D9603F" stroke-width="3.5"/><g class="belly__face">${faces[face]}</g></svg>`;
+    }
+    $("belly").querySelector(".belly__food").setAttribute("d", f > 0.005 ? waveD(96 - f * 82, -40, 140) : "M0 0");
+  }
+
   function updateLife() {
     syncBonus();
     accrue();
     const f = fullness(), rate = perHour(f), max = gateMax();
     const empty = !stats.aquaFish.length;
-    $("gateValue").textContent = yen(Math.floor(stats.gate));
-    $("gateRate").textContent = empty ? "魚がいません" : `1時間 ${yen(Math.round(rate))}`;
-    $("gateBar").style.width = (max ? Math.min(100, (stats.gate / max) * 100) : 0) + "%";
-    $("gateTake").disabled = stats.gate < 1;
-    $("gateNote").textContent = empty ? "魚を入れると、お客さんが来ます。"
-      : stats.gate >= max * 0.999 ? "いっぱいです。受け取ろう！"
-      : `いっぱいまで あと${Math.ceil(((max - stats.gate) / rate) * 60) >= 60 ? Math.ceil((max - stats.gate) / rate) + "時間" : Math.ceil(((max - stats.gate) / rate) * 60) + "分"}`;
-    const pct = Math.round(f * 100);
-    $("foodValue").textContent = pct + "%";
-    const pf = pelletFull() * 100;
-    $("foodRate").textContent = empty ? "" : `1つぶ +${pf >= 1 ? Math.round(pf) : pf.toFixed(1)}%`;
-    $("foodBar").style.width = pct + "%";
-    $("foodBar").parentNode.classList.toggle("is-low", f < 0.25);
+    const v = Math.floor(stats.gate);
+    const lv = max ? Math.min(1, stats.gate / max) : 0;
+    const purse = $("gateTake");
+    purse.querySelector(".purse__gold").setAttribute("d", lv > 0 ? waveD(88 - lv * 51, 80, 260) : "M0 0");
+    purse.querySelector(".purse__amt").textContent = yen(v);
+    purse.disabled = v < 1;
+    purse.title = empty ? "魚を入れると、お客さんが来ます。"
+      : `入館料 ${yen(v)}（1時間 ${yen(Math.round(rate))}）` + (stats.gate >= max * 0.999 ? "　いっぱいです。タップで受け取る" : "　タップで受け取る");
+    purse.setAttribute("aria-label", `入館料 ${yen(v)} を受け取る`);
+    bellySVG(empty ? 1 : f);
     const since = stats.fedAt ? (Date.now() - stats.fedAt) / HOUR : 0;
-    $("foodNote").textContent = since >= 18 && !empty
-      ? `最後のえさから ${Math.floor(since)} 時間。26時間たつと死んでしまう魚も…`
-      : f >= 0.5 ? "まんぷく。入館料は満額です。"
-      : f >= 0.25 ? `少しすいてきた（入館料 ${Math.round(hungerK(f) * 100)}%）`
-      : `おなかがすいています（入館料 ${Math.round(hungerK(f) * 100)}%）`;
-    $("foodNote").classList.toggle("is-warn", since >= 18 && !empty);
-    const done = setsDone();
-    $("aquaSets").innerHTML = SEAS.map((sea) => {
-      const fs = fishData.filter((x) => x.sea === sea.id);
-      const n = fs.filter((x) => stats.aquaFish.some((a) => a.id === x.id)).length;
-      return `<li class="${done.includes(sea) ? "is-done" : ""}" style="--c:${sea.color}"><b>${sea.name}</b><span>${n} / ${fs.length}</span></li>`;
-    }).join("");
+    $("belly").title = empty ? "" : since >= 18 ? `最後のえさから ${Math.floor(since)} 時間。26時間たつと死んでしまう魚も…`
+      : f >= 0.5 ? "まんぷく" : "おなかがすいています。えさをあげよう";
+    $("belly").setAttribute("aria-label", `おなか ${Math.round(f * 100)}%`);
+    runQueue();
   }
 
-  $("gateTake").addEventListener("click", collect);
+  function slot() {
+    $("slotLabel").textContent = tab === "fish" ? "水槽" : "所持金";
+    $("slotValue").textContent = tab === "fish" ? `${stats.aquaFish.length} / ${aquaMax()}` : yen(money());
+  }
+
+  // 受け取る：がま口がはねて、口が開き、きらきら
+  function collectAnim() {
+    const g = $("gateTake").querySelector(".purse");
+    g.classList.remove("is-pop");
+    void g.getBBox();
+    g.classList.add("is-pop");
+    const svg = $("gateTake").querySelector("svg");
+    [[150, 22], [186, 20], [168, 10], [200, 34], [136, 32]].forEach(([x, y], k) => {
+      const p = document.createElementNS(NS, "path");
+      p.setAttribute("d", `M${x} ${y - 6}Q${x} ${y} ${x + 6} ${y}Q${x} ${y} ${x} ${y + 6}Q${x} ${y} ${x - 6} ${y}Q${x} ${y} ${x} ${y - 6}Z`);
+      p.setAttribute("class", "sparkle");
+      p.style.animationDelay = k * 0.06 + "s";
+      svg.appendChild(p);
+      setTimeout(() => p.remove(), 1100);
+    });
+    setTimeout(() => g.classList.remove("is-pop"), 900);
+  }
+
+  $("gateTake").addEventListener("click", () => { if (Math.floor(stats.gate) >= 1) { collectAnim(); collect(); } });
+
+  // タブ：真鍮の棒にぶら下がった看板。ばねで揺れる（選んだ看板は少し下がる）
+  const signs = [...$("aquaTabs").querySelectorAll(".hsign")].map((n, i) => ({ n, plate: n.querySelector(".hsign__plate"), str: n.querySelector(".hsign__str"), a: 0, v: 0, L: 12, Lv: 0, ph: i * 1.7 }));
+  let signRaf = 0, signT = 0;
+  const calm = matchMedia("(prefers-reduced-motion: reduce)");
+  function signFrame(t) {
+    const dt = Math.min(32, t - (signT || t)) / 16.67;
+    signT = t;
+    signs.forEach((s) => {
+      const target = s.n.dataset.tab === tab ? 24 : 12;
+      if (calm.matches) { s.a = 0; s.L = target; }
+      else {
+        s.v += (-s.a * 0.045 + Math.sin(t / 1400 + s.ph) * 0.005) * dt;
+        s.v *= Math.pow(0.95, dt);
+        s.a += s.v * dt;
+        s.Lv += (target - s.L) * 0.08 * dt;
+        s.Lv *= Math.pow(0.8, dt);
+        s.L += s.Lv * dt;
+      }
+      const w = s.plate.offsetWidth;
+      s.plate.style.marginTop = s.L.toFixed(1) + "px";
+      s.str.setAttribute("width", w);
+      s.str.setAttribute("height", s.L + 12);
+      // 二本のひも：棒の輪から、看板の上の二つの鋲まで
+      s.str.innerHTML = `<path d="M${w / 2} 4L9.5 ${(s.L + 9.5).toFixed(1)}M${w / 2} 4L${w - 9.5} ${(s.L + 9.5).toFixed(1)}" />`;
+      s.n.style.transform = `rotate(${s.a.toFixed(2)}deg)`;
+    });
+    signRaf = requestAnimationFrame(signFrame);
+  }
+  function signsStart() { cancelAnimationFrame(signRaf); signT = 0; signRaf = requestAnimationFrame(signFrame); }
+  function signsStop() { cancelAnimationFrame(signRaf); }
+  $("aquaTabs").addEventListener("click", (e) => {
+    const s = signs.find((x) => x.n.contains(e.target));
+    if (!s) return;
+    const was = s.n.dataset.tab === tab;
+    s.v += s.n.dataset.tab ? (was ? 4 : (Math.random() < 0.5 ? -9 : 9)) : 3;
+    if (s.n.dataset.tab && !was) { s.Lv += 3; signs[2].v += 2.5; }
+  }, true);
+  signs.forEach((s) => s.n.addEventListener("pointerenter", () => { s.v += 1.6; }));
+
+  // 背景：らせん（青い帯とオレンジの帯）が下へ流れる。一度だけ描く
+  (function helix() {
+    const P = 240, H = P * 5, W = 330, blues = ["#1E3A5F", "#1F6F80", "#2BA3AA", "#5BC7CD"];
+    let back = "", front = "";
+    for (let y = 0; y < H; y += 6) {
+      const t = (y / P) * Math.PI * 2;
+      [[0, blues[Math.floor(((y % (P * 2)) / (P * 2)) * blues.length)]], [Math.PI, "#F07C5A"]].forEach(([ph, c]) => {
+        const x = W / 2 + Math.sin(t + ph) * W * 0.42, depth = Math.cos(t + ph), w = 18 + depth * 10;
+        const r = `<rect x="${(x - w / 2).toFixed(1)}" y="${y}" width="${w.toFixed(1)}" height="7" rx="3" fill="${c}" opacity="${depth > 0 ? 0.4 : 0.15}"/>`;
+        if (depth > 0) front += r; else back += r;
+      });
+    }
+    $("aquaHelix").innerHTML = `<svg viewBox="0 0 ${W} ${H}" width="330" height="1200">${back}${front}</svg>`;
+  })();
 
   // ---------- パネル ----------
 
+  // 海の札：魚の形。水槽に入っている種類 / その海の種類（全部そろうと +25%）
+  let aquaSea = null;
+  function seaTag(sea, on, done) {
+    const fs = fishData.filter((x) => x.sea === sea.id);
+    const n = fs.filter((x) => stats.aquaFish.some((a) => a.id === x.id)).length;
+    const label = `${sea.name} ${n}/${fs.length}${done ? " ★" : ""}`;
+    const w = Math.round(label.length * 12.5 + 44);
+    return `<button type="button" class="seatag${on ? " is-on" : ""}" data-sea="${sea.id}" aria-pressed="${on}" title="${done ? "セット完成：入館料 +25%" : "この海の魚を全種類入れると入館料 +25%"}">
+      <svg viewBox="0 0 ${w} 34" width="${w}" height="34" aria-hidden="true"><path d="M14 4h${w - 34}q8 13 0 26H14Q2 17 14 4z" fill="${sea.color}"/><path d="M${w - 20} 17l12-10v20z" fill="${sea.color}"/><circle cx="12" cy="13" r="2" fill="#fff"/>
+      <text x="${(w - 20) / 2 + 6}" y="21.5" text-anchor="middle">${label}</text></svg></button>`;
+  }
+  // ふちの欠けた切符（ボタン・値段）
+  function ticket(txt, cls) {
+    return `<span class="ticket ${cls || ""}">${txt}</span>`;
+  }
+
   function renderPanel() {
     root.querySelectorAll("[data-tab]").forEach((b) => b.classList.toggle("is-current", b.dataset.tab === tab));
-    $("aquaMoney").textContent = yen(money());
-    $("aquaCount").textContent = `${stats.aquaFish.length} / ${aquaMax()}`;
+    slot();
+    const seas = $("aquaSets");
+    seas.hidden = tab !== "fish";
+    if (tab === "fish") {
+      if (!aquaSea || !stats.seas.includes(aquaSea)) aquaSea = stats.sea || "port";
+      const done = setsDone();
+      seas.innerHTML = SEAS.filter((x) => stats.seas.includes(x.id)).map((x) => seaTag(x, x.id === aquaSea, done.includes(x))).join("");
+    }
+    const y = panel.scrollTop;
     panel.innerHTML = tab === "fish" ? fishPanel() : shopPanel();
+    panel.scrollTop = y;
+    placePop();
+  }
+
+  // 吹き出しは上に。上に場所がなければカードの下に
+  function placePop() {
+    const pop = panel.querySelector(".abub");
+    if (!pop) return;
+    const top = panel.getBoundingClientRect().top;
+    if (pop.getBoundingClientRect().top < top + 4) pop.classList.replace("abub--up", "abub--down");
+    const r = pop.getBoundingClientRect(), pr = panel.getBoundingClientRect();
+    if (r.bottom > pr.bottom) panel.scrollTop += r.bottom - pr.bottom + 10;
   }
 
   function fishPanel() {
-    const caught = fishData.filter((f) => owned(f.id) > 0);
-    if (!caught.length) return `<p class="aqua__empty">まだ魚がいません。釣ってから来よう！</p>`;
-    return `
-      <p class="aqua__help">魚をクリックすると水槽に入れる・出すができます（全部で ${aquaMax()} 匹まで）。何匹もいる魚は、サイズを選んだり売ったりできます。</p>
-      <ul class="pick">${caught.map((f) => {
-        const n = owned(f.id);
-        const t = inTank(f.id);
-        const one = n === 1;
-        const open = openId === f.id && !one;
-        return `<li class="${t ? "is-in" : ""}${open ? " is-open" : ""}">
-          <button type="button" class="pick__main" data-pick="${f.id}" aria-expanded="${open}">
-            <span class="pick__art">${fishSVG(f)}</span>
-            <span class="pick__name">${f.name}<small>${one ? sizesText(f.id) : `持っている ${n} 匹`}</small></span>
-            <span class="pick__state">${t ? `水槽 ${t}` : one ? "入れる" : "選ぶ ▾"}</span>
-          </button>
-          ${one && !t ? `<button type="button" class="pick__sell" data-sell="${f.id}:${onlySize(f.id)}">売る ${yen(sellPrice(f.id, onlySize(f.id)))}</button>` : ""}
-          ${open ? sizeMenu(f) : ""}
-        </li>`;
-      }).join("")}</ul>`;
+    const list = fishData.filter((f) => f.sea === aquaSea && owned(f.id) > 0);
+    if (!list.length) return `<p class="aqua__empty">この海の魚はまだいません。釣ってから来よう！</p>`;
+    return list.map((f) => {
+      const n = owned(f.id), t = inTank(f.id), open = openId === f.id;
+      const sizes = bagOf(f.id).map((b, k) => (b[0] ? SIZES[k].name : "")).filter(Boolean).join("・");
+      return `<div class="acard${open ? " is-open" : ""}">
+        ${open ? sizeMenu(f) : ""}
+        <button type="button" class="acard__main" data-pick="${f.id}" aria-expanded="${open}">
+          <span class="acard__art" style="--c:${(SEAS.find((x) => x.id === f.sea) || SEAS[0]).color}">${fishSVG(f)}</span>
+          <span class="acard__name">${f.name}<small>持っている ${n} 匹・${sizes}</small></span>
+          ${t ? `<span class="acard__in" aria-label="水槽 ${t} 匹">${Array.from({ length: Math.min(t, 4) }, (_, k) => `<i style="--s:${11 - k * 2.5}px"></i>`).join("")}</span>` : ""}
+        </button>
+      </div>`;
+    }).join("");
   }
 
   function onlySize(id) {
     return bagOf(id).findIndex((b) => b[0] > 0);
   }
-  function sizesText(id) {
-    return bagOf(id).map((b, s) => (b[0] ? SIZES[s].name : "")).filter(Boolean).join("・") + "サイズ";
-  }
 
-  // サイズごとのサブメニュー：入れる・出す・売る（同じサイズが何匹もいれば ×N）
+  // 吹き出し：サイズごとに 入れる・出す・売る
   function sizeMenu(f) {
     const full = stats.aquaFish.length >= aquaMax();
-    return `<ul class="sizes">${bagOf(f.id).map((b, s) => {
+    return `<div class="abub abub--up">${bagOf(f.id).map((b, s) => {
       if (!b[0]) return "";
-      const t = inTank(f.id, s);
-      const free = b[0] - t;
-      return `<li>
-        <span class="sizes__name size-tag size-tag--${s}">${SIZES[s].name}</span>
-        <span class="sizes__n">×${b[0]}${t ? `<small>水槽 ${t}</small>` : ""}</span>
-        <button type="button" data-in="${f.id}:${s}" ${free > 0 && !full ? "" : "disabled"}>入れる</button>
-        <button type="button" data-out="${f.id}:${s}" ${t ? "" : "disabled"}>出す</button>
-        <button type="button" class="sizes__sell" data-sell="${f.id}:${s}" ${free > 0 ? "" : "disabled"}>売る ${yen(sellPrice(f.id, s))}</button>
-      </li>`;
-    }).join("")}</ul>`;
+      const t = inTank(f.id, s), free = b[0] - t;
+      return `<div class="abub__row">
+        <span class="abub__size">${SIZES[s].name} ×${b[0]}${t ? `<small>水槽 ${t}</small>` : ""}</span>
+        <button type="button" data-in="${f.id}:${s}" ${free > 0 && !full ? "" : "disabled"}>${ticket("入れる", "ticket--in")}</button>
+        <button type="button" data-out="${f.id}:${s}" ${t ? "" : "disabled"}>${ticket("出す", "ticket--out")}</button>
+        <button type="button" data-sell="${f.id}:${s}" ${free > 0 ? "" : "disabled"}>${ticket(`売る ${yen(sellPrice(f.id, s))}`, "ticket--sell")}</button>
+      </div>`;
+    }).join("")}</div>`;
   }
 
   function shopPanel() {
     syncBonus();
     const stored = stats.aquaItems.filter((it) => !it.placed);
-    return `
-      <p class="aqua__help">買った飾りは水槽に置かれます。ドラッグで好きな場所へ。水槽に置いてある飾りだけ効果があります（同じ飾りは3つまで）。</p>
-      ${bonusText(bonus()) ? `<p class="aqua__bonus"><b>いまの効果</b>${bonusText(bonus())}</p>` : ""}
-      ${stored.length ? `<h3 class="aqua__h">しまってある飾り</h3><ul class="shop shop--stored">${stored.map((it) => `
-        <li><span class="shop__art">${itemSVG(it.id)}</span><span class="shop__name">${SHOP_ITEMS.find((d) => d.id === it.id).name}<small class="shop__bonus">${bonusText(ITEM_BONUS[it.id] || {})}</small></span>
-        <button type="button" class="btn" data-place="${it.uid}">置く</button></li>`).join("")}</ul>` : ""}
-      <h3 class="aqua__h">ショップ</h3>
-      <ul class="shop">${SHOP_ITEMS.map((d) => {
-        const owned = stats.aquaItems.filter((it) => it.id === d.id).length;
+    const card = (key, d, right, menu) => `<div class="acard${openId === key ? " is-open" : ""}">
+      ${openId === key ? menu : ""}
+      <button type="button" class="acard__main" data-open="${key}" aria-expanded="${openId === key}">
+        <span class="acard__art acard__art--item">${itemSVG(d.id)}</span>
+        <span class="acard__name">${d.name}${right.small ? `<small>${right.small}</small>` : ""}</span>
+        ${right.price || ""}
+      </button>
+    </div>`;
+    const now = bonusText(bonus());
+    return `${now ? `<p class="aqua__bonus"><b>いまの効果</b>${now}</p>` : ""}
+      ${stored.map((it) => {
+        const d = SHOP_ITEMS.find((x) => x.id === it.id);
+        return card("s" + it.uid, d, { small: "しまってある" },
+          `<div class="abub abub--up"><div class="abub__row"><span class="abub__text">${bonusText(ITEM_BONUS[d.id] || {})}</span>
+          <button type="button" data-place="${it.uid}">${ticket("置く", "ticket--in")}</button></div></div>`);
+      }).join("")}
+      ${SHOP_ITEMS.map((d) => {
+        const have = stats.aquaItems.filter((it) => it.id === d.id).length;
         const can = money() >= d.price;
-        return `<li class="${can ? "" : "is-expensive"}">
-          <span class="shop__art">${itemSVG(d.id)}</span>
-          <span class="shop__name">${d.name}<small class="shop__bonus">${bonusText(ITEM_BONUS[d.id] || {})}</small><small>${owned ? `持っている：${owned}` : ""}</small></span>
-          <button type="button" class="btn" data-buy="${d.id}" ${can ? "" : "disabled"}>${yen(d.price)}</button>
-        </li>`;
-      }).join("")}</ul>`;
+        return card("b" + d.id, d, { small: have ? `持っている ${have}` : "", price: ticket(yen(d.price), can ? "ticket--price" : "ticket--price is-off") },
+          `<div class="abub abub--up"><div class="abub__row"><span class="abub__text">${bonusText(ITEM_BONUS[d.id] || {})}</span>
+          <button type="button" data-buy="${d.id}" ${can ? "" : "disabled"}>${ticket(can ? `買う ${yen(d.price)}` : "お金が足りない", "ticket--in")}</button></div></div>`);
+      }).join("")}`;
   }
 
   panel.addEventListener("click", (e) => {
     const pick = e.target.closest("[data-pick]");
+    const opener = e.target.closest("[data-open]");
     const put = e.target.closest("[data-in]");
     const out = e.target.closest("[data-out]");
     const sell = e.target.closest("[data-sell]");
     const buy = e.target.closest("[data-buy]");
     const place = e.target.closest("[data-place]");
     const key = (el, name) => { const [id, s] = el.dataset[name].split(":"); return { id, s: +s }; };
-    if (pick) {
-      const id = pick.dataset.pick;
-      if (owned(id) === 1) {
-        // 1匹だけ：そのまま入れる／出す
-        const s = onlySize(id);
-        if (inTank(id)) removeFromTank(id, s);
-        else if (stats.aquaFish.length < aquaMax()) stats.aquaFish.push({ id, s });
-        else return showNotice(`水槽はいっぱいです（${aquaMax()} 匹まで）。`);
-      } else {
-        openId = openId === id ? null : id;
-        renderPanel();
-        return;
-      }
+    if (pick || opener) {
+      const id = pick ? pick.dataset.pick : opener.dataset.open;
+      openId = openId === id ? null : id;
+      renderPanel();
+      return;
     } else if (put) {
       const k = key(put, "in");
-      if (stats.aquaFish.length >= aquaMax()) return;
+      if (stats.aquaFish.length >= aquaMax()) return showNotice(`水槽はいっぱいです（${aquaMax()} 匹まで）。`);
       stats.aquaFish.push(k);
     } else if (out) {
       const k = key(out, "out");
@@ -1162,7 +1344,7 @@ const Aquarium = (() => {
       const f = fishData.find((x) => x.id === k.id);
       const price = sellFish(k.id, k.s);
       if (!price) return;
-      if (owned(k.id) <= 1) openId = null;
+      if (owned(k.id) < 1) openId = null;
       showNotice(`${f.name}（${SIZES[k.s].name}）を ${yen(price)} で売りました。`);
     } else if (buy) {
       const d = SHOP_ITEMS.find((x) => x.id === buy.dataset.buy);
@@ -1171,19 +1353,32 @@ const Aquarium = (() => {
       const it = { uid: uid++, id: d.id, x: 30 + Math.random() * 40, y: 80 + Math.random() * 12, flip: false, placed: true };
       stats.aquaItems.push(it);
       selected = it.uid;
+      openId = null;
       showNotice(`${d.name}を買いました（${yen(d.price)}）。ドラッグで動かせます。`);
     } else if (place) {
       const it = stats.aquaItems.find((x) => x.uid === +place.dataset.place);
       it.placed = true;
       selected = it.uid;
+      openId = null;
     } else {
+      if (openId && !e.target.closest(".abub")) { openId = null; renderPanel(); }
       return;
     }
     save();
     renderCollection(catches, openDetail);
     renderTank();
     renderPanel();
+    updateLife();
     select(selected);
+  });
+
+  $("aquaSets").addEventListener("click", (e) => {
+    const b = e.target.closest("[data-sea]");
+    if (!b) return;
+    aquaSea = b.dataset.sea;
+    openId = null;
+    panel.scrollTop = 0;
+    renderPanel();
   });
 
   function removeFromTank(id, s) {
@@ -1193,7 +1388,7 @@ const Aquarium = (() => {
 
   root.addEventListener("click", (e) => {
     const t = e.target.closest("[data-tab]");
-    if (t) { tab = t.dataset.tab; renderPanel(); }
+    if (t) { tab = t.dataset.tab; openId = null; panel.scrollTop = 0; renderPanel(); }
     if (e.target.closest("[data-aqua-close]")) close();
   });
 
