@@ -148,34 +148,22 @@
       <div class="aqua__glass"></div>
     </div>
     <aside class="aqua__side">
+      <div class="aqua__helix" id="aquaHelix" aria-hidden="true"></div>
       <header class="aqua__head">
         <h2>水族館</h2>
         <button type="button" class="modal__close" data-aqua-close aria-label="閉じる">×</button>
       </header>
-      <dl class="aqua__info">
-        <div><dt>水槽の魚</dt><dd id="aquaCount">0 / 20</dd></div>
-        <div><dt>所持金</dt><dd id="aquaMoney">¥0</dd></div>
-      </dl>
       <div class="life">
-        <div class="life__card">
-          <p class="life__label">入館料 <small id="gateRate"></small></p>
-          <p class="life__value" id="gateValue">¥0</p>
-          <div class="life__bar"><i id="gateBar"></i></div>
-          <p class="life__note" id="gateNote"></p>
-          <button type="button" class="life__take" id="gateTake">受け取る</button>
-        </div>
-        <div class="life__card">
-          <p class="life__label">おなか <small id="foodRate"></small></p>
-          <p class="life__value" id="foodValue">0%</p>
-          <div class="life__bar is-food"><i id="foodBar"></i></div>
-          <p class="life__note" id="foodNote"></p>
-        </div>
+        <button type="button" class="gate" id="gateTake" aria-label="入館料を受け取る"></button>
+        <div class="belly" id="belly" role="img" aria-label="おなか"></div>
       </div>
-      <ul class="sets" id="aquaSets" aria-label="セット：1つの海の魚を全種類入れると入館料 +25%"></ul>
-      <div class="aqua__tabs">
-        <button type="button" data-tab="fish">魚を入れる</button>
-        <button type="button" data-tab="shop">ショップ</button>
+      <div class="aqua__tabs" id="aquaTabs">
+        <i class="rail__rod" aria-hidden="true"></i>
+        <button type="button" class="hsign" data-tab="fish"><svg class="hsign__str" aria-hidden="true"></svg><i class="hsign__ring"></i><span class="hsign__plate">魚</span></button>
+        <button type="button" class="hsign" data-tab="shop"><svg class="hsign__str" aria-hidden="true"></svg><i class="hsign__ring"></i><span class="hsign__plate">ショップ</span></button>
+        <p class="hsign hsign--gold"><svg class="hsign__str" aria-hidden="true"></svg><i class="hsign__ring"></i><span class="hsign__plate"><small id="slotLabel">水槽</small><b id="slotValue"></b></span></p>
       </div>
+      <div class="aqua__seas" id="aquaSets" aria-label="海をえらぶ（1つの海の魚を全種類入れると入館料 +25%）"></div>
       <div class="aqua__panel" id="aquaPanel"></div>
     </aside>
   </div>
