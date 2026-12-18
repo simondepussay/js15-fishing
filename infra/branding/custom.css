@@ -1,0 +1,70 @@
+/* フィッシュシー — page de connexion Entra External ID (tsurisimulator).
+   Seules les classes .ext-* du modèle Microsoft sont prises en compte. */
+.ext-sign-in-box {
+  border: none;
+  border-radius: 24px;
+  box-shadow: 0 14px 44px rgba(18, 50, 70, .16);
+  font-family: "Hiragino Maru Gothic ProN", "Hiragino Sans", "Yu Gothic", "Meiryo", sans-serif;
+  color: #3E4A50;
+}
+.ext-title {
+  color: #1F6F80;
+  font-weight: 700;
+}
+.ext-subtitle {
+  color: #3E4A50;
+}
+.ext-input.ext-text-box {
+  border-color: #BBEEF1;
+  border-bottom-color: #5BC7CD;
+}
+.ext-input.ext-text-box:hover {
+  border-bottom-color: #2BA3AA;
+}
+.ext-input.ext-text-box:focus {
+  border-bottom-color: #1F6F80;
+}
+.ext-input.ext-text-box.ext-has-error {
+  border-bottom-color: #E2443E;
+}
+.ext-error {
+  color: #E2443E;
+}
+.ext-button.ext-primary {
+  background-color: #2BA3AA;
+  border-color: #2BA3AA;
+  border-radius: 999px;
+  color: #fff;
+  font-weight: 700;
+}
+.ext-button.ext-primary:hover {
+  background-color: #1F6F80;
+  border-color: #1F6F80;
+}
+.ext-button.ext-primary:focus {
+  outline: 2px solid #5BC7CD;
+  outline-offset: 2px;
+}
+.ext-button.ext-primary:active {
+  background-color: #1E3A5F;
+  border-color: #1E3A5F;
+}
+.ext-button.ext-secondary {
+  background-color: #EEF7F8;
+  border-color: #EEF7F8;
+  border-radius: 999px;
+  color: #1F6F80;
+}
+.ext-button.ext-secondary:hover {
+  background-color: #BBEEF1;
+  border-color: #BBEEF1;
+}
+.ext-promoted-fed-cred-box {
+  border-radius: 999px;
+}
+.ext-footer {
+  background-color: transparent;
+}
+.ext-footer-item {
+  color: #1F6F80;
+}
