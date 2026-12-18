@@ -416,7 +416,7 @@ body.is-playing .hud__actions { pointer-events: none; }
   letter-spacing: .08em;
   color: var(--turquoise);
 }
-.logo span { color: var(--encre); font-size: 15px; margin-left: 4px; }
+.logo span { color: var(--encre); font-size: 11px; margin-left: 6px; letter-spacing: .12em; }
 
 .hud__stats {
   display: flex;
@@ -1371,7 +1371,7 @@ body.is-playing { touch-action: none; } /* 指で円を追うとき、画面が�
   /* 上のバー：小さく、2〜3行にきれいに並べる */
   .hud { top: 8px; left: 8px; right: 8px; gap: 6px 8px; padding: 8px 10px; border-radius: 14px; }
   .logo { font-size: 16px; }
-  .logo span { font-size: 12px; }
+  .logo span { font-size: 10px; }
   .hud__actions { margin-left: auto; gap: 6px; }
   .hud__actions .iconbtn { padding: 5px 8px; border-width: 1.5px; font-size: 13px; }
   .hud__actions .iconbtn svg { width: 17px; height: 17px; }
@@ -1682,7 +1682,7 @@ body.is-playing { touch-action: none; } /* 指で円を追うとき、画面が�
 .sizes__n small { display: inline; }
 .sizes li button:first-of-type { margin-left: auto; }
 .pick__name { min-width: 0; }
-/* 上のバーが2行にならないよう、せまいときは「シミュレーター」を隠す */
+/* 上のバーが2行にならないよう、せまいときは「FISH SEA」を隠す */
 @media (max-width: 1600px) and (min-width: 761px) {
   .logo span { display: none; }
   .hud__actions { margin-left: auto; }

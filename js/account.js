@@ -12,6 +12,8 @@ const Account = (() => {
   const box = document.getElementById("account");
   const cfg = window.AUTH_CONFIG || {};
   const LINK_KEY = "js15-fishing-user"; // このブラウザの記録が、どのユーザーのものか
+  const PROVIDER_KEY = "js15-fishing-provider"; // 前回ログインしたサービス（自動で入りなおす）
+  const RETRY_KEY = "js15-fishing-autologin";   // このタブで自動ログインを試したか（くり返さない）
   const swa = !cfg.configured; // 旧方式：SWA のログイン（GitHub / Microsoft）
   let app = null;
   let me = null; // MSAL のアカウント（旧方式では SWA の clientPrincipal）
@@ -64,11 +66,28 @@ const Account = (() => {
     } catch (e) {
       return;
     }
+    if (me) {
+      localStorage.setItem(PROVIDER_KEY, me.provider);
+      sessionStorage.removeItem(RETRY_KEY);
+    } else if (autoLogin()) {
+      return; // GitHub / Microsoft にまだログインしていれば、そのまま戻ってくる
+    }
     render();
     if (me) await pull();
   }
 
+  // セッションが切れていたら、前回と同じサービスで ひっそり入りなおす（1タブ1回だけ）
+  function autoLogin() {
+    const p = localStorage.getItem(PROVIDER_KEY);
+    if (!p || !["github", "aad"].includes(p) || sessionStorage.getItem(RETRY_KEY)) return false;
+    sessionStorage.setItem(RETRY_KEY, "1");
+    location.replace(`/.auth/login/${p}?post_login_redirect_uri=${encodeURIComponent(location.pathname)}`);
+    return true;
+  }
+
   function render() {
+    // 開いているメニューは、作りなおしても開いたままにする
+    const wasOpen = !!box.querySelector("details[open]");
     const nick = me && sync === "ok" ? stats.nickname : "";
     const who = me ? me.name || me.username || "プレイヤー" : "";
     const label = nick || (me ? short(who) : "ログイン");
@@ -84,7 +103,7 @@ const Account = (() => {
       menu = `${top}<hr>${authPart(who)}`;
     }
     box.innerHTML = `
-      <details class="login"${editing ? " open" : ""}>
+      <details class="login"${editing || wasOpen ? " open" : ""}>
         <summary class="iconbtn${nick ? " is-nick" : ""}" title="${esc(nick || who || label)}">
           <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4.5 4.5-6.5 8-6.5s7 2 8 6.5"/></svg>
           <span>${esc(short(label))}</span>
@@ -121,7 +140,7 @@ const Account = (() => {
     if (swa && me) {
       return `
         <p>${esc(who)}（${me.provider === "aad" ? "Microsoft" : "GitHub"}）<br>記録はアカウントに保存されます。</p>
-        <a class="btn btn--ghost" href="/.auth/logout?post_logout_redirect_uri=${here}">ログアウト</a>
+        <a class="btn btn--ghost" href="/.auth/logout?post_logout_redirect_uri=${here}" data-swa-logout>ログアウト</a>
         ${resetPart()}`;
     }
     if (!me) {
@@ -163,6 +182,7 @@ const Account = (() => {
   }
 
   box.addEventListener("click", (e) => {
+    if (e.target.closest("[data-swa-logout]")) localStorage.removeItem(PROVIDER_KEY);
     if (e.target.closest("[data-nick]")) setNick();
     if (e.target.closest("[data-rename]")) { editing = true; render(); }
     if (e.target.closest("[data-rename-cancel]")) { editing = false; render(); }
@@ -183,6 +203,15 @@ const Account = (() => {
     }
     if (e.target.closest("[data-login]")) app.loginRedirect({ scopes: [cfg.scope] });
     if (e.target.closest("[data-logout]")) app.logoutRedirect({ account: me });
+  });
+
+  // メニューの外をさわったら閉じる（Esc でも）
+  document.addEventListener("pointerdown", (e) => {
+    const d = box.querySelector("details[open]");
+    if (d && !editing && !box.contains(e.target)) d.removeAttribute("open");
+  });
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape") box.querySelector("details[open]")?.removeAttribute("open");
   });
 
   box.addEventListener("keydown", (e) => {
