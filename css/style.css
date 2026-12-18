@@ -1938,7 +1938,7 @@ body.aqua-open .dock, body.aqua-open .seas { visibility: hidden; }
   .dock .dock__main { --icon: 30px; }
   .notice { bottom: 90px; font-size: 12px; }
 }
-body:has(.dock .login[open]) .notice, body:has(.seas.is-open) .notice { opacity: 0; visibility: hidden; }
+body:has(.dock .login[open]) .notice, body:has(.seas.is-open) .notice, body:has(.ask) .notice { opacity: 0; visibility: hidden; }
 /* お知らせは読むだけ：下のボタンのクリックをじゃましない */
 .notice { pointer-events: none; }
 @media (max-width: 760px) {
@@ -2036,20 +2036,41 @@ body:has(.book:not([hidden])) .dock, body:has(.book:not([hidden])) .seas { opaci
 .ask.is-leaving .ask__card { animation: ask-shrink .25s ease forwards; }
 @keyframes ask-pop { from { scale: .8; opacity: 0; } }
 @keyframes ask-shrink { to { scale: .9; opacity: 0; } }
-.ask__body { padding: 20px 22px 22px; }
+.ask__body { padding: 20px 22px 22px; text-align: center; }
 .ask__kicker { margin: 0 0 2px; font-size: 12px; letter-spacing: .2em; color: var(--c); font-weight: bold; }
 .ask__title { margin: 0; font-size: 24px; color: var(--encre); }
-.ask__title small { margin-left: 8px; font-size: 13px; font-weight: normal; color: var(--gris); }
+.ask__title small { display: block; margin: 2px 0 0; font-size: 13px; font-weight: normal; color: var(--gris); }
 .ask__text { margin: 10px 0 0; font-size: 14px; line-height: 1.6; color: var(--encre); }
-.ask__chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 14px 0 0; padding: 0; list-style: none; }
-.ask__chips li {
-  padding: 4px 10px;
-  border-radius: 999px;
-  background: color-mix(in srgb, var(--c) 12%, #fff);
-  color: color-mix(in srgb, var(--c) 75%, #000);
-  font-size: 12px;
-  font-weight: bold;
+/* 新しい海のごほうび：半円のバッジ（海の色と、金色） */
+.ask__domes { display: flex; justify-content: center; gap: 14px; margin: 16px 0 0; padding: 0; list-style: none; }
+.ask__domes li {
+  --a: var(--c);
+  --b: color-mix(in srgb, var(--c) 55%, #fff);
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  width: 150px;
+  height: 86px;
+  padding: 16px 12px 4px;
+  box-sizing: border-box;
+  border-radius: 86px 86px 14px 14px;
+  background:
+    radial-gradient(circle at 50% 100%, transparent 0 22px, rgba(255, 255, 255, .18) 23px 24px, transparent 25px 38px, rgba(255, 255, 255, .14) 39px 40px, transparent 41px),
+    linear-gradient(160deg, var(--b), var(--a));
+  color: #fff;
+  box-shadow: 0 8px 18px color-mix(in srgb, var(--a) 35%, transparent);
+  animation: dome-up .6s cubic-bezier(.3, 1.5, .5, 1) both;
+  animation-delay: calc(.15s + var(--i) * .1s);
 }
+.ask__domes li:nth-child(2) { --a: #F08A2C; --b: #FFD36B; }
+.ask__domes b { display: flex; align-items: baseline; gap: 2px; font-size: 36px; line-height: 1; text-shadow: 0 2px 4px rgba(0, 0, 0, .15); }
+.ask__domes b small { font-size: 15px; }
+.ask__domes b svg { width: 38px; height: 36px; fill: none; stroke: #fff; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
+.ask__domes span { margin-top: 4px; font-size: 14px; font-weight: bold; line-height: 1.25; letter-spacing: .03em; }
+@keyframes dome-up { from { translate: 0 14px; scale: .85; opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .ask__domes li { animation: none; } }
 .ask__btns { display: flex; gap: 8px; margin-top: 18px; }
 .ask__btns button {
   flex: 1;
@@ -2205,8 +2226,43 @@ body:has(.book:not([hidden])) .dock, body:has(.book:not([hidden])) .seas { opaci
   box-shadow: 0 0 12px 6px rgba(150, 255, 220, .8), 0 0 50px 20px rgba(120, 230, 255, .35);
   opacity: var(--lk);
 }
-.ask__rule { display: block; margin-top: 10px; padding: 8px 12px; border-radius: 12px; background: var(--b-soft, #EEF7F8); font-size: 13px; line-height: 1.5; }
-.ask__rule b { display: block; color: var(--b-ink, #1F6F80); font-size: 12px; letter-spacing: .05em; }
+/* この海のしかけ：魚の形（左を向いた魚、右にしっぽ） */
+.ask__rule {
+  --fish: color-mix(in srgb, var(--c, #5BC7CD) 13%, #fff);
+  position: relative;
+  display: block;
+  margin: 14px 34px 0 6px;
+  padding: 12px 30px 13px 44px;
+  border-radius: 50% 42% 42% 50% / 50%;
+  background: var(--fish);
+  font-size: 13px;
+  line-height: 1.5;
+}
+/* しっぽ */
+.ask__rule::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  right: -30px;
+  width: 38px;
+  height: 46px;
+  translate: 0 -50%;
+  background: var(--fish);
+  clip-path: polygon(0 50%, 100% 0, 78% 50%, 100% 100%);
+}
+/* 目 */
+.ask__rule::before {
+  content: "";
+  position: absolute;
+  top: 38%;
+  left: 18px;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--c, #5BC7CD) 70%, #000);
+  box-shadow: 0 0 0 3px #fff;
+}
+.ask__rule b { display: block; color: color-mix(in srgb, var(--c, #5BC7CD) 70%, #000); font-size: 12px; letter-spacing: .05em; }
 .rules { margin: 4px 0 0; padding: 0; list-style: none; font-size: 12px; line-height: 1.45; }
 .rules li { margin: 0 0 5px; }
 .rules b { display: block; font-size: 12px; }
