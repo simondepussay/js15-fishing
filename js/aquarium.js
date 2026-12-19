@@ -24,6 +24,14 @@ const SHOP_ITEMS = [
   return Object.assign(item, { price: Math.round(raw / p) * p, w: [70, 54, 54, 110, 100, 80, 100, 220, 170, 200, 130, 220][n] });
 });
 
+// 同じ飾りを持っているほど高くなる（1つ持つごとに 1.5倍）
+function itemPrice(d) {
+  const have = stats.aquaItems.filter((it) => it.id === d.id).length;
+  const raw = d.price * Math.pow(1.5, have);
+  const p = Math.pow(10, Math.max(0, Math.floor(Math.log10(raw)) - 1));
+  return Math.round(raw / p) * p;
+}
+
 // 魚ごとのくらし方
 // zone: 泳ぐ高さ（0 = 水面の近く / 1 = 砂の上）　school: 同じ魚どうしで群れる
 // hide: 飾りのかげに隠れる　bottom: ときどき砂の上で休む　pace: 泳ぐ速さ　puff: たたくとふくらむ
@@ -70,7 +78,7 @@ const GATE_RATE = 0.04;        // 入館料：1時間に、展示している魚
 const GATE_MAX = 12 * HOUR;    // 入館料がたまるのは12時間分まで
 const SET_BONUS = 0.25;        // セット（1つの海の魚を全種類）1つにつき +25%
 // えさ1つぶで増えるおなか = PELLET_REF ÷ 水槽の魚の食べる量の合計
-// 食べる量は体長の1.5乗（体重のように、大きな魚ほどぐんと多く食べる）。30 cm の魚がちょうど 30
+// 食べる量は体長の2乗（大きな魚ほど、ぐんと多く食べる）。30 cm の魚がちょうど 30
 // 例：30 cm の魚が10匹なら 1つぶ +4%。マンボウ（約190 cm）はマアジ（約27 cm）の約18倍食べる
 const PELLET_REF = 12;
 const STARVE = 26 * HOUR;      // えさなしでこれだけたつごとに、魚が死んでしまうことがある
@@ -585,7 +593,7 @@ const Aquarium = (() => {
   const feedBtn = $("feedBtn");
   let food = [];
 
-  const FOOD_PRICE = 5;
+  const FOOD_PRICE = 500;
 
   function sprinkle(x, y) {
     if (money() < FOOD_PRICE) {
@@ -955,7 +963,7 @@ const Aquarium = (() => {
   }
   // 水槽の魚の食べる量の合計と、えさ1つぶのおなか（1つぶ 0.2%〜25%）
   function appetite(cm) {
-    return 30 * Math.pow(cm / 30, 1.5);
+    return 30 * Math.pow(cm / 30, 2);
   }
   function tankCm() {
     return stats.aquaFish.reduce((a, x) => {
@@ -1315,10 +1323,11 @@ const Aquarium = (() => {
       }).join("")}
       ${SHOP_ITEMS.map((d) => {
         const have = stats.aquaItems.filter((it) => it.id === d.id).length;
-        const can = money() >= d.price;
-        return card("b" + d.id, d, { small: have ? `持っている ${have}` : "", price: ticket(yen(d.price), can ? "ticket--price" : "ticket--price is-off") },
+        const price = itemPrice(d);
+        const can = money() >= price;
+        return card("b" + d.id, d, { small: have ? `持っている ${have}` : "", price: ticket(yen(price), can ? "ticket--price" : "ticket--price is-off") },
           `<div class="abub abub--up"><div class="abub__row"><span class="abub__text">${bonusText(ITEM_BONUS[d.id] || {})}</span>
-          <button type="button" data-buy="${d.id}" ${can ? "" : "disabled"}>${ticket(can ? `買う ${yen(d.price)}` : "お金が足りない", "ticket--in")}</button></div></div>`);
+          <button type="button" data-buy="${d.id}" ${can ? "" : "disabled"}>${ticket(can ? `買う ${yen(price)}` : "お金が足りない", "ticket--in")}</button></div></div>`);
       }).join("")}`;
   }
 
@@ -1352,13 +1361,14 @@ const Aquarium = (() => {
       showNotice(`${f.name}（${SIZES[k.s].name}）を ${yen(price)} で売りました。`);
     } else if (buy) {
       const d = SHOP_ITEMS.find((x) => x.id === buy.dataset.buy);
-      if (money() < d.price) return;
-      stats.spent += d.price;
+      const price = itemPrice(d);
+      if (money() < price) return;
+      stats.spent += price;
       const it = { uid: uid++, id: d.id, x: 30 + Math.random() * 40, y: 80 + Math.random() * 12, flip: false, placed: true };
       stats.aquaItems.push(it);
       selected = it.uid;
       openId = null;
-      showNotice(`${d.name}を買いました（${yen(d.price)}）。ドラッグで動かせます。`);
+      showNotice(`${d.name}を買いました（${yen(price)}）。ドラッグで動かせます。`);
     } else if (place) {
       const it = stats.aquaItems.find((x) => x.uid === +place.dataset.place);
       it.placed = true;

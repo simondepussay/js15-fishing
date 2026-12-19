@@ -140,9 +140,9 @@ fishData.forEach((f) => { f.sea = "port"; });
 // 魚の価値は海ごとに約10倍。次の海の値段は、前の海で30〜45匹ほど釣った額
 const SEAS = [
   { id: "port",     name: "港の海",   sub: "東京湾",       price: 0,     color: "#5BC7CD" },
-  { id: "kuroshio", name: "黒潮の沖", sub: "太平洋の外洋", price: 20000, color: "#2354A5" },
-  { id: "sango",    name: "珊瑚の海", sub: "南のサンゴ礁", price: 300000, color: "#FF7A59" },
-  { id: "shinkai",  name: "深海",     sub: "光のとどかない海", price: 4000000, color: "#6A4BD6" },
+  { id: "kuroshio", name: "黒潮の沖", sub: "太平洋の外洋", price: 160000, color: "#2354A5" },
+  { id: "sango",    name: "珊瑚の海", sub: "南のサンゴ礁", price: 2400000, color: "#FF7A59" },
+  { id: "shinkai",  name: "深海",     sub: "光のとどかない海", price: 32000000, color: "#6A4BD6" },
 ];
 
 fishData.push(
