@@ -13,6 +13,7 @@ function fishSVG(fish) {
 function fishSVGraw(fish) {
   const a = fish.art;
   const uid = "f" + (svgCount++);
+  if (a.shape === "custom") return CX(a, uid);
   if (a.shape === "mola") return molaSVG(a, uid);
   if (a.shape === "ribbon") return ribbonSVG(a, uid);
   if (a.shape === "flat") return flatSVG(a, uid);
@@ -118,6 +119,155 @@ function fishSVGraw(fish) {
   ${deepExtras(a, x0, hh, y)}
 </svg>`;
 }
+
+// ---------- 竜宮の海の生きもの（art.shape = "custom"） ----------
+// 動きは CSS（.cx-*）。回転の中心は絵の座標（px）で style に書く
+const CX = (() => {
+  const E = (x, y, r) => `<circle cx="${x}" cy="${y}" r="${r}" fill="#fff"/><circle cx="${+(x + r * 0.15).toFixed(2)}" cy="${y}" r="${+(r * 0.55).toFixed(2)}" fill="#1d2a30"/><circle cx="${+(x + r * 0.35).toFixed(2)}" cy="${+(y - r * 0.3).toFixed(2)}" r="${+(r * 0.18).toFixed(2)}" fill="#fff"/>`;
+  const G = (id, a, b) => `<linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${a}"/><stop offset="1" stop-color="${b}"/></linearGradient>`;
+  // a：アニメーション名、o：中心、d：秒、x：遅れなど
+  const A = (a, ox, oy, d, x = "") => `class="cx-${a}" style="transform-origin:${ox}px ${oy}px;animation-duration:${d}s${x ? ";animation-delay:" + x + "s" : ""}"`;
+  const body = (x0, x1, hh, y = 70) => {
+    const xm = x0 + (x1 - x0) * 0.4;
+    return `M${x0},${y} C${x0 + 4},${y - hh * 0.8} ${x0 + 36},${y - hh} ${xm},${y - hh} C${xm + 42},${y - hh} ${x1 - 22},${y - hh * 0.45} ${x1},${y - hh * 0.28} L${x1},${y + hh * 0.28} C${x1 - 22},${y + hh * 0.45} ${xm + 42},${y + hh} ${xm},${y + hh} C${x0 + 36},${y + hh} ${x0 + 4},${y + hh * 0.7} ${x0},${y} Z`;
+  };
+  const arm = (x, y, len, bend, w, col) => `<path d="M${x} ${y - w} q${-len * 0.5} ${bend} ${-len} ${bend * 0.4} q${len * 0.5} ${bend * 0.4 + w * 0.6} ${len} ${w * 2 - bend * 0.2}z" fill="${col}"/>`;
+
+  const ART = {
+    tatsu: (u) => [G(u + "a", "#FFC94A", "#F08A2E"), `<g class="cx-bob">
+      <g ${A("wag", 120, 94, 1.6)}><path d="M118 92 q-4 20 10 26 q14 4 12 -10 q-2 -8 -10 -6" fill="none" stroke="#F08A2E" stroke-width="10" stroke-linecap="round"/></g>
+      <path d="M108 40 q-16 8 -12 30 q4 22 22 24 q14 0 12 -18 q-2 -14 -10 -22z" fill="url(#${u}a)"/>
+      ${[52, 62, 72, 82].map((y) => `<path d="M104 ${y} q10 3 20 0" stroke="#E0762A" stroke-width="2" fill="none" opacity=".6"/>`).join("")}
+      <g ${A("wag", 132, 60, 0.35)}><path d="M132 56 q8 -4 12 2 q-6 6 -12 6z" fill="#FFE08A"/></g>
+      <circle cx="118" cy="34" r="18" fill="url(#${u}a)"/><path d="M102 30 h-22 q-4 4 0 8 h22z" fill="#F08A2E"/>
+      <path d="M112 17 l4 -10 l4 10z M122 18 l6 -9 l2 10z" fill="#F08A2E"/>
+      ${E(111, 32, 5.2)}${E(126, 32, 5.2)}<circle cx="104" cy="41" r="3" fill="#FF8FA8" opacity=".6"/></g>`],
+
+    sakuradai: (u) => [G(u + "a", "#FF8FA8", "#FFE4EA"), `<g class="cx-bob"><g ${A("wag", 182, 70, 0.8)}><path d="M182 62 l34 -26 q-12 34 0 68 l-34 -26z" fill="#FF6F8E"/></g>
+      <path d="M70 46 q40 -30 90 -2z" fill="#FF6F8E"/><path d="${body(30, 184, 34)}" fill="url(#${u}a)"/>
+      ${[[90, 56], [110, 50], [130, 58], [150, 52], [100, 70], [124, 72]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="2.6" fill="#5BC7FF"/>`).join("")}
+      <g fill="#fff" opacity=".85">${[[120, 86], [146, 82]].map(([x, y]) => `<path d="M${x} ${y} q-4 -6 0 -10 q4 4 0 10z M${x} ${y} q6 -2 8 -8 q-6 0 -8 8z M${x} ${y} q-6 -2 -8 -8 q6 0 8 8z"/>`).join("")}</g>
+      ${E(54, 62, 7)}<path d="M31 73 q6 3 11 1" stroke="rgba(0,0,0,.35)" stroke-width="1.6" fill="none"/></g>`],
+
+    otohimekurage: (u) => [G(u + "a", "#FFB8D9", "#FF7AB0"), `<g class="cx-bob">
+      <g ${A("sway", 120, 56, 1.8)}>${[96, 110, 130, 144].map((x, i) => `<path d="M${x} 52 q${i % 2 ? 6 : -6} 26 0 48 q${i % 2 ? -6 : 6} 10 0 20" stroke="#FF9FCB" stroke-width="3.5" fill="none" stroke-linecap="round"/>`).join("")}
+      <path d="M112 50 q-6 26 4 40 M128 50 q6 26 -4 40" stroke="#FFD3E6" stroke-width="6" fill="none" stroke-linecap="round" opacity=".9"/></g>
+      <g ${A("pulse", 120, 40, 1.8)}><path d="M80 70 q0 -48 40 -48 q40 0 40 48 q-10 6 -20 0 q-10 6 -20 0 q-10 6 -20 0 q-10 6 -20 0z" fill="url(#${u}a)" opacity=".72"/>
+      <ellipse cx="120" cy="38" rx="16" ry="9" fill="#fff" opacity=".35"/>${E(108, 50, 5)}${E(132, 50, 5)}<path d="M116 58 q4 3 8 0" stroke="#1d2a30" stroke-width="1.8" fill="none"/></g></g>`],
+
+    nishikigoi: (u) => [G(u + "a", "#FFFFFF", "#EEF2F5"), `<g class="cx-bob"><g ${A("wag", 184, 70, 0.9)}><path d="M184 62 q30 -28 36 -18 q-10 26 0 52 q-6 10 -36 -18z" fill="#F6F6F6" stroke="#DCE4EA"/></g>
+      <path d="M96 42 q30 -20 60 2z" fill="#FFFFFF" stroke="#DCE4EA"/><path d="${body(30, 184, 30)}" fill="url(#${u}a)" stroke="#DCE4EA"/>
+      <path d="M66 44 q24 -8 40 6 q-6 20 -34 14 q-10 -8 -6 -20z" fill="#E8412E"/><path d="M120 46 q20 -4 34 8 q-6 14 -26 8z" fill="#E8412E"/><circle cx="140" cy="80" r="7" fill="#1D2A30"/><circle cx="104" cy="84" r="4" fill="#1D2A30"/>
+      <g ${A("wag", 34, 74, 0.7)}><path d="M34 74 q-10 6 -14 14 M37 76 q-6 8 -6 16" stroke="#C9A27A" stroke-width="2" fill="none"/></g>
+      ${E(50, 62, 6.5)}</g>`],
+
+    chochinfugu: (u) => [G(u + "a", "#FF6A4A", "#FFC2A8"), `<g ${A("puff", 112, 70, 4)}><path d="M154 70 l26 -16 q-6 16 0 32z" fill="#E8412E"/><circle cx="112" cy="70" r="44" fill="url(#${u}a)"/>
+      ${[52, 64, 76, 88].map((y) => `<path class="cx-glow" d="M72 ${y} q40 ${y < 70 ? -6 : 6} 80 0" stroke="#FFE9B8" stroke-width="3" fill="none"/>`).join("")}
+      <rect x="96" y="22" width="32" height="8" rx="3" fill="#2B2B2B"/><rect x="96" y="110" width="32" height="8" rx="3" fill="#2B2B2B"/>
+      ${E(84, 58, 8)}<path d="M68 74 q6 4 10 0" stroke="rgba(0,0,0,.4)" stroke-width="2.5" fill="none"/></g>`],
+
+    kappa: (u) => [G(u + "a", "#8EE08A", "#43A64E") + G(u + "b", "#9C7848", "#5E4426") + G(u + "c", "#5FC46A", "#2E8A45"), `<g class="cx-walk">
+      <ellipse cx="120" cy="124" rx="26" ry="4" fill="#000" opacity=".1"/>
+      <g ${A("waddle", 120, 120, 0.55)}>
+      <g ${A("foot", 0, 0, 0.55)}><path d="M110 100 v14" stroke="#3E9446" stroke-width="10" stroke-linecap="round"/><ellipse cx="108" cy="119" rx="10" ry="4.5" fill="#3E9446"/></g>
+      <g ${A("foot", 0, 0, 0.55, -0.275)}><path d="M130 100 v14" stroke="#3E9446" stroke-width="10" stroke-linecap="round"/><ellipse cx="132" cy="119" rx="10" ry="4.5" fill="#3E9446"/></g>
+      <ellipse cx="120" cy="84" rx="30" ry="26" fill="url(#${u}b)"/>
+      <path d="M92 76 q-4 10 0 20 M148 76 q4 10 0 20" stroke="#C9A86A" stroke-width="2.5" fill="none"/>
+      <g ${A("armL", 96, 76, 0.55)}><path d="M96 76 q-14 6 -16 20" stroke="#43A64E" stroke-width="8" stroke-linecap="round" fill="none"/><circle cx="80" cy="98" r="5.5" fill="#43A64E"/></g>
+      <g ${A("armR", 144, 76, 0.55)}><path d="M144 76 q14 6 16 20" stroke="#43A64E" stroke-width="8" stroke-linecap="round" fill="none"/><circle cx="160" cy="98" r="5.5" fill="#43A64E"/></g>
+      <ellipse cx="120" cy="86" rx="24" ry="22" fill="url(#${u}a)"/><ellipse cx="120" cy="90" rx="15" ry="15" fill="#E3F5C0"/>
+      <path d="M110 84 h20 M108 92 h24 M110 100 h20" stroke="#C7E39A" stroke-width="2"/>
+      <circle cx="120" cy="46" r="25" fill="url(#${u}a)"/>
+      <path d="M96 42 q-2 -18 12 -24 l4 8 l6 -10 l4 10 l6 -10 l4 10 l6 -8 q12 6 10 24" fill="#2E4A2E"/>
+      <g ${A("pad", 120, 24, 0.55)}>
+        <path d="M120 24 L138 16 A22 9 0 1 1 132 14 Z" fill="url(#${u}c)" transform="rotate(-8 120 22)"/>
+        <path d="M120 22 l-14 -2 M120 22 l-12 5 M120 22 l4 7 M120 22 l14 4" stroke="#8FD98A" stroke-width="1.4" stroke-linecap="round" transform="rotate(-8 120 22)"/>
+        <g ${A("flower", 110, 18, 0.9)}><path d="M110 18 q-7 -2 -9 -10 q7 0 9 10z M110 18 q-2 -9 2 -14 q4 6 -2 14z M110 18 q4 -8 10 -9 q-1 8 -10 9z" fill="#FF8FB8"/><circle cx="110" cy="16" r="2.2" fill="#F5D04A"/></g>
+      </g>
+      ${E(110, 46, 6.5)}${E(130, 46, 6.5)}
+      <path d="M110 56 q10 -4 20 0 q-10 10 -20 0z" fill="#F5B82E"/>
+      <circle cx="102" cy="56" r="4" fill="#FF8FA8" opacity=".5"/><circle cx="138" cy="56" r="4" fill="#FF8FA8" opacity=".5"/>
+      </g></g>`],
+
+    silkhatgani: (u) => [G(u + "a", "#FF6A4A", "#D8343A"), `<g class="cx-walk" style="animation-duration:2.6s">
+      ${[0, 1, 2].map((i) => `<g ${A(i % 2 ? "legA" : "legB", 104 - i * 6, 100, 0.45)}><path d="M${104 - i * 6} 100 l-14 10 l-4 12" stroke="#C93A2A" stroke-width="4" stroke-linecap="round" fill="none"/></g><g ${A(i % 2 ? "legB" : "legA", 136 + i * 6, 100, 0.45)}><path d="M${136 + i * 6} 100 l14 10 l4 12" stroke="#C93A2A" stroke-width="4" stroke-linecap="round" fill="none"/></g>`).join("")}
+      <g ${A("tip", 120, 72, 3)}><rect x="98" y="72" width="44" height="5" rx="2" fill="#1D2A30"/><rect x="106" y="46" width="28" height="28" rx="3" fill="#1D2A30"/><rect x="106" y="66" width="28" height="5" fill="#C93A2A"/></g>
+      <ellipse cx="120" cy="94" rx="34" ry="20" fill="url(#${u}a)"/>
+      <g ${A("snap", 92, 86, 2.2)}><path d="M92 86 q-16 -8 -18 -24" stroke="#C93A2A" stroke-width="5" fill="none" stroke-linecap="round"/><path d="M74 62 q-12 -4 -10 -16 q10 2 14 10z M74 62 q-2 -12 8 -16 q4 10 -4 16z" fill="#FF6A4A"/></g>
+      <g ${A("snap", 148, 86, 2.2, -1.1)}><path d="M148 86 q16 -8 18 -24" stroke="#C93A2A" stroke-width="5" fill="none" stroke-linecap="round"/><path d="M166 62 q12 -4 10 -16 q-10 2 -14 10z M166 62 q2 -12 -8 -16 q-4 10 4 16z" fill="#FF6A4A"/></g>
+      <path d="M106 80 v-8 M134 80 v-8" stroke="#C93A2A" stroke-width="3"/>${E(106, 70, 6)}${E(134, 70, 6)}
+      <path d="M114 98 q6 4 12 0" stroke="#7A1E14" stroke-width="2" fill="none"/></g>`],
+
+    onibieso: (u) => [G(u + "a", "#9FD9FF", "#E6F6FF"), `<g class="cx-bob"><g ${A("wag", 184, 70, 0.9)}><path d="M184 64 q28 -20 34 -6 q-10 12 0 24 q-6 14 -34 -6z" fill="#7CC3F0" opacity=".85"/></g>
+      <path d="${body(30, 184, 24)}" fill="url(#${u}a)" opacity=".92"/>
+      ${[70, 90, 110, 130, 150].map((x) => `<path d="M${x} 52 q4 18 0 36" stroke="#7CC3F0" stroke-width="2" fill="none" opacity=".6"/>`).join("")}
+      <g ${A("wag", 60, 48, 1.4)}><path d="M60 48 q-14 -30 -34 -30" stroke="#7CC3F0" stroke-width="2.5" fill="none"/>
+      <g class="cx-glow"><circle cx="26" cy="18" r="12" fill="#5BC7FF" opacity=".35"/><path d="M26 26 q-8 -10 0 -20 q8 10 0 20z" fill="#5BC7FF"/></g></g>
+      ${E(50, 64, 6)}</g>`],
+
+    ougondai: (u) => [G(u + "a", "#FFD24A", "#FFF1B8") + `<linearGradient id="${u}b" x1="0" x2="1"><stop offset=".4" stop-color="#fff" stop-opacity="0"/><stop offset=".5" stop-color="#fff" stop-opacity=".8"/><stop offset=".6" stop-color="#fff" stop-opacity="0"/><animate attributeName="x1" values="-1;1" dur="2.6s" repeatCount="indefinite"/><animate attributeName="x2" values="0;2" dur="2.6s" repeatCount="indefinite"/></linearGradient>`,
+      `<g class="cx-bob"><g ${A("wag", 182, 70, 0.8)}><path d="M182 62 l34 -26 q-12 34 0 68 l-34 -26z" fill="#E8A51E"/></g>
+      <path d="M70 46 q40 -30 90 -2z" fill="#E8A51E"/><path d="${body(30, 184, 34)}" fill="url(#${u}a)"/><path d="${body(30, 184, 34)}" fill="url(#${u}b)"/>
+      ${[0, 1, 2, 3, 4].map((i) => `<path d="M${76 + i * 20} 50 q6 20 0 40" stroke="#E8A51E" stroke-width="1.5" fill="none" opacity=".5"/>`).join("")}
+      ${E(54, 62, 7)}</g>`],
+
+    ryuguankou: (u) => [G(u + "a", "#4A5A8A", "#8C9CC8"), `<g class="cx-bob"><g ${A("wag", 164, 74, 0.9)}><path d="M164 74 l30 -18 q-8 18 0 36z" fill="#3B4A78"/></g>
+      <ellipse cx="112" cy="76" rx="54" ry="40" fill="url(#${u}a)"/>
+      <g ${A("wag", 92, 40, 1.5)}><path d="M92 40 q-14 -24 -40 -22" stroke="#3B4A78" stroke-width="3" fill="none"/>
+      <circle class="cx-glow" cx="50" cy="22" r="13" fill="#FF7A59" opacity=".3"/><rect x="42" y="12" width="16" height="18" rx="7" fill="#E8412E"/><rect x="45" y="18" width="10" height="6" rx="3" fill="#FFE9B8"/></g>
+      <path d="M62 84 q26 16 58 6" stroke="#26315A" stroke-width="4" fill="none" stroke-linecap="round"/>
+      <path d="M76 90 l3 6 l3 -6z M102 92 l3 6 l3 -6z" fill="#fff"/>
+      ${E(84, 64, 8)}<circle cx="96" cy="78" r="4" fill="#FF8FA8" opacity=".35"/></g>`],
+
+    daiouika: (u) => [G(u + "a", "#2E3550", "#0E1220"), `<g class="cx-jet"><g ${A("squeeze", 150, 70, 2.4)}>
+      <g ${A("trail", 96, 70, 2.4)}>
+       <path d="M96 66 q-40 -16 -84 -6" stroke="#161B2B" stroke-width="3" fill="none"/><ellipse cx="14" cy="60" rx="9" ry="4.5" fill="#161B2B"/>
+       <path d="M96 74 q-40 18 -82 10" stroke="#161B2B" stroke-width="3" fill="none"/><ellipse cx="16" cy="84" rx="9" ry="4.5" fill="#161B2B"/>
+       ${[-14, -8, -3, 2, 7, 12].map((b, i) => arm(98, 70 + b * 0.4, 58 - Math.abs(b) * 1.2, b * 1.6, 4.5, i % 2 ? "#1B2132" : "#232A3F")).join("")}
+      </g>
+      <path d="M94 62 q4 -6 16 -8 h10 v32 h-10 q-12 -2 -16 -8z" fill="#20263A"/>
+      <path d="M118 52 q50 -10 86 18 q-36 28 -86 18z" fill="url(#${u}a)"/>
+      <path d="M196 70 q16 -26 30 -18 q-4 18 -30 18z M196 70 q16 26 30 18 q-4 -18 -30 -18z" fill="#1B2132"/>
+      <path d="M130 58 q36 -6 64 10" stroke="#4A546E" stroke-width="2" fill="none" opacity=".7"/>
+      <circle cx="108" cy="68" r="10" fill="#E8E4C9"/><circle cx="106" cy="68" r="6.5" fill="#1d2a30"/><circle cx="104" cy="65" r="2" fill="#fff"/></g></g>`],
+
+    otohimegame: (u) => [G(u + "a", "#4CC08B", "#23845A") + G(u + "b", "#9BE3BE", "#6CC79A"), `<g class="cx-bob">
+      <g ${A("row", 98, 54, 1.1, -0.55)}><path d="M98 54 q-24 -30 -50 -26 q-6 6 0 10 q26 2 44 24z" fill="url(#${u}b)"/></g>
+      <g ${A("row", 152, 56, 1.4)}><path d="M152 56 q12 -18 30 -18 q4 4 0 8 q-16 2 -24 16z" fill="url(#${u}b)"/></g>
+      <ellipse cx="128" cy="74" rx="44" ry="28" fill="url(#${u}a)"/><path d="M90 74 q38 -46 76 0" fill="#3FB07E"/>
+      ${[[110, 62], [128, 56], [146, 62], [118, 78], [138, 78]].map(([x, y]) => `<path d="M${x} ${y} l7 -5 l7 5 l-2 8 h-10z" fill="#2E9A6A" stroke="#7ED6A7" stroke-width="1.5"/>`).join("")}
+      <path d="M84 80 q90 10 88 -6" stroke="#E9D7A0" stroke-width="4" fill="none"/>
+      <g ${A("row", 98, 92, 1.1)}><path d="M98 92 q-26 26 -52 22 q-4 -6 2 -10 q26 0 42 -18z" fill="url(#${u}b)"/></g>
+      <g ${A("row", 156, 92, 1.4, -0.4)}><path d="M156 92 q12 16 30 16 q4 -4 0 -8 q-16 -2 -24 -14z" fill="url(#${u}b)"/></g>
+      <ellipse cx="72" cy="70" rx="20" ry="16" fill="url(#${u}b)"/>${E(64, 64, 6)}
+      <path d="M54 74 q6 4 12 0" stroke="#1d2a30" stroke-width="2" fill="none" stroke-linecap="round"/><circle cx="74" cy="74" r="3.5" fill="#FF8FA8" opacity=".55"/></g>`],
+
+    // おじいちゃん：めがねとひげ、館長のはっぴ、手をふる
+    ojiichan: (u) => [G(u + "a", "#3E6E9A", "#2A4E70") + G(u + "b", "#F7DCC0", "#EBC6A2"), `<g class="cx-bob">
+      <path d="M104 104 v16 M134 104 v16" stroke="#3A3A44" stroke-width="10" stroke-linecap="round"/>
+      <ellipse cx="102" cy="122" rx="9" ry="4" fill="#5A4A3A"/><ellipse cx="136" cy="122" rx="9" ry="4" fill="#5A4A3A"/>
+      <path d="M92 62 q28 -10 54 0 l6 46 h-66z" fill="url(#${u}a)"/>
+      <path d="M119 60 v48" stroke="#E9EEF2" stroke-width="3"/><path d="M92 66 l27 20 l27 -20" stroke="#E9EEF2" stroke-width="3" fill="none"/>
+      <path d="M92 66 q-12 12 -10 30" stroke="url(#${u}a)" stroke-width="11" stroke-linecap="round" fill="none"/><circle cx="82" cy="98" r="6" fill="url(#${u}b)"/>
+      <!--oj-down--><g class="oj-down"><path d="M146 66 q12 12 10 30" stroke="url(#${u}a)" stroke-width="11" stroke-linecap="round" fill="none"/><circle cx="156" cy="98" r="6" fill="url(#${u}b)"/></g><!--/oj-down-->
+      <!--oj-up--><g class="oj-up"><g ${A("wave", 146, 66, 0.7)}><path d="M146 66 q16 -6 20 -24" stroke="url(#${u}a)" stroke-width="11" stroke-linecap="round" fill="none"/><circle cx="167" cy="38" r="6.5" fill="url(#${u}b)"/>
+        <g class="oj-rod"><path d="M164 42 L214 2" stroke="#8B5A33" stroke-width="3.5" stroke-linecap="round"/><path d="M214 2 q8 40 0 92" stroke="#fff" stroke-width="1.2" fill="none" opacity=".8"/><circle cx="214" cy="96" r="3.5" fill="#E8412E"/></g></g></g><!--/oj-up-->
+      <g class="oj-bag"><path d="M70 84 q-6 -16 6 -18 h10 q12 2 6 18z" fill="#E9D7A0" stroke="#B89A5A" stroke-width="2"/><text x="72" y="82" font-size="8" font-weight="800" fill="#8B5A33">えさ</text></g>
+      <circle cx="119" cy="38" r="24" fill="url(#${u}b)"/>
+      <path d="M95 40 q-5 -10 1 -18 q3 8 6 14z M143 40 q5 -10 -1 -18 q-3 8 -6 14z" fill="#E9EEF2"/>
+      <ellipse cx="111" cy="22" rx="8" ry="3.5" fill="#fff" opacity=".45" transform="rotate(-18 111 22)"/>
+      <path d="M99 46 q20 28 40 0 q-4 22 -20 24 q-16 -2 -20 -24z" fill="#F4F6F8"/>
+      <rect x="102" y="32" width="15" height="11" rx="5" fill="none" stroke="#1d2a30" stroke-width="2"/><rect x="121" y="32" width="15" height="11" rx="5" fill="none" stroke="#1d2a30" stroke-width="2"/><path d="M117 37 h4" stroke="#1d2a30" stroke-width="2"/>
+      <circle cx="109" cy="38" r="2.6" fill="#1d2a30"/><circle cx="128" cy="38" r="2.6" fill="#1d2a30"/>
+      <path d="M113 50 q6 4 12 0" stroke="#B58A6A" stroke-width="2" fill="none" stroke-linecap="round"/>
+      <circle cx="101" cy="46" r="3.5" fill="#FF8FA8" opacity=".5"/><circle cx="137" cy="46" r="3.5" fill="#FF8FA8" opacity=".5"/></g>`],
+  };
+
+  return (a, uid) => {
+    const [defs, html] = ART[a.key](uid);
+    return `<svg class="cx" viewBox="0 0 240 140" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><defs>${defs}</defs>${html}</svg>`;
+  };
+})();
 
 // 深海の魚：きば・ちょうちん・すきとおった頭
 function deepExtras(a, x0, hh, y) {
@@ -410,7 +560,7 @@ function renderResult(fish, count, info = {}) {
     </dl>
     <div class="result__btns">
       <button type="button" class="btn" data-action="again">もう一度釣る</button>
-      ${sc != null && !junk ? `<button type="button" class="btn btn--sell" data-sell-now="${fish.id}:${sc}">売る ${yen(sellPrice(fish.id, sc))}</button>` : ""}
+      ${sc != null && !junk && !fish.grandpa ? `<button type="button" class="btn btn--sell" data-sell-now="${fish.id}:${sc}">売る ${yen(sellPrice(fish.id, sc))}</button>` : ""}
     </div>`;
   box.hidden = false;
 }
@@ -538,6 +688,30 @@ function decorSVG(seaId, side) {
           ${[0, 1, 2, 3].map((i) => `<path class="tent" style="animation-delay:-${i % 2 * 0.65}s" d="M${200 + i * 8},66 q4,14 -2,28" stroke="#9DFFEA" stroke-width="2" fill="none" opacity=".7"/>`).join("")}
         </g></g>`,
     },
+    ryugu: {
+      left: `
+        <path d="M0,180 V160 C60,150 140,154 260,170 V180 Z" fill="#E9D7A0"/>
+        <g transform="translate(70 104)">
+          <rect x="-44" y="10" width="88" height="44" fill="#D8343A"/>
+          <path d="M-56 10 Q0 -14 56 10Z" fill="#F2C14E"/>
+          <rect x="-30" y="-16" width="60" height="22" fill="#D8343A"/>
+          <path d="M-40 -16 Q0 -36 40 -16Z" fill="#F2C14E"/>
+          <rect x="-9" y="28" width="18" height="26" rx="9" fill="#1D5C66"/>
+          ${[-34, -18, 18, 34].map((x) => `<rect x="${x - 2.5}" y="12" width="5" height="40" fill="#FFE9B8"/>`).join("")}
+        </g>
+        ${[[20, 70], [122, 64]].map(([x, y], i) => `<g class="spark" style="animation-delay:-${i * 0.8}s"><circle cx="${x}" cy="${y}" r="9" fill="#FFE9B8"/><rect x="${x - 6}" y="${y - 13}" width="12" height="4" fill="#D8343A"/></g>`).join("")}
+        <g class="sway" style="animation-delay:-1.1s"><path d="M150,170 V130 M150,146 q-12 -8 -14 -22 M150,138 q12 -8 12 -22" fill="none" stroke="#FF7A59" stroke-width="6" stroke-linecap="round"/></g>`,
+      right: `
+        <path d="M0,180 V168 C80,154 170,150 260,160 V180 Z" fill="#E9D7A0"/>
+        <g transform="translate(150 96)">
+          <path d="M-46 -30 h92" stroke="#D8343A" stroke-width="9" stroke-linecap="round"/>
+          <path d="M-38 -18 h76" stroke="#D8343A" stroke-width="6"/>
+          <path d="M-30 -30 v100 M30 -30 v100" stroke="#D8343A" stroke-width="8"/>
+        </g>
+        <g class="sway" style="animation-delay:-2.2s">${[0, 1, 2, 3].map((i) => `<path d="M${40 + i * 9},170 q${(i - 1.5) * 6},-30 ${(i - 1.5) * 10},-52" fill="none" stroke="#3FB07E" stroke-width="5" stroke-linecap="round"/>`).join("")}</g>
+        <path d="M206,168 l5,-12 l5,12 l13,1 l-10,8 l4,12 l-12,-7 l-12,7 l4,-12 l-10,-8 Z" fill="#F2C14E"/>
+        ${[[200, 40], [60, 30], [236, 90]].map(([x, y]) => `<circle class="spark" style="animation-delay:-${(x % 5) * 0.6}s" cx="${x}" cy="${y}" r="2.5" fill="#FFE08A"/>`).join("")}`,
+    },
   }[seaId][side];
   return `<svg viewBox="0 0 260 180" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">${art}</svg>`;
 }
@@ -583,6 +757,7 @@ document.addEventListener("pointerdown", (e) => {
 
 // 短い値段（スマホの上のバー用）：20000 → ¥2万
 function yenShort(n) {
+  if (n >= 100000000) return "¥" + (n / 100000000).toLocaleString("ja-JP") + "億";
   return n >= 10000 ? "¥" + (n / 10000).toLocaleString("ja-JP") + "万" : yen(n);
 }
 
@@ -635,6 +810,7 @@ const SEA_INTRO = {
   kuroshio: "あたたかい黒潮が流れる外洋へ。速く泳ぐ回遊魚や、見上げるほどの大物が待っている。",
   sango: "色とりどりのサンゴ礁へ。南の海の、あざやかな魚たちに出会える。",
   shinkai: "光のとどかない海の底へ。だれも見たことのない、ふしぎな魚たちが眠っている…",
+  ryugu: "昔話に出てくる、竜宮城の海へ。伝説の生きものたちと、ずっと会いたかっただれかが待っている。",
 };
 
 // 海ごとのしかけ（ミニゲーム）。図鑑・遊び方でも使う
@@ -643,10 +819,11 @@ const SEA_RULE = {
   kuroshio: { name: "潮流", text: "ときどき潮流が起き、その回は最後まで円がとても速くなる。そのかわりレア以上 +20%。" },
   sango: { name: "影の泡", text: "アタリのあと、影の泡が円のまわりを回る。全部クリックするまでゲージは 50% まで。" },
   shinkai: { name: "まっくら", text: "見えるのはカーソルのまわりだけ。アンコウの光にまどわされないで。" },
+  ryugu: { name: "海坊主", text: "ほかの海のしかけが出ることも。海坊主が目を開ききる前に、目をタップ！見つかると魚が逃げる。" },
 };
 
 function seaAsk(sea, money) {
-  const fish = fishData.filter((f) => f.sea === sea.id);
+  const fish = fishData.filter((f) => f.sea === sea.id && !f.grandpa); // おじいちゃんはひみつ
   const short = sea.price - money;
   const missing = seaMissing(sea);
   const art = `

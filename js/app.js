@@ -79,6 +79,7 @@ function sellPrice(id, s) {
   return n ? Math.max(1, Math.round(sum / n)) : 0;
 }
 function sellFish(id, s) {
+  if (id === "ojiichan") return 0; // おじいちゃんは売れない
   const b = bagOf(id)[s];
   if (b[0] - inTank(id, s) <= 0) return 0;
   const price = sellPrice(id, s);
@@ -150,7 +151,7 @@ function fish(perfects = 0, rareBonus = 0) {
 
   // サイズ（5段階）と価値
   const [min, max] = caught.size;
-  const s = rollSize();
+  const s = caught.grandpa ? 1 : rollSize(); // おじいちゃんはいつも 148 cm
   const k = SIZES[s];
   const t = k.from + (k.to - k.from) * Math.random();
   const size = Math.round(s === 4 ? max * t : min + (max - min) * t);
@@ -352,6 +353,11 @@ function startFishing() {
     onLose(perfects) {
       document.body.classList.remove("is-playing");
       fishJunk(perfects);
+    },
+    onEscape() {
+      document.body.classList.remove("is-playing");
+      showNotice("海坊主に見つかって、魚が逃げてしまった……。何も釣れなかった。");
+      save();
     },
     onCancel() {
       document.body.classList.remove("is-playing");

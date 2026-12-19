@@ -61,8 +61,8 @@ const Book = (() => {
     if (n === 1) return tuto1();
     if (n === 2) return tuto2();
     if (n === 3) return tuto3();
-    if (n === 4) return rules(["port", "kuroshio"], 1);
-    if (n === 5) return rules(["sango", "shinkai"], 2);
+    if (n === 4) return rules(["port", "kuroshio", "sango"], 1);
+    if (n === 5) return rules(["shinkai", "ryugu"], 2);
     if (n === 6) return stats1();
     if (n === 7) return stats2();
     if (n >= FISH_FIRST && n < JUNK_FIRST) return fishPage(n - FISH_FIRST);
@@ -208,6 +208,12 @@ const Book = (() => {
       <defs><radialGradient id="rg-l"><stop offset="0" stop-color="#C9C6F2"/><stop offset="1" stop-color="#C9C6F2" stop-opacity="0"/></radialGradient></defs>
       <circle cx="72" cy="36" r="30" fill="url(#rg-l)" opacity=".8"/><path d="M68 32 l10 4 -5 2 4 6 -3 2 -4 -6 -4 3 Z" fill="#fff"/>
       <circle cx="150" cy="26" r="4" fill="#E9FFF6"/><circle cx="150" cy="26" r="12" fill="rgba(150,255,220,.35)"/><path d="M150 30 q-6 14 -20 18" fill="none" stroke="#3A3F70" stroke-width="2"/></svg>`,
+    ryugu: `<svg viewBox="0 0 200 70" aria-hidden="true">
+      <rect width="200" height="70" rx="10" fill="#123246"/>
+      <path d="M40 70 Q36 14 100 8 Q164 14 160 70Z" fill="#050C17"/>
+      <ellipse cx="78" cy="38" rx="12" ry="4" fill="#CFEFE6"/><ellipse cx="122" cy="38" rx="12" ry="9" fill="#F4FFD6"/><circle cx="122" cy="38" r="3.5" fill="#050C17"/>
+      <path d="M150 18 l8 8 M158 18 l-8 8" stroke="#FFE08A" stroke-width="2.5" stroke-linecap="round"/>
+      <path d="M0 64 Q50 58 100 64 T200 62 V70 H0Z" fill="#1C3C5C"/></svg>`,
   };
 
   function stats1() {

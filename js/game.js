@@ -25,6 +25,12 @@ const Game = (() => {
     { name: "GOOD",    max: 0.20, extra: 0.03, cls: "good" },
   ];
   const decayRate = (g) => 0.02 + 0.09 * g; // 1秒あたり
+  // 竜宮の海のしかけのくじ：40% しかけなし、のこりは港・黒潮・珊瑚・深海が 15% ずつ
+  function ryuguMode() {
+    const r = Math.random();
+    if (r < 0.4) return "normal";
+    return ["port", "kuroshio", "sango", "shinkai"][Math.min(3, Math.floor((r - 0.4) / 0.15))];
+  }
   const MISS = -0.07;
   const LATE_WINDOW = 0.22; // いっぱいになってから待ってくれる時間（秒）
 
@@ -53,7 +59,10 @@ const Game = (() => {
       boost: 1, boostTo: 1,  // 黒潮の沖：潮流の速さ
       rareBonus: 0,          // 黒潮の沖：潮流でレア以上 +20 ポイント
       sea: stats.sea,
+      mode: stats.sea,       // しかけ。竜宮の海では毎回くじで決まる
     };
+    if (s.sea === "ryugu") s.mode = ryuguMode();
+    buildPool(s.sea, s.mode); // 竜宮の海：まぼろしは「まっくら」の回だけ
     Gimmick.start();
     document.getElementById("quitBtn").hidden = false;
     world.classList.remove("tension", "landed", "lost");
@@ -62,6 +71,10 @@ const Game = (() => {
     gauge.hidden = true;
     combo.hidden = true;
     setHint(touch ? "円の中に指を置いて追いかけよう" : "円の中にカーソルを入れて追いかけよう");
+    if (s.sea === "ryugu") {
+      const r = SEA_RULE[s.mode];
+      popup(r ? r.name : "おだやか", innerWidth / 2, innerHeight * 0.3, "mode", r ? "ほかの海のしかけ" : "しかけなし");
+    }
     requestAnimationFrame(loop);
   }
 
@@ -214,15 +227,17 @@ const Game = (() => {
       `レア以上の確率 ${Math.round(Math.min(1, rareChance(s.perfects) + s.rareBonus + luck) * 100)}%${extra ? `（${extra}）` : ""}`;
   }
 
-  function end(win) {
+  function end(result) {
     const done = s;
+    const escape = result === "escape";
+    const win = result === true;
     Gimmick.stop();
     s = null;
     document.getElementById("quitBtn").hidden = true; // 結果の演出中はやめられない
     target.className = "target";
     world.classList.remove("tension", "jolt");
     world.classList.add(win ? "landed" : "lost");
-    popup(win ? "釣れた！" : "逃げられた…", done.x, done.y, win ? "win" : "lose");
+    popup(win ? "釣れた！" : escape ? "見つかった…" : "逃げられた…", done.x, done.y, win ? "win" : "lose");
     setHint("");
     stats.perfects += done.perfects;
     stats.bestPerfects = Math.max(stats.bestPerfects, done.perfects);
@@ -232,7 +247,9 @@ const Game = (() => {
       combo.hidden = true;
       world.classList.remove("landed", "lost");
       world.style.setProperty("--danger", 0);
+      buildPool(done.sea); // くじで変えた釣りの中身をもとに戻す
       if (win) done.cb.onLand(done.perfects, done.rareBonus);
+      else if (escape) done.cb.onEscape(done.perfects);
       else done.cb.onLose(done.perfects);
     }, 1100);
   }
@@ -249,6 +266,7 @@ const Game = (() => {
     world.classList.remove("tension", "jolt");
     world.style.setProperty("--danger", 0);
     setHint("");
+    buildPool(done.sea);
     done.cb.onCancel();
   }
 
@@ -263,6 +281,10 @@ const Game = (() => {
   // 深海：まっくら。カーソルのまわりだけ明るい。ときどきチョウチンアンコウの光
   const CURRENT_CHANCE = 0.5; // 黒潮：1回の釣りで潮流が起きる確率
   const CURRENT_SPEED = 5;    // 潮流のときの円の速さ（ふだんの何倍）
+  const UMI_CHANCE = 0.5;     // 竜宮の海：1回の釣りで海坊主が出る確率
+  const UMI_OPEN = 3.2;       // 目が開ききるまでの秒数
+  const UMI_CLOSES = 3;       // 何回閉じさせると帰っていくか
+  const GRANDPA_CHANCE = 0.3; // 12種そろえたあと、海坊主を追いはらうと、この確率でおじいちゃんが見つかる
   const Gimmick = (() => {
     let layer = null, g = null;
 
@@ -278,10 +300,11 @@ const Game = (() => {
     function start() {
       stop();
       layer = document.createElement("div");
-      layer.className = "gimmick gimmick--" + s.sea;
+      layer.className = "gimmick gimmick--" + s.mode;
       world.appendChild(layer);
       g = { next: rand(3.5, 6), wave: null, cur: 0, shadows: [], lure: null, lureNext: rand(5, 9) };
-      if (s.sea === "shinkai") {
+      if (s.sea === "ryugu" && Math.random() < UMI_CHANCE) g.umi = { wait: rand(1.5, 5), node: null };
+      if (s.mode === "shinkai") {
         g.dark = document.createElement("div");
         g.dark.className = "dark";
         document.body.appendChild(g.dark);
@@ -300,10 +323,11 @@ const Game = (() => {
 
     function update(dt) {
       if (!g) return;
-      if (s.sea === "port") port(dt);
-      if (s.sea === "kuroshio") kuroshio(dt);
-      if (s.sea === "sango") sango(dt);
-      if (s.sea === "shinkai") shinkai(dt);
+      if (s.mode === "port") port(dt);
+      if (s.mode === "kuroshio") kuroshio(dt);
+      if (s.mode === "sango") sango(dt);
+      if (s.mode === "shinkai") shinkai(dt);
+      if (g.umi) umibozu(dt);
     }
 
     // --- 港の海：船が横切り、少しあとに引き波が来る ---
@@ -373,7 +397,7 @@ const Game = (() => {
 
     // --- 珊瑚の海：影の泡 ---
     function bite() {
-      if (!g || s.sea !== "sango") return;
+      if (!g || s.mode !== "sango") return;
       const n = 3;
       for (let i = 0; i < n; i++) {
         const node = el("shade", SHADE_SVG);
@@ -395,6 +419,7 @@ const Game = (() => {
       return g && g.shadows.length ? 0.5 : 1;
     }
     function press(x, y) {
+      if (g && g.umi && g.umi.node && umiPress(x, y)) return true;
       if (!g || !g.shadows.length) return false;
       const b = world.getBoundingClientRect(); // テンション中はズームしている
       const k = b.width / innerWidth;
@@ -435,6 +460,60 @@ const Game = (() => {
       }
     }
 
+    // --- 竜宮の海：海坊主 ---
+    // アタリのあと、ときどき大きな頭が浮かんでくる。目をゆっくり開けていくので、
+    // 目をタップして閉じさせる。開ききると見つかって、魚が逃げる（何も釣れない）
+    function umibozu(dt) {
+      const m = g.umi;
+      if (s.phase !== "tension") return;
+      if (!m.node) {
+        m.wait -= dt;
+        if (m.wait > 0) return;
+        m.node = el("umibozu", UMI_SVG);
+        m.eyes = m.node.querySelectorAll(".umibozu__eye");
+        m.k = 0; m.rest = 1.2; m.closes = 0; m.up = 0;
+        setHint("海坊主だ！ 目が開ききる前に、目をタップ！");
+      }
+      m.up = Math.min(1, m.up + dt / 1.6);
+      m.node.style.setProperty("--up", m.up.toFixed(3));
+      if (m.leave != null) {
+        m.leave += dt;
+        m.node.style.setProperty("--up", Math.max(0, 1 - m.leave / 1.2).toFixed(3));
+        if (m.leave > 1.2) { m.node.remove(); g.umi = null; }
+        return;
+      }
+      if (m.rest > 0) m.rest -= dt;
+      else m.k = Math.min(1, m.k + dt / UMI_OPEN);
+      m.node.style.setProperty("--eye", m.k.toFixed(3));
+      m.node.classList.toggle("is-wide", m.k > 0.7);
+      if (m.k >= 1) end("escape");
+    }
+    function umiPress(x, y) {
+      const m = g.umi;
+      if (m.leave != null || m.up < 0.6) return false;
+      const hit = [...m.eyes].some((e) => {
+        const b = e.getBoundingClientRect();
+        const r = Math.max(b.width, 40);
+        return Math.hypot(x - (b.left + b.width / 2), y - (b.top + b.height / 2)) < r;
+      });
+      if (!hit) return false;
+      m.k = 0; m.rest = 0.9; m.closes++;
+      m.node.style.setProperty("--eye", 0);
+      m.node.classList.remove("is-wide");
+      popup("ぴしゃっ", x, y - 24, "pop", m.closes >= UMI_CLOSES ? "海坊主は しずんでいった" : "目を閉じた");
+      m.node.classList.remove("is-shut"); void m.node.offsetWidth; m.node.classList.add("is-shut");
+      if (m.closes >= UMI_CLOSES) {
+        m.leave = 0;
+        const all = fishData.filter((f) => f.sea === "ryugu" && !f.grandpa).every((f) => catches[f.id]);
+        if (all && !catches.ojiichan && Math.random() < GRANDPA_CHANCE) { // おじいちゃんは一度だけ
+          fishingPool = fishData.filter((f) => f.grandpa); // 釣れるのはおじいちゃん
+          popup("……！", x, y - 70, "mode", "海坊主のうしろに、だれかいる");
+        }
+        setHint(touch ? "中の円がいっぱいになった瞬間に、円をタップ！" : "中の円がいっぱいになった瞬間に、円をクリック！");
+      }
+      return true;
+    }
+
     return { start, stop, update, bite, cap, press };
   })();
 
@@ -447,6 +526,14 @@ const Game = (() => {
   // 引き波：船から広がる3本の輪（水の円と同じ線）
   const WAKE_SVG = `<svg viewBox="0 0 200 200" aria-hidden="true">
     <circle cx="100" cy="100" r="98"/><circle cx="100" cy="100" r="91"/><circle cx="100" cy="100" r="84"/>
+  </svg>`;
+  // 海坊主：水面から出た大きな黒い頭と、2つの目
+  const UMI_SVG = `<svg viewBox="0 0 400 240" aria-hidden="true">
+    <path d="M30 240 Q20 60 200 40 Q380 60 370 240Z" fill="#0A1322"/>
+    <path d="M90 70 Q200 22 310 70" stroke="#1C2C44" stroke-width="6" fill="none" opacity=".8"/>
+    <g class="umibozu__eye" style="--x:140px"><ellipse cx="140" cy="104" rx="34" ry="22" class="umibozu__glow"/><ellipse cx="140" cy="104" rx="26" ry="18" class="umibozu__iris"/><circle cx="140" cy="104" r="7" class="umibozu__pupil"/></g>
+    <g class="umibozu__eye" style="--x:260px"><ellipse cx="260" cy="104" rx="34" ry="22" class="umibozu__glow"/><ellipse cx="260" cy="104" rx="26" ry="18" class="umibozu__iris"/><circle cx="260" cy="104" r="7" class="umibozu__pupil"/></g>
+    <path d="M0 236 Q100 222 200 236 T400 232 V240 H0Z" fill="#132A44" opacity=".9"/>
   </svg>`;
   const SHADE_SVG = `<svg viewBox="0 0 70 70" aria-hidden="true">
     <circle cx="35" cy="35" r="31"/>
