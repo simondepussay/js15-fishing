@@ -407,7 +407,7 @@ fishData.push(
     distribution: "インド洋〜太平洋の熱帯（日本では沖縄など）。",
     diet: "動物プランクトン。",
     ecology: "危険を感じると、群れ全体がさっと枝サンゴのすき間にかくれる。",
-    art: { shape: "deep", top: "#4FD6C8", belly: "#A8F0E6", fin: "#3CC2B4", tail: "fork", mark: "none" },
+    art: { shape: "deep", top: "#4FD6C8", belly: "#A8F0E6", fin: "#3CC2B4", tail: "fork", mark: "none", tallFins: true },
   },
   {
     id: "hamakumanomi", sea: "sango", name: "ハマクマノミ", latin: "Amphiprion frenatus", rarity: "COMMON",
@@ -457,7 +457,7 @@ fishData.push(
     distribution: "インド洋〜太平洋の熱帯。",
     diet: "小魚。",
     ecology: "若いときは黒、オスになると青、メスになると黄色と、成長につれて色が変わる。鼻の先にひらひらした突起がある。",
-    art: { shape: "ribbon", top: "#2A5FD9", belly: "#4A7FF0", fin: "#FFD21F", tail: "none", mark: "ribbon" },
+    art: { shape: "moray", top: "#2A5FD9", belly: "#4A7FF0", fin: "#FFD21F" },
   },
 
   // ---- 深海 ----
@@ -479,7 +479,7 @@ fishData.push(
     distribution: "北西太平洋。",
     diet: "動物プランクトン。",
     ecology: "ヨコエソのなかま（オニハダカ属など）は、地球でいちばん数が多い脊椎動物ともいわれる。",
-    art: { shape: "torpedo", slim: true, top: "#2C3448", belly: "#59647E", fin: "#3A4560", tail: "fork", mark: "photo" },
+    art: { shape: "torpedo", slim: true, top: "#2C3448", belly: "#59647E", fin: "#3A4560", tail: "fork", mark: "photo", gape: true },
   },
   {
     id: "onikinme", sea: "shinkai", name: "オニキンメ", latin: "Anoplogaster cornuta", rarity: "UNCOMMON",
@@ -499,7 +499,7 @@ fishData.push(
     distribution: "世界の熱帯〜温帯の海。",
     diet: "小さな甲殻類、小魚。",
     ecology: "体にくらべてとても大きな口を袋のように広げ、獲物を水ごと飲みこむ。尾の先が光る。",
-    art: { shape: "ribbon", top: "#1E1A24", belly: "#2E2836", fin: "#4A3F5A", tail: "none", mark: "ribbon" },
+    art: { shape: "gulper", top: "#2E2838", belly: "#4A4058", fin: "#5A4E6E" },
   },
   {
     id: "rabuka", sea: "shinkai", name: "ラブカ", latin: "Chlamydoselachus anguineus", rarity: "RARE",
@@ -509,7 +509,7 @@ fishData.push(
     distribution: "世界の各地（日本では駿河湾や相模湾）。",
     diet: "イカ類、魚。",
     ecology: "6対のえらのふちが、フリルのようなひだになっている。大昔から姿があまり変わらない「生きた化石」。",
-    art: { shape: "shark", top: "#5A4A44", belly: "#8A7A72", fin: "#4A3C36", tail: "shark", mark: "none" },
+    art: { shape: "frilled", top: "#5A4A44", belly: "#8A7A72", fin: "#4A3C36" },
   },
   {
     id: "ginzame", sea: "shinkai", name: "ギンザメ", latin: "Chimaera phantasma", rarity: "RARE",
