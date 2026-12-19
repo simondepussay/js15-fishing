@@ -1,5 +1,5 @@
 // 水族館とショップ
-// ・釣った魚を最大20匹まで水槽に入れる（サイズごと）。いらない魚は売れる（釣ったときの値段の10%）
+// ・釣った魚を最大20匹まで水槽に入れる（サイズごと）。魚を売ると値打ちがまるごともらえる（釣ったときは10%だけ）
 // ・ショップで飾りを買い、水槽の中に自由に置く（値段はどんどん高くなる）
 
 const AQUA_MAX = 20;
@@ -69,8 +69,9 @@ const HUNGER_TIME = 24 * HOUR; // おなかいっぱいから、からっぽに�
 const GATE_RATE = 0.04;        // 入館料：1時間に、展示している魚の値打ちの 4%
 const GATE_MAX = 12 * HOUR;    // 入館料がたまるのは12時間分まで
 const SET_BONUS = 0.25;        // セット（1つの海の魚を全種類）1つにつき +25%
-// えさ1つぶで増えるおなか = PELLET_REF ÷ 水槽の魚の体長の合計（cm）
-// 例：30 cm の魚が10匹（合計300 cm）なら 1つぶ +4%。大きな魚がいるほど、たくさんえさがいる
+// えさ1つぶで増えるおなか = PELLET_REF ÷ 水槽の魚の食べる量の合計
+// 食べる量は体長の1.5乗（体重のように、大きな魚ほどぐんと多く食べる）。30 cm の魚がちょうど 30
+// 例：30 cm の魚が10匹なら 1つぶ +4%。マンボウ（約190 cm）はマアジ（約27 cm）の約18倍食べる
 const PELLET_REF = 12;
 const STARVE = 26 * HOUR;      // えさなしでこれだけたつごとに、魚が死んでしまうことがある
 
@@ -952,11 +953,14 @@ const Aquarium = (() => {
     if (!root.hidden) { renderTank(); renderPanel(); }
     return msg;
   }
-  // 水槽の魚の体長の合計（cm）と、えさ1つぶのおなか（1つぶ 0.2%〜25%）
+  // 水槽の魚の食べる量の合計と、えさ1つぶのおなか（1つぶ 0.2%〜25%）
+  function appetite(cm) {
+    return 30 * Math.pow(cm / 30, 1.5);
+  }
   function tankCm() {
     return stats.aquaFish.reduce((a, x) => {
       const f = fishData.find((y) => y.id === x.id);
-      return a + (f ? specimenCm(f, x.s) : 0);
+      return a + (f ? appetite(specimenCm(f, x.s)) : 0);
     }, 0);
   }
   function pelletFull() {

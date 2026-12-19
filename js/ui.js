@@ -379,6 +379,12 @@ function yen(n) {
 
 // fish: 魚（または がらくた）/ null で初期化
 // info: { size, value, junk, perfects }（ミニゲームの結果。なくてもよい）
+// 釣る前に持っていた数：「はじめて！」か「中2・大1」
+function hadText(had) {
+  const t = had.map((n, i) => (n ? SIZES[i].name + n : "")).filter(Boolean).join("・");
+  return t || `<span class="result__new">はじめて！</span>`;
+}
+
 function renderResult(fish, count, info = {}) {
   const box = document.getElementById("result");
   if (!fish) {
@@ -399,10 +405,13 @@ function renderResult(fish, count, info = {}) {
     <dl class="result__data">
       ${info.size ? `<div><dt>サイズ</dt><dd>${info.size} cm${sc != null ? `<small>（${SIZES[sc].name}）</small>` : ""}</dd></div>` : ""}
       ${info.value != null ? `<div><dt>価値</dt><dd>${yen(info.value)}</dd></div>` : ""}
-      <div><dt>獲得数</dt><dd>${count} ${junk ? "個" : "匹"}</dd></div>
+      ${info.had ? `<div><dt>持っている</dt><dd>${hadText(info.had)}</dd></div>` : `<div><dt>獲得数</dt><dd>${count} ${junk ? "個" : "匹"}</dd></div>`}
       ${info.perfects != null ? `<div><dt>PERFECT</dt><dd>${info.perfects}</dd></div>` : ""}
     </dl>
-    <button type="button" class="btn" data-action="again">もう一度釣る</button>`;
+    <div class="result__btns">
+      <button type="button" class="btn" data-action="again">もう一度釣る</button>
+      ${sc != null && !junk ? `<button type="button" class="btn btn--sell" data-sell-now="${fish.id}:${sc}">売る ${yen(sellPrice(fish.id, sc))}</button>` : ""}
+    </div>`;
   box.hidden = false;
 }
 
@@ -551,10 +560,11 @@ function renderSeas(stats) {
     el.style.setProperty("--ph", n * -0.7 + "s");
     const open = stats.seas.includes(sea.id);
     const current = stats.sea === sea.id;
-    const can = !open && money >= sea.price;
+    const missing = open ? [] : seaMissing(sea);
+    const can = !open && !missing.length && money >= sea.price;
     el.className = `sea${current ? " is-current" : ""}${open ? "" : " is-locked"}${can ? " is-buyable" : ""}`;
     el.setAttribute("aria-pressed", current);
-    el.title = `${sea.name}（${sea.sub}）${open ? "" : "：" + yen(sea.price) + "で開放"}`;
+    el.title = `${sea.name}（${sea.sub}）${open ? "" : missing.length ? `：前の海の魚をあと ${missing.length} 種類` : "：" + yen(sea.price) + "で開放"}`;
     el.innerHTML = `<i></i><span>${sea.name}</span>${current ? `<svg class="sea__chev" viewBox="0 0 16 16" aria-hidden="true"><path d="M6 4l4 4-4 4"/></svg>` : ""}${open ? "" : `<small><svg viewBox="0 0 16 16" aria-hidden="true"><rect x="3" y="7" width="10" height="8" rx="1.5"/><path d="M5 7V5a3 3 0 0 1 6 0v2"/></svg><b class="p-long">${yen(sea.price)}</b><b class="p-short">${yenShort(sea.price)}</b></small>`}`;
   });
   document.getElementById("money").textContent = yen(money);
@@ -637,6 +647,7 @@ const SEA_RULE = {
 function seaAsk(sea, money) {
   const fish = fishData.filter((f) => f.sea === sea.id);
   const short = sea.price - money;
+  const missing = seaMissing(sea);
   const art = `
     <div class="seaart" style="--sea:${sea.color}">
       <div class="seaart__l">${decorSVG(sea.id, "left")}</div>
@@ -653,7 +664,8 @@ function seaAsk(sea, money) {
       { big: `${fish.length}<small>種</small>`, label: "まだ見ぬ魚" },
       { big: `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 15l7-7 7 7"/><path d="M5 21l7-7 7 7" opacity=".55"/></svg>`, label: "魚の値打ち" },
     ],
-    ok: short > 0 ? null : `${yen(sea.price)} で開放する`,
-    cancel: short > 0 ? `あと ${yen(short)}。もっと釣ろう！` : "あとで",
+    ok: short > 0 || missing.length ? null : `${yen(sea.price)} で開放する`,
+    cancel: missing.length ? `${SEAS[SEAS.indexOf(sea) - 1].name}の魚を、あと ${missing.length} 種類釣ろう！`
+      : short > 0 ? `あと ${yen(short)}。もっと釣ろう！` : "あとで",
   });
 }

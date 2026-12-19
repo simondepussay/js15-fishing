@@ -1,4 +1,4 @@
-// 魚データ（12種類）と抽選用配列
+// 魚データ（海ごとに12種類）と抽選用配列
 // rarity: COMMON / UNCOMMON / RARE / LEGENDARY（ゲーム内の分類）
 
 const RARITY = {
@@ -332,6 +332,206 @@ fishData.push(
     art: { shape: "torpedo", head: "tall", top: "#24417A", belly: "#3D5C96", fin: "#2F4E88", tail: "round", mark: "whitespots" },
   }
 );
+
+// ---------- 各海の魚を12種類にそろえる（追加の6種類ずつ） ----------
+fishData.push(
+  // ---- 黒潮の沖 ----
+  {
+    id: "tobiuo", sea: "kuroshio", name: "トビウオ", latin: "Cypselurus agoo", rarity: "COMMON",
+    value: 1200, size: [25, 40],
+    taxonomy: "ダツ目 トビウオ科 ハマトビウオ属",
+    habitat: "外洋の表層。群れで泳ぐ。",
+    distribution: "日本列島の太平洋側、東シナ海。",
+    diet: "動物プランクトン。",
+    ecology: "大きな胸びれを翼のように広げ、海面から飛び出して滑空する。敵から逃げるときに飛ぶといわれる。",
+    art: { shape: "torpedo", slim: true, top: "#2F5C9E", belly: "#EEF3F8", fin: "#6FA6D9", tail: "fork", mark: "none" },
+  },
+  {
+    id: "muroaji", sea: "kuroshio", name: "ムロアジ", latin: "Decapterus muroadsi", rarity: "COMMON",
+    value: 1600, size: [20, 40],
+    taxonomy: "スズキ目 アジ科 ムロアジ属",
+    habitat: "沿岸から沖合の中層。群れで泳ぐ。",
+    distribution: "南日本、インド洋〜太平洋。",
+    diet: "動物プランクトン、小魚。",
+    ecology: "体の側面に黄色い線が一本走る。伊豆諸島の干物「くさや」の原料として知られる。",
+    art: { shape: "torpedo", slim: true, top: "#4F7390", belly: "#E6EDF1", fin: "#B9C46A", tail: "fork", mark: "yellowline" },
+  },
+  {
+    id: "buri", sea: "kuroshio", name: "ブリ", latin: "Seriola quinqueradiata", rarity: "UNCOMMON",
+    value: 5000, size: [40, 100],
+    taxonomy: "スズキ目 アジ科 ブリ属",
+    habitat: "沿岸から沖合の中層。群れで回遊する。",
+    distribution: "北海道〜九州、朝鮮半島。",
+    diet: "小魚、イカ類。",
+    ecology: "成長につれて呼び名が変わる「出世魚」。関東ではワカシ→イナダ→ワラサ→ブリと呼ばれる。",
+    art: { shape: "torpedo", top: "#3B5F8A", belly: "#EEF2F5", fin: "#D9C24A", tail: "fork", mark: "yellowline" },
+  },
+  {
+    id: "kanpachi", sea: "kuroshio", name: "カンパチ", latin: "Seriola dumerili", rarity: "UNCOMMON",
+    value: 6500, size: [40, 150],
+    taxonomy: "スズキ目 アジ科 ブリ属",
+    habitat: "沖合の岩礁のまわりの中層〜底層。",
+    distribution: "世界の温帯〜熱帯の海。",
+    diet: "小魚、イカ類、甲殻類。",
+    ecology: "正面から見ると、目の上を通る黒い帯が「八」の字に見える。これが名前の由来といわれる。",
+    art: { shape: "torpedo", head: "tall", top: "#8A6E5A", belly: "#F0E6DA", fin: "#C9A24A", tail: "fork", mark: "yellowline" },
+  },
+  {
+    id: "kuromaguro", sea: "kuroshio", name: "クロマグロ", latin: "Thunnus orientalis", rarity: "RARE",
+    value: 25000, size: [100, 300],
+    taxonomy: "スズキ目 サバ科 マグロ属",
+    habitat: "外洋の表層〜中層を高速で回遊する。",
+    distribution: "北太平洋の温帯。",
+    diet: "小魚、イカ類。",
+    ecology: "体温を水温より高く保てる、めずらしい魚。太平洋を横断して回遊することもある。",
+    art: { shape: "tuna", top: "#15264A", belly: "#DCE3EA", fin: "#2C3E66", tail: "lunate", mark: "none" },
+  },
+  {
+    id: "yoshikirizame", sea: "kuroshio", name: "ヨシキリザメ", latin: "Prionace glauca", rarity: "RARE",
+    value: 18000, size: [100, 380],
+    taxonomy: "メジロザメ目 メジロザメ科 ヨシキリザメ属",
+    habitat: "外洋の表層〜中層。",
+    distribution: "世界の温帯〜熱帯の海。",
+    diet: "イカ類、小魚。",
+    ecology: "細長い体と、あざやかな青い背中が特ちょう。とても長い距離を回遊する。",
+    art: { shape: "shark", top: "#2F6FC0", belly: "#EEF3F8", fin: "#2A62AE", tail: "shark", mark: "none" },
+  },
+
+  // ---- 珊瑚の海 ----
+  {
+    id: "debasuzumedai", sea: "sango", name: "デバスズメダイ", latin: "Chromis viridis", rarity: "COMMON",
+    value: 12000, size: [5, 10],
+    taxonomy: "スズキ目 スズメダイ科 スズメダイ属",
+    habitat: "サンゴ礁の浅い場所。枝サンゴのまわりに群れる。",
+    distribution: "インド洋〜太平洋の熱帯（日本では沖縄など）。",
+    diet: "動物プランクトン。",
+    ecology: "危険を感じると、群れ全体がさっと枝サンゴのすき間にかくれる。",
+    art: { shape: "deep", top: "#4FD6C8", belly: "#A8F0E6", fin: "#3CC2B4", tail: "fork", mark: "none" },
+  },
+  {
+    id: "hamakumanomi", sea: "sango", name: "ハマクマノミ", latin: "Amphiprion frenatus", rarity: "COMMON",
+    value: 16000, size: [8, 14],
+    taxonomy: "スズキ目 スズメダイ科 クマノミ属",
+    habitat: "サンゴ礁のイソギンチャクの中。",
+    distribution: "西太平洋の熱帯〜亜熱帯（日本では沖縄など）。",
+    diet: "藻類、動物プランクトン。",
+    ecology: "目の後ろに白い帯が一本だけある。群れでいちばん大きな個体がメスになる。",
+    art: { shape: "clown", top: "#D9361E", belly: "#E8562E", fin: "#C42C18", tail: "round", mark: "none", edge: "#1B1B1B" },
+  },
+  {
+    id: "chouchouo", sea: "sango", name: "チョウチョウウオ", latin: "Chaetodon auripes", rarity: "UNCOMMON",
+    value: 55000, size: [10, 20],
+    taxonomy: "スズキ目 チョウチョウウオ科 チョウチョウウオ属",
+    habitat: "サンゴ礁や岩礁。ペアで泳ぐことが多い。",
+    distribution: "日本の南部〜台湾、南シナ海。",
+    diet: "サンゴのポリプ、ゴカイなどの小動物。",
+    ecology: "目を通る黒い帯で目をかくし、敵に頭の向きをわかりにくくしているといわれる。",
+    art: { shape: "deep", top: "#F2C230", belly: "#FFE38A", fin: "#E0A820", tail: "round", mark: "vstripes" },
+  },
+  {
+    id: "hanaminokasago", sea: "sango", name: "ハナミノカサゴ", latin: "Pterois volitans", rarity: "UNCOMMON",
+    value: 65000, size: [20, 38],
+    taxonomy: "スズキ目 フサカサゴ科 ミノカサゴ属",
+    habitat: "サンゴ礁や岩礁。",
+    distribution: "インド洋東部〜西太平洋の熱帯。",
+    diet: "小魚、エビ。",
+    ecology: "長い胸びれを広げて獲物を追いつめる。背びれのとげには毒がある。",
+    art: { shape: "rock", top: "#B8402C", belly: "#F3D2C4", fin: "#D9644E", tail: "round", mark: "vstripes" },
+  },
+  {
+    id: "napoleon", sea: "sango", name: "ナポレオンフィッシュ", latin: "Cheilinus undulatus", rarity: "RARE",
+    value: 180000, size: [60, 200],
+    taxonomy: "スズキ目 ベラ科 モチノウオ属",
+    habitat: "サンゴ礁の外側の斜面。",
+    distribution: "インド洋〜太平洋の熱帯。",
+    diet: "貝、ウニ、カニ、ヒトデなど。",
+    ecology: "和名はメガネモチノウオ。大きくなると、おでこがこぶのように盛り上がる。絶滅のおそれがあり、ゲームの中だけの釣果。",
+    art: { shape: "torpedo", head: "tall", dome: true, top: "#2E8C7A", belly: "#7FC8B0", fin: "#2A7A6A", tail: "round", mark: "mottle" },
+  },
+  {
+    id: "hanahigeutsubo", sea: "sango", name: "ハナヒゲウツボ", latin: "Rhinomuraena quaesita", rarity: "RARE",
+    value: 220000, size: [60, 130],
+    taxonomy: "ウナギ目 ウツボ科 ハナヒゲウツボ属",
+    habitat: "サンゴ礁の砂地にあけた穴。",
+    distribution: "インド洋〜太平洋の熱帯。",
+    diet: "小魚。",
+    ecology: "若いときは黒、オスになると青、メスになると黄色と、成長につれて色が変わる。鼻の先にひらひらした突起がある。",
+    art: { shape: "ribbon", top: "#2A5FD9", belly: "#4A7FF0", fin: "#FFD21F", tail: "none", mark: "ribbon" },
+  },
+
+  // ---- 深海 ----
+  {
+    id: "tenganmuneeso", sea: "shinkai", name: "テンガンムネエソ", latin: "Argyropelecus affinis", rarity: "COMMON",
+    value: 130000, size: [4, 8],
+    taxonomy: "ワニトカゲギス目 ムネエソ科 テンガンムネエソ属",
+    habitat: "水深300〜600mほどの中深層。",
+    distribution: "世界の熱帯〜温帯の海。",
+    diet: "動物プランクトン。",
+    ecology: "体はうすい。おなかの発光器で下に向けて光り、自分の影を消して身をかくす。",
+    art: { shape: "deep", top: "#9AA8B8", belly: "#DDE6EF", fin: "#7D8C9C", tail: "fork", mark: "photo" },
+  },
+  {
+    id: "yokoeso", sea: "shinkai", name: "ヨコエソ", latin: "Sigmops gracilis", rarity: "COMMON",
+    value: 160000, size: [8, 15],
+    taxonomy: "ワニトカゲギス目 ヨコエソ科 ヨコエソ属",
+    habitat: "中深層。夜は浅いところへ上がってくる。",
+    distribution: "北西太平洋。",
+    diet: "動物プランクトン。",
+    ecology: "ヨコエソのなかま（オニハダカ属など）は、地球でいちばん数が多い脊椎動物ともいわれる。",
+    art: { shape: "torpedo", slim: true, top: "#2C3448", belly: "#59647E", fin: "#3A4560", tail: "fork", mark: "photo" },
+  },
+  {
+    id: "onikinme", sea: "shinkai", name: "オニキンメ", latin: "Anoplogaster cornuta", rarity: "UNCOMMON",
+    value: 550000, size: [8, 18],
+    taxonomy: "キンメダイ目 オニキンメ科 オニキンメ属",
+    habitat: "水深500〜2000mほど。",
+    distribution: "世界の熱帯〜温帯の海。",
+    diet: "魚、甲殻類。",
+    ecology: "体のわりに歯がとても長い。口を閉じると、下あごの長い歯は頭のくぼみに収まる。",
+    art: { shape: "deep", top: "#2A2226", belly: "#3E3438", fin: "#1E181B", tail: "round", mark: "none", fangs: true },
+  },
+  {
+    id: "fukurounagi", sea: "shinkai", name: "フクロウナギ", latin: "Eurypharynx pelecanoides", rarity: "UNCOMMON",
+    value: 750000, size: [40, 100],
+    taxonomy: "フウセンウナギ目 フクロウナギ科 フクロウナギ属",
+    habitat: "水深500〜3000mほど。",
+    distribution: "世界の熱帯〜温帯の海。",
+    diet: "小さな甲殻類、小魚。",
+    ecology: "体にくらべてとても大きな口を袋のように広げ、獲物を水ごと飲みこむ。尾の先が光る。",
+    art: { shape: "ribbon", top: "#1E1A24", belly: "#2E2836", fin: "#4A3F5A", tail: "none", mark: "ribbon" },
+  },
+  {
+    id: "rabuka", sea: "shinkai", name: "ラブカ", latin: "Chlamydoselachus anguineus", rarity: "RARE",
+    value: 2500000, size: [100, 200],
+    taxonomy: "カグラザメ目 ラブカ科 ラブカ属",
+    habitat: "水深500〜1000mほどの海底近く。",
+    distribution: "世界の各地（日本では駿河湾や相模湾）。",
+    diet: "イカ類、魚。",
+    ecology: "6対のえらのふちが、フリルのようなひだになっている。大昔から姿があまり変わらない「生きた化石」。",
+    art: { shape: "shark", top: "#5A4A44", belly: "#8A7A72", fin: "#4A3C36", tail: "shark", mark: "none" },
+  },
+  {
+    id: "ginzame", sea: "shinkai", name: "ギンザメ", latin: "Chimaera phantasma", rarity: "RARE",
+    value: 1800000, size: [50, 100],
+    taxonomy: "ギンザメ目 ギンザメ科 ギンザメ属",
+    habitat: "水深100〜500mほどの海底近く。",
+    distribution: "日本列島周辺〜南シナ海。",
+    diet: "貝、カニ、ゴカイなど。",
+    ecology: "サメやエイに近いなかまだが、えらの穴は左右に1つずつ。背びれのとげには毒がある。",
+    art: { shape: "torpedo", top: "#B9C2CC", belly: "#E8ECF0", fin: "#9AA4AE", tail: "round", mark: "none" },
+  }
+);
+
+// 海の順・レア度の順にならべて、図鑑の番号をふり直す（同じ順位なら元の順）
+{
+  const seaOrder = SEAS.map((s) => s.id);
+  const rarOrder = Object.keys(RARITY);
+  fishData.forEach((f, i) => { f._i = i; });
+  fishData.sort((a, b) =>
+    seaOrder.indexOf(a.sea) - seaOrder.indexOf(b.sea) ||
+    rarOrder.indexOf(a.rarity) - rarOrder.indexOf(b.rarity) || a._i - b._i);
+  fishData.forEach((f, i) => { f.no = i + 1; delete f._i; });
+}
 
 // 参照資料（実写は外部リンク先で見る。アプリ内では読み込まない）
 fishData.forEach((f) => {

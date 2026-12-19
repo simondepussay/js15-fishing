@@ -10,6 +10,7 @@ let stats = newStats();
 function newStats() {
   return {
     totalValue: 0,  // 総額
+    catchCut: 0,    // 釣ったときにもらわなかった分（値打ちの90%）。売ればもらえる
     fights: 0,      // 挑戦した回数
     landed: 0,      // 魚が釣れた回数
     perfects: 0,    // PERFECT の合計
@@ -70,16 +71,17 @@ function owned(id) {
 function inTank(id, s) {
   return stats.aquaFish.filter((f) => f.id === id && (s == null || f.s === s)).length;
 }
-// 売値：釣ったときの値段（その段階の平均）の 10%
+// 釣ったときにもらえるのは値打ちの 10%。売ると値打ち（その段階の平均）がまるごともらえる
+const CATCH_PAY = 0.1;
 function sellPrice(id, s) {
   const [n, sum] = bagOf(id)[s];
-  return n ? Math.max(1, Math.round(sum / n / 10)) : 0;
+  return n ? Math.max(1, Math.round(sum / n)) : 0;
 }
 function sellFish(id, s) {
   const b = bagOf(id)[s];
   if (b[0] - inTank(id, s) <= 0) return 0;
   const price = sellPrice(id, s);
-  b[1] -= price * 10;
+  b[1] -= price;
   b[0] -= 1;
   if (b[0] === 0) b[1] = 0;
   stats.sold += price;
@@ -137,6 +139,7 @@ function fish(perfects = 0, rareBonus = 0) {
   }
 
   // 獲得数をふやす（はじめてなら 1）
+  const had = bagOf(caught.id).map((b) => b[0]); // 釣る前に持っていた数（サイズごと）
   if (catches[caught.id]) {
     catches[caught.id] = catches[caught.id] + 1;
   } else {
@@ -152,7 +155,9 @@ function fish(perfects = 0, rareBonus = 0) {
   const size = Math.round(s === 4 ? max * t : min + (max - min) * t);
   const value = Math.round(caught.value * k.mult * (0.9 + 0.2 * Math.random()) * (1 + 0.05 * Math.min(perfects, 10)));
 
+  const pay = Math.max(1, Math.round(value * CATCH_PAY));
   stats.totalValue += value;
+  stats.catchCut += value - pay;
   stats.landed++;
   const b = bagOf(caught.id)[s];
   b[0] += 1;
@@ -161,9 +166,9 @@ function fish(perfects = 0, rareBonus = 0) {
   if (!stats.bestCatch || value > stats.bestCatch.value) stats.bestCatch = { id: caught.id, size, s, value };
   addLog(caught.name, size, value);
 
-  renderResult(caught, catches[caught.id], { size, value, perfects, sizeClass: s });
+  renderResult(caught, catches[caught.id], { size, value, perfects, sizeClass: s, had });
   renderCollection(catches, openDetail);
-  showNotice(`${s === 4 ? "ヌシだ！ " : ""}${caught.name}（${size} cm・${k.name}）が釣れた！ ${yen(value)}`);
+  showNotice(`${s === 4 ? "ヌシだ！ " : ""}${caught.name}（${size} cm・${k.name}）が釣れた！ +${yen(pay)}`);
   save();
   return caught;
 }
@@ -200,7 +205,14 @@ function reset() {
 // ---------- 海 ----------
 
 function money() {
-  return stats.totalValue + stats.sold + stats.gateEarned - stats.spent;
+  return stats.totalValue - (stats.catchCut || 0) + stats.sold + stats.gateEarned - stats.spent;
+}
+
+// 次の海を開くには、ひとつ前の海の魚を全種類（12種類）1回は釣っていること
+function seaMissing(sea) {
+  const i = SEAS.findIndex((s) => s.id === sea.id);
+  if (i <= 0) return [];
+  return fishData.filter((f) => f.sea === SEAS[i - 1].id && !catches[f.id]);
 }
 
 function setSea(id) {
@@ -221,7 +233,7 @@ async function pickSea(id) {
     return;
   }
   // 紹介のパネル（お金が足りないときは「あと いくら」だけ）
-  if (!(await seaAsk(sea, money())) || money() < sea.price || stats.seas.includes(id)) return;
+  if (!(await seaAsk(sea, money())) || money() < sea.price || seaMissing(sea).length || stats.seas.includes(id)) return;
   stats.spent += sea.price;
   stats.seas.push(id);
   setSea(id);
@@ -351,7 +363,18 @@ document.getElementById("quitBtn").addEventListener("click", () => Game.cancel()
 
 
 document.getElementById("result").addEventListener("click", (e) => {
-  if (e.target.closest('[data-action="again"]')) startFishing();
+  if (e.target.closest('[data-action="again"]')) return startFishing();
+  // 釣った魚をその場で売る（水槽と同じ値段：そのサイズの平均の10%）
+  const sell = e.target.closest("[data-sell-now]");
+  if (sell) {
+    const [id, s] = sell.dataset.sellNow.split(":");
+    const price = sellFish(id, +s);
+    if (!price) return;
+    sell.disabled = true;
+    sell.textContent = `${yen(price)} で売った`;
+    renderCollection(catches, openDetail); // ボタンに「売った」と出るので、お知らせは出さない
+    save();
+  }
 });
 
 // 下のドック：楕円の波。上のふちが ゆっくり波打つ（iOS 版と同じ）
