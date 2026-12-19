@@ -69,6 +69,20 @@ const HABITS = {
   mitsukurizame:  { zone: [0.75, 1],    pace: 0.6, die: 0.05, night: true },
   chouchinankou:  { zone: [0.85, 1],    bottom: true, pace: 0.3, die: 0.03, night: true, glow: true },
   coelacanth:     { zone: [0.8, 1],     hide: true, pace: 0.4, die: 0.04, night: true },
+  tatsu:          { zone: [0.3, 0.7],   hide: true, pace: 0.3, die: 0.1 },
+  sakuradai:      { zone: [0.3, 0.65],  school: true, die: 0.1 },
+  otohimekurage:  { zone: [0.05, 0.5],  pace: 0.3, die: 0.15, rise: true, glow: true },
+  nishikigoi:     { zone: [0.35, 0.75], pace: 0.7, die: 0.03 },
+  chochinfugu:    { zone: [0.4, 0.8],   puff: true, pace: 0.6, die: 0.08, night: true, glow: true },
+  kappa:          { zone: [0.95, 1],    bottom: true, pace: 0.5, die: 0.04 },
+  silkhatgani:    { zone: [0.97, 1],    bottom: true, pace: 0.4, die: 0.04 },
+  onibieso:       { zone: [0.6, 0.9],   pace: 0.8, die: 0.08, night: true, glow: true },
+  ougondai:       { zone: [0.3, 0.7],   pace: 0.8, die: 0.06 },
+  ryuguankou:     { zone: [0.8, 1],     bottom: true, pace: 0.3, die: 0.04, night: true, glow: true },
+  daiouika:       { zone: [0.4, 0.8],   pace: 0.7, die: 0.08, night: true },
+  otohimegame:    { zone: [0.2, 0.7],   pace: 0.45, die: 0.02 },
+  // おじいちゃん：砂の上を歩き、釣りをしたり、魚にえさをあげたり、手をふったりする
+  ojiichan:       { zone: [0.97, 1],    bottom: true, pace: 0.35, die: 0, grandpa: true },
 };
 const HABIT_DEFAULT = { zone: [0.15, 0.75], die: 0.1 };
 // 水族館のくらし：おなか・入館料・セット
@@ -354,6 +368,7 @@ const Aquarium = (() => {
     setTimeout(() => wave.remove(), 1200);
     const W = tank.clientWidth;
     swimmers.forEach((s) => {
+      if (s.h.grandpa) { grandpaAct(s, "wave"); return; }
       const d = Math.hypot(s.x - x, s.y - y) || 1;
       const k = 1 - d / (W * 0.45);
       s.peek = { x, y };
@@ -389,7 +404,9 @@ const Aquarium = (() => {
       s.t += dt;
       const len = s.w * scaleOf(s.d);
       let dvx, dvy, k;
-      if (feeding) {
+      if (s.h.grandpa) {
+        ({ dvx, dvy, k } = grandpaLive(s, dt, len, W, H, floor));
+      } else if (feeding) {
         // えさの近くへ。目標は少しずつずれるので、手さぐりで近づく
         s.nextAim -= dt;
         const mouth = mouthOf(s, len);
@@ -414,7 +431,7 @@ const Aquarium = (() => {
       } else {
         ({ dvx, dvy, k } = live(s, dt, len, W, H, floor));
       }
-      if (feeding) { s.hide = null; s.resting = false; }
+      if (feeding && !s.h.grandpa) { s.hide = null; s.resting = false; }
       // ほかの魚と重ならないよう、近くて同じくらいの深さなら離れる
       swimmers.forEach((o) => {
         if (o === s || Math.abs(o.d - s.d) > 0.3) return;
@@ -437,7 +454,7 @@ const Aquarium = (() => {
       const low = s.hide ? H * 0.97 : floor;
       s.y = Math.max(H * 0.04 + len * 0.15, Math.min(low - len * 0.15, s.y));
       if (Math.abs(s.vx) > 6) s.face = s.vx > 0 ? -1 : 1; // 絵は左向き。右へ泳ぐときは反転
-      if (!feeding) s.dir = s.face === -1 ? 1 : -1;
+      if (!feeding && !s.h.grandpa) s.dir = s.face === -1 ? 1 : -1;
 
       // ハリセンボンはふくらむ
       s.puffT = Math.max(0, s.puffT - dt);
@@ -530,6 +547,47 @@ const Aquarium = (() => {
     }
     s.d += (tdd - s.d) * Math.min(1, dt * dk);
     return { dvx, dvy, k };
+  }
+
+  // ---------- おじいちゃん ----------
+  // 歩く → 立ち止まって釣りをする → ときどき魚にえさをあげる（お金はかからない）
+  function grandpaAct(s, act) {
+    s.act = act;
+    s.actT = act === "wave" ? 2.2 : act === "fish" ? 6 + Math.random() * 6 : act === "feed" ? 2.4 : 5 + Math.random() * 7;
+    s.el.classList.toggle("is-fishing", act === "fish");
+    s.el.classList.toggle("is-feeding", act === "feed");
+    s.el.classList.toggle("is-waving", act === "wave");
+    if (act === "feed") setTimeout(() => grandpaToss(s), 900);
+    if (act === "wave" || act === "fish") s.face = s.x > tank.clientWidth / 2 ? 1 : -1;
+  }
+  function grandpaToss(s) {
+    if (root.hidden) return;
+    const H = tank.clientHeight;
+    for (let i = 0; i < 5; i++) {
+      const el = document.createElement("i");
+      el.className = "pellet";
+      foodLayer.appendChild(el);
+      food.push({
+        el, x: s.x + (Math.random() - 0.5) * 30, y: s.y - s.w * 0.3,
+        vx: (Math.random() - 0.5) * 80, vy: -60 - Math.random() * 40,
+        rest: H * (0.6 + Math.random() * 0.1), life: 30, eaten: false, sway: Math.random() * 6,
+      });
+    }
+  }
+  function grandpaLive(s, dt, len, W, H, floor) {
+    if (!s.act) grandpaAct(s, "walk");
+    s.actT -= dt;
+    if (s.actT <= 0) {
+      const r = Math.random();
+      const hungryTank = stats.aquaFish.length > 1 && fullness() < 0.85;
+      grandpaAct(s, s.act !== "walk" ? "walk" : hungryTank && r < 0.35 ? "feed" : r < 0.75 ? "fish" : "walk");
+    }
+    const margin = len / 2;
+    if (s.x < margin) s.dir = 1;
+    if (s.x > W - margin) s.dir = -1;
+    const y = floor - len * 0.15 + Math.sin(s.t * 6) * (s.act === "walk" ? 1.5 : 0);
+    const dvx = s.act === "walk" ? s.dir * s.speed * 0.6 : 0;
+    return { dvx, dvy: (y - s.y) * 2, k: 3 };
   }
 
   // えさ選び：近いつぶ。ほかの魚がねらっているつぶは少し避ける
@@ -968,7 +1026,7 @@ const Aquarium = (() => {
   function tankCm() {
     return stats.aquaFish.reduce((a, x) => {
       const f = fishData.find((y) => y.id === x.id);
-      return a + (f ? appetite(specimenCm(f, x.s)) : 0);
+      return a + (f && !f.grandpa ? appetite(specimenCm(f, x.s)) : 0);
     }, 0);
   }
   function pelletFull() {
@@ -988,7 +1046,7 @@ const Aquarium = (() => {
   // セット：1つの海の魚が全種類、水槽にいる
   function setsDone() {
     return SEAS.filter((sea) => {
-      const fs = fishData.filter((f) => f.sea === sea.id);
+      const fs = fishData.filter((f) => f.sea === sea.id && !f.grandpa);
       return fs.length && fs.every((f) => stats.aquaFish.some((a) => a.id === f.id));
     });
   }
@@ -1227,7 +1285,7 @@ const Aquarium = (() => {
   // 海の札：魚の形。水槽に入っている種類 / その海の種類（全部そろうと +25%）
   let aquaSea = null;
   function seaTag(sea, on, done) {
-    const fs = fishData.filter((x) => x.sea === sea.id);
+    const fs = fishData.filter((x) => x.sea === sea.id && !x.grandpa);
     const n = fs.filter((x) => stats.aquaFish.some((a) => a.id === x.id)).length;
     const label = `${sea.name} ${n}/${fs.length}${done ? " ★" : ""}`;
     const w = Math.round(label.length * 12.5 + 44);

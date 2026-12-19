@@ -21,7 +21,10 @@ const Book = (() => {
   const seaFirstPage = (id) => FISH_FIRST + FISH_LIST.findIndex((p) => p.sea.id === id);
   const JUNK_FIRST = FISH_FIRST + FISH_PAGES;
   const JUNK_PAGES = Math.ceil(junkData.length / PER_PAGE);
-  const LAST = JUNK_FIRST + JUNK_PAGES; // 最後のページ（おわり）
+  // おはなし（絵本）：とびらのページのあと、1ページ目がかならず左ページから始まるように
+  const STORY_TITLE = JUNK_FIRST + JUNK_PAGES;
+  const STORY_FIRST = STORY_TITLE + 1 + ((STORY_TITLE + 1) % 2);
+  const LAST = STORY_FIRST + STORY.length; // 最後のページ（おわり）
   const SPREADS = Math.ceil((LAST + 1) / 2);
 
   // 2冊の本：チュートリアル（遊び方・記録）と 図鑑（海ごと・がらくた）
@@ -40,8 +43,9 @@ const Book = (() => {
       tabs: [
         ...SEAS.map((sea) => ({ label: sea.name, page: seaFirstPage(sea.id), color: sea.color })),
         { label: "がらくた", page: JUNK_FIRST, color: "#8A7A5C" },
+        { label: "おはなし", page: STORY_TITLE, color: "#FF7A59" },
       ],
-      cover: { kicker: "FISH ENCYCLOPEDIA", title: "魚図鑑", sub: "海ごとの魚・がらくた", cls: " cover--zukan" },
+      cover: { kicker: "FISH ENCYCLOPEDIA", title: "魚図鑑", sub: "海ごとの魚・がらくた・おはなし", cls: " cover--zukan" },
     },
   };
   let mode = "tuto";
@@ -57,12 +61,15 @@ const Book = (() => {
     if (n === 1) return tuto1();
     if (n === 2) return tuto2();
     if (n === 3) return tuto3();
-    if (n === 4) return rules(["port", "kuroshio"], 1);
-    if (n === 5) return rules(["sango", "shinkai"], 2);
+    if (n === 4) return rules(["port", "kuroshio", "sango"], 1);
+    if (n === 5) return rules(["shinkai", "ryugu"], 2);
     if (n === 6) return stats1();
     if (n === 7) return stats2();
     if (n >= FISH_FIRST && n < JUNK_FIRST) return fishPage(n - FISH_FIRST);
-    if (n >= JUNK_FIRST && n < LAST) return junkPage(n - JUNK_FIRST);
+    if (n >= JUNK_FIRST && n < STORY_TITLE) return junkPage(n - JUNK_FIRST);
+    if (n === STORY_TITLE) return storyTitle();
+    if (n > STORY_TITLE && n < STORY_FIRST) return folio(n);
+    if (n >= STORY_FIRST && n < LAST) return storyPage(n - STORY_FIRST);
     if (n === LAST) return endPage();
     return "";
   }
@@ -201,6 +208,12 @@ const Book = (() => {
       <defs><radialGradient id="rg-l"><stop offset="0" stop-color="#C9C6F2"/><stop offset="1" stop-color="#C9C6F2" stop-opacity="0"/></radialGradient></defs>
       <circle cx="72" cy="36" r="30" fill="url(#rg-l)" opacity=".8"/><path d="M68 32 l10 4 -5 2 4 6 -3 2 -4 -6 -4 3 Z" fill="#fff"/>
       <circle cx="150" cy="26" r="4" fill="#E9FFF6"/><circle cx="150" cy="26" r="12" fill="rgba(150,255,220,.35)"/><path d="M150 30 q-6 14 -20 18" fill="none" stroke="#3A3F70" stroke-width="2"/></svg>`,
+    ryugu: `<svg viewBox="0 0 200 70" aria-hidden="true">
+      <rect width="200" height="70" rx="10" fill="#123246"/>
+      <path d="M40 70 Q36 14 100 8 Q164 14 160 70Z" fill="#050C17"/>
+      <ellipse cx="78" cy="38" rx="12" ry="4" fill="#CFEFE6"/><ellipse cx="122" cy="38" rx="12" ry="9" fill="#F4FFD6"/><circle cx="122" cy="38" r="3.5" fill="#050C17"/>
+      <path d="M150 18 l8 8 M158 18 l-8 8" stroke="#FFE08A" stroke-width="2.5" stroke-linecap="round"/>
+      <path d="M0 64 Q50 58 100 64 T200 62 V70 H0Z" fill="#1C3C5C"/></svg>`,
   };
 
   function stats1() {
@@ -295,6 +308,32 @@ const Book = (() => {
           </article>`;
       }).join("")}
       ${folio(JUNK_FIRST + i)}`;
+  }
+
+  function storyTitle() {
+    return `
+      <div class="story-title">
+        <p class="story__kicker">おはなし</p>
+        <div class="story-title__art">${storySVG("end")}</div>
+        <h2>おじいちゃんの水族館</h2>
+        <p>ペンギン館長と なかまたち</p>
+      </div>
+      ${folio(STORY_TITLE)}`;
+  }
+
+  // おはなし：上に絵、下に2行の文。まだ読めないページはかげ絵とヒント
+  function storyPage(i) {
+    const p = STORY[i];
+    const found = fishData.filter((f) => catches[f.id]).length;
+    const ok = storyOpen(p, stats.seas, found, fishData.length);
+    const art = p.img ? `<img src="${p.img}" alt="">` : storySVG(p.id);
+    return `
+      <p class="story__kicker">おはなし <span>${i + 1} / ${STORY.length}</span></p>
+      <figure class="story${ok ? "" : " is-locked"}">
+        <div class="story__art">${art}${ok ? "" : `<svg class="story__lock" viewBox="0 0 16 16" aria-hidden="true"><rect x="3" y="7" width="10" height="8" rx="1.5"/><path d="M5 7V5a3 3 0 0 1 6 0v2"/></svg>`}</div>
+        <figcaption>${ok ? p.text.map((t) => `<span>${t}</span>`).join("") : `<span class="story__hint">${storyHint(p)}</span>`}</figcaption>
+      </figure>
+      ${folio(STORY_FIRST + i)}`;
   }
 
   function endPage() {

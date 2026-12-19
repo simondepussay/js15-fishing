@@ -2256,8 +2256,8 @@ body:has(.book:not([hidden])) .dock, body:has(.book:not([hidden])) .seas { opaci
 .rules { margin: 4px 0 0; padding: 0; list-style: none; font-size: 12px; line-height: 1.45; }
 .rules li { margin: 0 0 5px; }
 .rules b { display: block; font-size: 12px; }
-.rule { margin: 0 0 14px; padding: 10px 12px 8px; border-radius: 14px; background: color-mix(in srgb, var(--c) 9%, #fff); border-left: 4px solid var(--c); }
-.rule__art svg { display: block; width: 100%; max-width: 230px; height: auto; margin: 0 auto 4px; }
+.rule { margin: 0 0 10px; padding: 8px 12px 8px; border-radius: 14px; background: color-mix(in srgb, var(--c) 9%, #fff); border-left: 4px solid var(--c); }
+.rule__art svg { display: block; width: auto; max-width: 100%; height: 58px; margin: 0 auto 4px; }
 .rule h3 { margin: 0 0 2px; font-size: 15px; color: var(--c); }
 .rule h3 small { margin-left: 8px; padding: 1px 8px; border-radius: 999px; background: var(--c); color: #fff; font-size: 11px; vertical-align: 2px; }
 .rule p { margin: 0; font-size: 12.5px; line-height: 1.55; }
@@ -2467,3 +2467,127 @@ body.is-playing .awa__b.is-luck { pointer-events: none; }
   width: 18px; height: 18px; border-radius: 50%;
   background: radial-gradient(circle closest-side, color-mix(in srgb, var(--c) 18%, transparent) 44%, var(--c) 46%, var(--c) 68%, transparent 71%);
 }
+
+/* しおりは本が開ききってから、本の下からすべり出る（開いている途中・閉じるときは隠す） */
+.book__tabs { transition: opacity .25s ease, translate .35s cubic-bezier(.3, 1.4, .5, 1); }
+.book.is-opening .book__tabs, .book:not(.is-open) .book__tabs { opacity: 0; translate: -36px 0; transition-duration: .12s; }
+@media (max-width: 760px) {
+  .book.is-opening .book__tabs, .book:not(.is-open) .book__tabs { translate: 0 -30px; }
+}
+
+/* おはなし（絵本）：絵は 4:3、文はその下 */
+.story__kicker { margin: 0 0 10px; font-size: 12px; font-weight: 700; letter-spacing: .2em; color: #FF7A59; }
+.story__kicker span { color: #7D93A3; letter-spacing: 0; margin-left: 6px; }
+.story { margin: 0; }
+.story__art { aspect-ratio: 4 / 3; border-radius: 14px; overflow: hidden; box-shadow: 0 3px 0 rgba(18, 50, 70, .08); background: #EAF6F8; }
+.story__art svg, .story__art img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.story figcaption { margin-top: 14px; text-align: center; font-family: var(--serif); font-size: 15px; line-height: 1.9; color: #123246; }
+.story-title { height: calc(100% - 30px); display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; gap: 10px; }
+.story-title__art { width: 78%; aspect-ratio: 4 / 3; border-radius: 50% / 46%; overflow: hidden; box-shadow: 0 0 0 6px #fff, 0 0 0 8px #FF7A59; }
+.story-title__art svg { width: 100%; height: 100%; display: block; }
+.story-title h2 { margin: 14px 0 0; font-family: var(--serif); font-size: 26px; color: #1D3A5F; letter-spacing: .08em; }
+.story-title p:last-child { margin: 0; color: #5A7487; font-size: 14px; letter-spacing: .15em; }
+.story figcaption span { display: block; }
+@media (max-width: 760px) { .story figcaption { font-size: 14px; } }
+.story.is-locked .story__art { position: relative; }
+.story.is-locked .story__art > :not(.story__lock) { filter: brightness(0); opacity: .12; }
+.story__lock { position: absolute; left: 50%; top: 50%; width: 40px; height: 40px; translate: -50% -50%; fill: none; stroke: #7D93A3; stroke-width: 1.4; }
+.story__hint { font-size: 13px; color: #7D93A3; font-family: var(--sans, inherit); }
+/* おはなし：絵と文をページのまん中に。文は1行に収まる大きさ */
+.story { display: flex; flex-direction: column; justify-content: center; min-height: calc(100% - 70px); }
+.story figcaption { font-size: 14px; letter-spacing: 0; text-wrap: balance; }
+.story figcaption span { white-space: nowrap; }
+@media (max-width: 760px) { .story figcaption span { white-space: normal; } }
+.story { width: 100%; } .story > * { width: 100%; }
+@media (max-width: 760px) { .story-title h2 { font-size: 16px; letter-spacing: 0; } .story-title p:last-child { font-size: 10px; letter-spacing: 0; } .story figcaption { font-size: 11px; line-height: 1.7; } }
+
+/* ===== 竜宮の海の生きもの（ui.js の CX）。回転の中心は絵の座標 ===== */
+.cx * { transform-box: view-box; }
+.cx [class^="cx-"] { animation-timing-function: ease-in-out; animation-iteration-count: infinite; }
+.cx-bob { animation: cx-bob 2.2s ease-in-out infinite alternate; }
+.cx-wag { animation-name: cx-wag; animation-direction: alternate; }
+.cx-sway { animation-name: cx-sway; animation-direction: alternate; }
+.cx-pulse { animation-name: cx-pulse; }
+.cx-puff { animation-name: cx-puff; }
+.cx-glow { animation: cx-glow 1.2s ease-in-out infinite alternate; }
+.cx-row { animation-name: cx-row; animation-direction: alternate; }
+.cx-legA { animation-name: cx-legA; animation-direction: alternate; }
+.cx-legB { animation-name: cx-legB; animation-direction: alternate; }
+.cx-snap { animation-name: cx-snap; }
+.cx-tip { animation-name: cx-tip; }
+.cx-walk { animation: cx-walk 3.6s ease-in-out infinite alternate; }
+.cx-waddle { animation-name: cx-waddle; animation-direction: alternate; }
+.cx-foot { animation-name: cx-foot; }
+.cx-armL { animation-name: cx-armL; animation-direction: alternate; }
+.cx-armR { animation-name: cx-armR; animation-direction: alternate; }
+.cx-pad { animation-name: cx-pad; animation-direction: alternate; }
+.cx-flower { animation-name: cx-flower; animation-direction: alternate; }
+.cx-jet { animation: cx-jet 2.4s ease-in-out infinite; }
+.cx-squeeze { animation-name: cx-squeeze; }
+.cx-trail { animation-name: cx-trail; }
+.cx-wave { animation-name: cx-wavehand; animation-direction: alternate; }
+@keyframes cx-bob { from { transform: translateY(-3px); } to { transform: translateY(3px); } }
+@keyframes cx-wag { from { transform: rotate(-6deg); } to { transform: rotate(6deg); } }
+@keyframes cx-sway { from { transform: skewX(-7deg); } to { transform: skewX(7deg); } }
+@keyframes cx-pulse { 0%, 100% { transform: scale(1, 1); } 50% { transform: scale(1.06, .9); } }
+@keyframes cx-puff { 0%, 55%, 100% { transform: scale(1); } 68%, 88% { transform: scale(1.18); } }
+@keyframes cx-glow { from { opacity: .3; } to { opacity: .95; } }
+@keyframes cx-row { from { transform: rotate(-16deg); } to { transform: rotate(14deg); } }
+@keyframes cx-legA { from { transform: rotate(-18deg); } to { transform: rotate(18deg); } }
+@keyframes cx-legB { from { transform: rotate(18deg); } to { transform: rotate(-18deg); } }
+@keyframes cx-snap { 0%, 70%, 100% { transform: rotate(0); } 80% { transform: rotate(-16deg); } 90% { transform: rotate(0); } }
+@keyframes cx-tip { 0%, 80%, 100% { transform: translateY(0) rotate(0); } 88% { transform: translateY(-8px) rotate(-10deg); } }
+@keyframes cx-walk { from { transform: translateX(-24px); } to { transform: translateX(24px); } }
+@keyframes cx-waddle { from { transform: rotate(-6deg); } to { transform: rotate(6deg); } }
+@keyframes cx-foot { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-5px); } }
+@keyframes cx-armL { from { transform: rotate(18deg); } to { transform: rotate(-14deg); } }
+@keyframes cx-armR { from { transform: rotate(14deg); } to { transform: rotate(-18deg); } }
+@keyframes cx-pad { from { transform: rotate(-5deg); } to { transform: rotate(5deg); } }
+@keyframes cx-flower { from { transform: rotate(-12deg); } to { transform: rotate(10deg); } }
+@keyframes cx-jet { 0%, 100% { transform: translateX(0); } 25% { transform: translateX(14px); } }
+@keyframes cx-squeeze { 0%, 100% { transform: scale(1, 1); } 25% { transform: scale(.95, 1.05); } }
+@keyframes cx-trail { 0%, 100% { transform: scaleX(1) rotate(0); } 25% { transform: scaleX(1.12); } 60% { transform: scaleX(.96) rotate(-2deg); } }
+@keyframes cx-wavehand { from { transform: rotate(-10deg); } to { transform: rotate(14deg); } }
+@media (prefers-reduced-motion: reduce) { .cx * { animation: none !important; } }
+
+/* ===== 竜宮の海 ===== */
+body[data-sea="ryugu"] {
+  --bg: linear-gradient(#E4F6F2, #8FD0C8 52%, #1D5C66);
+  --line: rgba(255, 224, 138, 0.16);
+  --bubble: #FFE08A;
+  --bubble-in: rgba(255, 224, 138, 0.18);
+}
+.pop--mode { color: #fff; text-shadow: 0 2px 12px rgba(10, 40, 50, .6); animation-duration: 1.6s; }
+.pop--mode strong { font-size: 36px; }
+
+/* 海坊主：下から浮かんでくる頭。--up（0→1）で出て、--eye（0→1）で目が開く */
+.umibozu {
+  position: absolute;
+  left: 50%;
+  bottom: 0;
+  width: min(560px, 92vw);
+  translate: -50% calc((1 - var(--up, 0)) * 100% + 4%);
+  pointer-events: none;
+  filter: drop-shadow(0 -6px 30px rgba(0, 0, 0, .35));
+}
+.umibozu svg { display: block; width: 100%; height: auto; animation: umi-bob 2.4s ease-in-out infinite alternate; }
+.umibozu__eye { transform-box: fill-box; transform-origin: center; transform: scaleY(calc(.06 + var(--eye, 0) * .94)); }
+.umibozu__glow { fill: #9FD3C7; opacity: calc(var(--eye, 0) * .25); }
+.umibozu__iris { fill: #CFEFE6; }
+.umibozu__pupil { fill: #0A1322; }
+.umibozu.is-wide .umibozu__iris { fill: #F4FFD6; }
+.umibozu.is-wide .umibozu__glow { fill: #E8412E; opacity: .45; animation: umi-warn .3s ease-in-out infinite alternate; }
+.umibozu.is-shut svg { animation: umi-shut .35s ease-out, umi-bob 2.4s ease-in-out infinite alternate; }
+@keyframes umi-bob { from { transform: translateY(0); } to { transform: translateY(8px); } }
+@keyframes umi-warn { from { opacity: .2; } to { opacity: .6; } }
+@keyframes umi-shut { 0% { transform: translateY(0); } 40% { transform: translateY(14px); } 100% { transform: translateY(0); } }
+@media (prefers-reduced-motion: reduce) { .umibozu svg { animation: none; } }
+
+/* おじいちゃん（水族館）：ふだんは釣りざお・えさ袋は見せない */
+.cx .oj-rod, .cx .oj-bag, .cx .oj-up { display: none; }
+.swimmer.is-fishing .oj-up, .swimmer.is-waving .oj-up { display: inline; }
+.swimmer.is-fishing .oj-down, .swimmer.is-waving .oj-down { display: none; }
+.swimmer.is-fishing .oj-rod { display: inline; }
+.swimmer.is-feeding .oj-bag { display: inline; }
+.cx .cx-wave { animation-play-state: paused; }
+.swimmer.is-waving .cx-wave, .swimmer.is-feeding .cx-wave, .result .cx-wave, .card .cx-wave, .modal .cx-wave { animation-play-state: running; }

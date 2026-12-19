@@ -143,6 +143,7 @@ const SEAS = [
   { id: "kuroshio", name: "黒潮の沖", sub: "太平洋の外洋", price: 160000, color: "#2354A5" },
   { id: "sango",    name: "珊瑚の海", sub: "南のサンゴ礁", price: 2400000, color: "#FF7A59" },
   { id: "shinkai",  name: "深海",     sub: "光のとどかない海", price: 32000000, color: "#6A4BD6" },
+  { id: "ryugu",    name: "竜宮の海", sub: "伝説の海",         price: 400000000, color: "#1F8C8C" },
 ];
 
 fishData.push(
@@ -522,6 +523,143 @@ fishData.push(
   }
 );
 
+
+// ---- 竜宮の海（伝説の海）：art.shape = "custom" は ui.js の CUSTOM_ART で描く ----
+// myth: 想像の生きもの（学名・参考リンクなし）
+// grandpa: 竜宮の海の12種をそろえたあと、海坊主を追いはらったときだけ釣れる、13番目の「おじいちゃん」
+fishData.push(
+  {
+    id: "tatsu", sea: "ryugu", name: "タツノオトシゴ", latin: "Hippocampus coronatus", rarity: "COMMON",
+    value: 1500000, size: [8, 30],
+    taxonomy: "トゲウオ目 ヨウジウオ科 タツノオトシゴ属",
+    habitat: "海草の茂る浅い海。尾を海草に巻きつけて休む。",
+    distribution: "日本各地の沿岸。竜宮の海では群れで漂う。",
+    diet: "小さなエビなどの動物プランクトン。",
+    ecology: "オスのおなかの袋で子どもを育てる。竜宮では「竜の子ども」と呼ばれている。",
+    art: { shape: "custom", key: "tatsu", top: "#FFC94A", belly: "#F08A2E", fin: "#FFE08A" },
+  },
+  {
+    id: "sakuradai", sea: "ryugu", name: "桜鯛", latin: "", myth: true, rarity: "COMMON",
+    value: 1600000, size: [30, 100],
+    taxonomy: "伝説の魚（タイのなかま）",
+    habitat: "竜宮城の庭の、桜色のサンゴのあいだ。",
+    distribution: "竜宮の海だけ。",
+    diet: "サンゴから落ちる花びら。",
+    ecology: "春になると体がいっそう桜色になる。乙姫のうたげでは、いちばん前で舞うという。",
+    art: { shape: "custom", key: "sakuradai", top: "#FF8FA8", belly: "#FFE4EA", fin: "#FF6F8E" },
+  },
+  {
+    id: "otohimekurage", sea: "ryugu", name: "乙姫クラゲ", latin: "", myth: true, rarity: "COMMON",
+    value: 1700000, size: [10, 60],
+    taxonomy: "伝説のクラゲ",
+    habitat: "竜宮城のまわりの、あたたかい水の層。",
+    distribution: "竜宮の海だけ。",
+    diet: "光る小さなプランクトン。",
+    ecology: "ゆっくり脈打つように泳ぐ。乙姫の衣のすそから生まれたと言われる。",
+    art: { shape: "custom", key: "otohimekurage", top: "#FFB8D9", belly: "#FF7AB0", fin: "#FF9FCB" },
+  },
+  {
+    id: "nishikigoi", sea: "ryugu", name: "錦鯉", latin: "Cyprinus rubrofuscus", rarity: "COMMON",
+    value: 1800000, size: [40, 100],
+    taxonomy: "コイ目 コイ科 コイ属",
+    habitat: "ふつうは池にすむ。竜宮の海では、城の池から海へ泳ぎ出たものがいる。",
+    distribution: "日本で生まれた観賞魚。世界中で飼われている。",
+    diet: "水草、虫、小さな貝など、なんでも食べる。",
+    ecology: "とても長生きで、100年をこえた記録もある。滝をのぼった鯉は竜になるという言い伝えがある。",
+    art: { shape: "custom", key: "nishikigoi", top: "#FFFFFF", belly: "#EEF2F5", fin: "#E8412E" },
+  },
+  {
+    id: "chochinfugu", sea: "ryugu", name: "提灯フグ", latin: "", myth: true, rarity: "UNCOMMON",
+    value: 6000000, size: [15, 50],
+    taxonomy: "伝説の魚（フグのなかま）",
+    habitat: "竜宮城の門のあたり。夜になると集まってくる。",
+    distribution: "竜宮の海だけ。",
+    diet: "光る小エビ。",
+    ecology: "おどろくとふくらみ、しま模様がぽっと光る。祭りの夜には、門の前で提灯の代わりをつとめる。",
+    art: { shape: "custom", key: "chochinfugu", top: "#FF6A4A", belly: "#FFC2A8", fin: "#E8412E" },
+  },
+  {
+    id: "kappa", sea: "ryugu", name: "河童", latin: "", myth: true, rarity: "UNCOMMON",
+    value: 6500000, size: [80, 130],
+    taxonomy: "妖怪",
+    habitat: "ふだんは川にすむが、竜宮の海の底を歩いていることがある。",
+    distribution: "日本各地の川と、竜宮の海。",
+    diet: "きゅうりが大好物。",
+    ecology: "頭の上の葉っぱ（皿）が乾くと力が出なくなる。すもうが好きで、負けるとお礼に魚を届けるという。",
+    art: { shape: "custom", key: "kappa", top: "#86DB7E", belly: "#46A94F", fin: "#3E9446" },
+  },
+  {
+    id: "silkhatgani", sea: "ryugu", name: "シルクハットガニ", latin: "", myth: true, rarity: "UNCOMMON",
+    value: 7000000, size: [10, 40],
+    taxonomy: "伝説のカニ",
+    habitat: "竜宮城の階段や、白い砂の上。",
+    distribution: "竜宮の海だけ。",
+    diet: "砂の中の小さな貝。",
+    ecology: "とても礼儀正しく、客が来ると帽子をとってあいさつする。帽子はどこで手に入れたのか、だれも知らない。",
+    art: { shape: "custom", key: "silkhatgani", top: "#FF6A4A", belly: "#D8343A", fin: "#C93A2A" },
+  },
+  {
+    id: "onibieso", sea: "ryugu", name: "鬼火エソ", latin: "", myth: true, rarity: "UNCOMMON",
+    value: 7500000, size: [20, 60],
+    taxonomy: "伝説の魚（エソのなかま）",
+    habitat: "竜宮の海のいちばん暗いところ。",
+    distribution: "竜宮の海だけ。",
+    diet: "光に寄ってくる小魚。",
+    ecology: "体がほとんどすき通っている。頭の上の青い火は、さわっても熱くない。",
+    art: { shape: "custom", key: "onibieso", top: "#9FD9FF", belly: "#E6F6FF", fin: "#7CC3F0" },
+  },
+  {
+    id: "ougondai", sea: "ryugu", name: "黄金鯛", latin: "", myth: true, rarity: "RARE",
+    value: 20000000, size: [40, 110],
+    taxonomy: "伝説の魚（タイのなかま）",
+    habitat: "竜宮城の宝物庫のそば。",
+    distribution: "竜宮の海だけ。",
+    diet: "砂金をふくんだ砂の中の虫。",
+    ecology: "うろこが本物の金でできていると言われる。めでたい日にだけ姿を見せる。",
+    art: { shape: "custom", key: "ougondai", top: "#FFD24A", belly: "#FFF1B8", fin: "#E8A51E" },
+  },
+  {
+    id: "ryuguankou", sea: "ryugu", name: "竜宮の提灯アンコウ", latin: "", myth: true, rarity: "RARE",
+    value: 24000000, size: [20, 80],
+    taxonomy: "伝説の魚（アンコウのなかま）",
+    habitat: "竜宮城へつづく暗い道。",
+    distribution: "竜宮の海だけ。",
+    diet: "提灯の明かりに寄ってきた魚。",
+    ecology: "赤い提灯で、迷った旅人を竜宮城まで案内してくれる。にっこり笑うのが特徴。",
+    art: { shape: "custom", key: "ryuguankou", top: "#4A5A8A", belly: "#8C9CC8", fin: "#3B4A78" },
+  },
+  {
+    id: "daiouika", sea: "ryugu", name: "ダイオウイカ", latin: "Architeuthis dux", rarity: "RARE",
+    value: 28000000, size: [300, 1300],
+    taxonomy: "ツツイカ目 ダイオウイカ科 ダイオウイカ属",
+    habitat: "深海の中層（およそ300〜1000m）。",
+    distribution: "世界の海。竜宮の海のものは、体がまっ黒。",
+    diet: "深海の魚や、ほかのイカ。",
+    ecology: "世界最大級の無脊椎動物。目の大きさは人の頭ほどもある。",
+    art: { shape: "custom", key: "daiouika", top: "#2E3550", belly: "#0E1220", fin: "#1B2132" },
+  },
+  {
+    id: "otohimegame", sea: "ryugu", name: "乙姫の亀", latin: "", myth: true, rarity: "LEGENDARY",
+    value: 100000000, size: [80, 200],
+    taxonomy: "伝説のウミガメ",
+    habitat: "竜宮城と、人の住む海辺を行き来する。",
+    distribution: "竜宮の海。まっくらな海の中でだけ出会える。",
+    diet: "海草。",
+    ecology: "むかし、浜で助けてもらったお礼に、ひとりの漁師を竜宮城へ案内したという。",
+    art: { shape: "custom", key: "otohimegame", top: "#4CC08B", belly: "#23845A", fin: "#9BE3BE" },
+  },
+  {
+    id: "ojiichan", sea: "ryugu", name: "おじいちゃん", latin: "", myth: true, grandpa: true, rarity: "LEGENDARY",
+    value: 0, size: [148, 148],
+    taxonomy: "人間（釣り人）",
+    habitat: "一年前から、竜宮城でのんびり暮らしていた。",
+    distribution: "竜宮の海。12種の生きものをそろえたあと、海坊主のうしろに。",
+    diet: "乙姫のごちそう。",
+    ecology: "水族館の館長。竜宮城では、たった三日しかたっていないと思っていた。",
+    art: { shape: "custom", key: "ojiichan", top: "#6C8FA8", belly: "#E9EEF2", fin: "#F2D2B0" },
+  }
+);
+
 // 海の順・レア度の順にならべて、図鑑の番号をふり直す（同じ順位なら元の順）
 {
   const seaOrder = SEAS.map((s) => s.id);
@@ -535,6 +673,7 @@ fishData.push(
 
 // 参照資料（実写は外部リンク先で見る。アプリ内では読み込まない）
 fishData.forEach((f) => {
+  if (!f.latin) { f.links = []; return; }
   const q = encodeURIComponent(f.latin);
   const [genus, species] = f.latin.split(" ");
   f.links = [
@@ -557,10 +696,14 @@ const junkData = [
 // レア度に応じて重みを付けた抽選用配列（いまの海の魚だけ）
 // COMMON の魚ほど多く入っているので、釣れやすい。
 let fishingPool = [];
-function buildPool(seaId) {
+// mode：竜宮の海でその回に使うしかけ。まぼろしは「深海（まっくら）」の回だけ釣れる
+// おじいちゃんはふつうの抽選には入らない
+function buildPool(seaId, mode) {
   fishingPool = [];
   fishData.forEach((f) => {
     if (f.sea !== seaId) return;
+    if (seaId === "ryugu" && f.rarity === "LEGENDARY" && mode !== "shinkai") return;
+    if (f.grandpa) return; // おじいちゃんは海坊主のときだけ（game.js）
     for (let i = 0; i < RARITY[f.rarity].weight; i++) {
       fishingPool.push(f);
     }
