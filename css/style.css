@@ -2392,3 +2392,78 @@ body:has(.book:not([hidden])) .dock, body:has(.book:not([hidden])) .seas { opaci
 .result__btns .btn--sell { flex: 0 0 auto; background: #fff; color: var(--b-ink, #1B2A4A); box-shadow: inset 0 0 0 2px var(--b-line, #D5E3EA); }
 .result__btns .btn--sell:disabled { opacity: .55; cursor: default; }
 .result__new { color: #E0563A; }
+
+/* ===== 幸運の泡：飾りの泡を1つずつの要素にして、いくつかに色をつける ===== */
+.awa--dom { background-image: none; }
+.awa__b {
+  position: absolute; width: var(--sz); height: var(--sz);
+  background: radial-gradient(circle, var(--bubble-in) 30%, var(--bubble) 32%, var(--bubble) 48%, transparent 50%);
+}
+.awa__b.is-luck {
+  --bubble: var(--c); --bubble-in: color-mix(in srgb, var(--c) 16%, transparent);
+  pointer-events: auto; cursor: pointer; -webkit-tap-highlight-color: transparent;
+}
+.awa__b.is-luck::after { content: ""; position: absolute; inset: -14px; } /* 押しやすいように（見えない） */
+.awa__b.is-popped { pointer-events: none; animation: luck-pop .4s ease-out forwards; }
+@keyframes luck-pop { 0% { opacity: 1; scale: 1; } 100% { opacity: 0; scale: 2.2; } }
+body.is-playing .awa__b.is-luck { pointer-events: none; }
+.luck__tag {
+  position: fixed; z-index: 45; transform: translate(-50%, calc(-100% - 8px)) scale(.6);
+  opacity: 0; pointer-events: none; white-space: nowrap;
+  padding: 5px 10px 6px; border-radius: 12px 12px 12px 4px;
+  background: var(--c); color: #fff; font: 800 12px/1.2 var(--font, inherit); text-align: center;
+  box-shadow: 0 6px 14px rgba(13, 34, 64, .18);
+  transition: opacity .2s, transform .35s cubic-bezier(.3, 1.6, .5, 1);
+}
+.luck__tag b { display: block; font-size: 14px; }
+.luck__tag.is-on { opacity: 1; transform: translate(-50%, calc(-100% - 8px)) scale(1); }
+.luck__tag.is-poor { background: #E0453A; }
+
+/* 釣りボタンの「+N」（ためた泡のぶん） */
+.dock .dock__main { position: relative; }
+.dock .iconbtn .luck-stock {
+  position: absolute; top: 4px; right: 14%; width: auto; height: auto; overflow: visible; clip: auto;
+  min-width: 26px; padding: 2px 6px;
+  font-size: 11px !important; line-height: 1.3; letter-spacing: 0;
+  border-radius: 999px; background: #FF6F9E; color: #fff;
+  font: 800 11px/1.3 var(--font, inherit); text-align: center;
+  box-shadow: 0 0 0 2px #fff;
+}
+
+/* 泡を割ったとき：泡の色の波紋が画面に広がる */
+.luck-flash {
+  position: fixed; inset: 0; z-index: 40; pointer-events: none;
+  background:
+    radial-gradient(circle at var(--x) var(--y), transparent 0, color-mix(in srgb, var(--c) 70%, transparent) 10%, color-mix(in srgb, var(--c) 30%, transparent) 30%, transparent 55%),
+    color-mix(in srgb, var(--c) 14%, transparent);
+  background-size: 100% 100%;
+  animation: luck-flash .9s ease-out forwards;
+}
+@keyframes luck-flash {
+  0% { opacity: 0; clip-path: circle(0 at var(--x) var(--y)); }
+  20% { opacity: 1; }
+  100% { opacity: 0; clip-path: circle(150vmax at var(--x) var(--y)); }
+}
+/* 所持金の下：払った金額が赤い矢印つきで下へ */
+.hud__stats > div { position: relative; }
+.money-drop {
+  position: absolute; left: 50%; top: 100%; z-index: 5;
+  display: inline-flex; align-items: center; gap: 3px; white-space: nowrap;
+  color: #E0453A; font: 800 13px/1 var(--font, inherit);
+  animation: money-drop 1.6s cubic-bezier(.2, .7, .3, 1) forwards;
+  pointer-events: none;
+}
+.money-drop svg { width: 10px; height: 12px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+@keyframes money-drop {
+  0% { opacity: 0; transform: translate(-50%, -6px); }
+  15% { opacity: 1; transform: translate(-50%, 2px); }
+  70% { opacity: 1; }
+  100% { opacity: 0; transform: translate(-50%, 26px); }
+}
+/* チュートリアル：泡の色と効き目 */
+.luck-key { display: flex; flex-wrap: wrap; gap: 10px 14px; margin-top: 6px; }
+.luck-key span { display: inline-flex; align-items: center; gap: 5px; font-weight: 800; color: var(--c); }
+.luck-key i {
+  width: 18px; height: 18px; border-radius: 50%;
+  background: radial-gradient(circle closest-side, color-mix(in srgb, var(--c) 18%, transparent) 44%, var(--c) 46%, var(--c) 68%, transparent 71%);
+}

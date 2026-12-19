@@ -128,6 +128,11 @@ const Book = (() => {
           <tr><th class="miss">MISS</th><td>それ以外</td><td>−7%</td></tr>
         </table>
       </section>
+      <section class="step">
+        <h3><span>+</span>幸運の泡</h3>
+        <p>ときどき色つきの泡がのぼってきます。お金を払って割ると、次の1匹が<strong>レア以上</strong>になりやすくなります。いくつでも重ねられます。色で効き目と値段がちがい、海を開放するほど高くなります。</p>
+        <p class="luck-key">${LUCK_BUBBLES.map((b) => `<span style="--c:${b.color}"><i></i>+${b.pts}</span>`).join("")}</p>
+      </section>
       ${folio(2)}`;
   }
 

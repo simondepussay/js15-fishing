@@ -430,6 +430,7 @@ function renderCollection(catches, onSelect) {
   if (typeof stats !== "undefined") {
     document.getElementById("value").textContent = yen(stats.totalValue);
     renderSeas(stats);
+    if (typeof Luck !== "undefined") Luck.render();
   }
 
   // 図鑑（本）が開いていれば描き直す
