@@ -2467,3 +2467,36 @@ body.is-playing .awa__b.is-luck { pointer-events: none; }
   width: 18px; height: 18px; border-radius: 50%;
   background: radial-gradient(circle closest-side, color-mix(in srgb, var(--c) 18%, transparent) 44%, var(--c) 46%, var(--c) 68%, transparent 71%);
 }
+
+/* しおりは本が開ききってから、本の下からすべり出る（開いている途中・閉じるときは隠す） */
+.book__tabs { transition: opacity .25s ease, translate .35s cubic-bezier(.3, 1.4, .5, 1); }
+.book.is-opening .book__tabs, .book:not(.is-open) .book__tabs { opacity: 0; translate: -36px 0; transition-duration: .12s; }
+@media (max-width: 760px) {
+  .book.is-opening .book__tabs, .book:not(.is-open) .book__tabs { translate: 0 -30px; }
+}
+
+/* おはなし（絵本）：絵は 4:3、文はその下 */
+.story__kicker { margin: 0 0 10px; font-size: 12px; font-weight: 700; letter-spacing: .2em; color: #FF7A59; }
+.story__kicker span { color: #7D93A3; letter-spacing: 0; margin-left: 6px; }
+.story { margin: 0; }
+.story__art { aspect-ratio: 4 / 3; border-radius: 14px; overflow: hidden; box-shadow: 0 3px 0 rgba(18, 50, 70, .08); background: #EAF6F8; }
+.story__art svg, .story__art img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.story figcaption { margin-top: 14px; text-align: center; font-family: var(--serif); font-size: 15px; line-height: 1.9; color: #123246; }
+.story-title { height: calc(100% - 30px); display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; gap: 10px; }
+.story-title__art { width: 78%; aspect-ratio: 4 / 3; border-radius: 50% / 46%; overflow: hidden; box-shadow: 0 0 0 6px #fff, 0 0 0 8px #FF7A59; }
+.story-title__art svg { width: 100%; height: 100%; display: block; }
+.story-title h2 { margin: 14px 0 0; font-family: var(--serif); font-size: 26px; color: #1D3A5F; letter-spacing: .08em; }
+.story-title p:last-child { margin: 0; color: #5A7487; font-size: 14px; letter-spacing: .15em; }
+.story figcaption span { display: block; }
+@media (max-width: 760px) { .story figcaption { font-size: 14px; } }
+.story.is-locked .story__art { position: relative; }
+.story.is-locked .story__art > :not(.story__lock) { filter: brightness(0); opacity: .12; }
+.story__lock { position: absolute; left: 50%; top: 50%; width: 40px; height: 40px; translate: -50% -50%; fill: none; stroke: #7D93A3; stroke-width: 1.4; }
+.story__hint { font-size: 13px; color: #7D93A3; font-family: var(--sans, inherit); }
+/* おはなし：絵と文をページのまん中に。文は1行に収まる大きさ */
+.story { display: flex; flex-direction: column; justify-content: center; min-height: calc(100% - 70px); }
+.story figcaption { font-size: 14px; letter-spacing: 0; text-wrap: balance; }
+.story figcaption span { white-space: nowrap; }
+@media (max-width: 760px) { .story figcaption span { white-space: normal; } }
+.story { width: 100%; } .story > * { width: 100%; }
+@media (max-width: 760px) { .story-title h2 { font-size: 16px; letter-spacing: 0; } .story-title p:last-child { font-size: 10px; letter-spacing: 0; } .story figcaption { font-size: 11px; line-height: 1.7; } }

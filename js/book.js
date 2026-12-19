@@ -21,7 +21,10 @@ const Book = (() => {
   const seaFirstPage = (id) => FISH_FIRST + FISH_LIST.findIndex((p) => p.sea.id === id);
   const JUNK_FIRST = FISH_FIRST + FISH_PAGES;
   const JUNK_PAGES = Math.ceil(junkData.length / PER_PAGE);
-  const LAST = JUNK_FIRST + JUNK_PAGES; // 最後のページ（おわり）
+  // おはなし（絵本）：とびらのページのあと、1ページ目がかならず左ページから始まるように
+  const STORY_TITLE = JUNK_FIRST + JUNK_PAGES;
+  const STORY_FIRST = STORY_TITLE + 1 + ((STORY_TITLE + 1) % 2);
+  const LAST = STORY_FIRST + STORY.length; // 最後のページ（おわり）
   const SPREADS = Math.ceil((LAST + 1) / 2);
 
   // 2冊の本：チュートリアル（遊び方・記録）と 図鑑（海ごと・がらくた）
@@ -40,8 +43,9 @@ const Book = (() => {
       tabs: [
         ...SEAS.map((sea) => ({ label: sea.name, page: seaFirstPage(sea.id), color: sea.color })),
         { label: "がらくた", page: JUNK_FIRST, color: "#8A7A5C" },
+        { label: "おはなし", page: STORY_TITLE, color: "#FF7A59" },
       ],
-      cover: { kicker: "FISH ENCYCLOPEDIA", title: "魚図鑑", sub: "海ごとの魚・がらくた", cls: " cover--zukan" },
+      cover: { kicker: "FISH ENCYCLOPEDIA", title: "魚図鑑", sub: "海ごとの魚・がらくた・おはなし", cls: " cover--zukan" },
     },
   };
   let mode = "tuto";
@@ -62,7 +66,10 @@ const Book = (() => {
     if (n === 6) return stats1();
     if (n === 7) return stats2();
     if (n >= FISH_FIRST && n < JUNK_FIRST) return fishPage(n - FISH_FIRST);
-    if (n >= JUNK_FIRST && n < LAST) return junkPage(n - JUNK_FIRST);
+    if (n >= JUNK_FIRST && n < STORY_TITLE) return junkPage(n - JUNK_FIRST);
+    if (n === STORY_TITLE) return storyTitle();
+    if (n > STORY_TITLE && n < STORY_FIRST) return folio(n);
+    if (n >= STORY_FIRST && n < LAST) return storyPage(n - STORY_FIRST);
     if (n === LAST) return endPage();
     return "";
   }
@@ -295,6 +302,32 @@ const Book = (() => {
           </article>`;
       }).join("")}
       ${folio(JUNK_FIRST + i)}`;
+  }
+
+  function storyTitle() {
+    return `
+      <div class="story-title">
+        <p class="story__kicker">おはなし</p>
+        <div class="story-title__art">${storySVG("end")}</div>
+        <h2>おじいちゃんの水族館</h2>
+        <p>ペンギン館長と なかまたち</p>
+      </div>
+      ${folio(STORY_TITLE)}`;
+  }
+
+  // おはなし：上に絵、下に2行の文。まだ読めないページはかげ絵とヒント
+  function storyPage(i) {
+    const p = STORY[i];
+    const found = fishData.filter((f) => catches[f.id]).length;
+    const ok = storyOpen(p, stats.seas, found, fishData.length);
+    const art = p.img ? `<img src="${p.img}" alt="">` : storySVG(p.id);
+    return `
+      <p class="story__kicker">おはなし <span>${i + 1} / ${STORY.length}</span></p>
+      <figure class="story${ok ? "" : " is-locked"}">
+        <div class="story__art">${art}${ok ? "" : `<svg class="story__lock" viewBox="0 0 16 16" aria-hidden="true"><rect x="3" y="7" width="10" height="8" rx="1.5"/><path d="M5 7V5a3 3 0 0 1 6 0v2"/></svg>`}</div>
+        <figcaption>${ok ? p.text.map((t) => `<span>${t}</span>`).join("") : `<span class="story__hint">${storyHint(p)}</span>`}</figcaption>
+      </figure>
+      ${folio(STORY_FIRST + i)}`;
   }
 
   function endPage() {
