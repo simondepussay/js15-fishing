@@ -22,6 +22,9 @@ function fishSVGraw(fish) {
   if (a.shape === "moorish") return moorishSVG(a, uid);
   if (a.shape === "manta") return mantaSVG(a, uid);
   if (a.shape === "shark") return sharkSVG(a, uid);
+  if (a.shape === "moray") return moraySVG(a, uid);
+  if (a.shape === "gulper") return gulperSVG(a, uid);
+  if (a.shape === "frilled") return frilledSVG(a, uid);
 
   const S = {
     torpedo:  { x0: a.bill ? 44 : 26, x1: 184, hh: a.slim ? 19 : 25 },
@@ -275,6 +278,12 @@ function deepExtras(a, x0, hh, y) {
   if (a.fangs) {
     s += `<path d="M${x0 + 3},${y + 1} l3,8 l3,-8 Z M${x0 + 10},${y + 2} l3,7 l3,-7 Z M${x0 + 6},${y + 4} l3,-8 l3,8 Z" fill="#F4F7F9"/>`;
   }
+  if (a.gape) {
+    // 大きく開いたあご（ヨコエソ）
+    s += `<path d="M${x0 + 4},${y + 2} L${x0 - 22},${y + 30} Q${x0 + 8},${y + hh + 12} ${x0 + 40},${y + hh * 0.75} L${x0 + 28},${y + 4} Z" fill="${a.top}"/>`;
+    s += `<path d="M${x0 + 2},${y + 3} L${x0 - 16},${y + 26} L${x0 + 26},${y + 8} Z" fill="#120E18"/>`;
+    s += `<path d="M${x0 - 14},${y + 24} l2,-7 l3,5 l2,-7 l3,5 l2,-7 l3,5 l2,-7 l3,5" fill="none" stroke="#F4F7F9" stroke-width="1.6" stroke-linejoin="round"/>`;
+  }
   if (a.lure) {
     const bx = x0 - 12, by = y - hh - 14;
     s += `<path d="M${x0 + 30},${y - hh + 3} Q${x0 + 12},${y - hh - 30} ${bx},${by}" fill="none" stroke="${a.fin}" stroke-width="2.5" stroke-linecap="round"/>`;
@@ -483,6 +492,52 @@ function sharkSVG(a, uid) {
   <path d="M46,52 v18 M52,52 v18 M58,52 v18" stroke="rgba(0,0,0,.18)" stroke-width="1.5"/>
   ${snout}
   ${eye(30, 60, 3)}
+</svg>`;
+}
+
+// ウツボ：太いからだがくねり、黄色い背びれとひらひらの鼻
+function moraySVG(a, uid) {
+  const body = "M24,70 C26,54 44,48 62,50 C92,52 110,66 140,66 C170,66 190,46 228,50 C204,66 178,94 140,94 C106,94 90,80 62,82 C50,83 42,86 32,86 Z";
+  return `${svgHead(a, uid)}
+  <path d="M58,48 C92,50 110,62 140,62 C170,62 192,44 228,48" fill="none" stroke="${a.fin}" stroke-width="6" stroke-linecap="round"/>
+  <path d="M90,92 C110,96 130,98 150,96" fill="none" stroke="${a.fin}" stroke-width="4" stroke-linecap="round"/>
+  <path d="${body}" fill="url(#${uid}g)"/>
+  <path d="M32,84 L12,94 Q22,80 34,76 Z" fill="${a.fin}"/>
+  <path d="M26,62 Q12,50 16,38 Q28,46 30,60 Z" fill="${a.fin}"/>
+  <path d="M24,70 L10,72 L26,66 Z" fill="${a.fin}"/>
+  ${eye(42, 60, 4.5)}
+</svg>`;
+}
+
+// フクロウナギ：袋のような大きな口と、むちのように細い尾（先が光る）
+function gulperSVG(a, uid) {
+  return `${svgHead(a, uid)}
+  <path d="M78,60 C112,56 142,66 172,70 C198,74 214,64 234,56 C216,72 198,84 172,82 C142,80 112,88 94,86 Z" fill="url(#${uid}g)"/>
+  <path d="M16,38 Q4,112 70,108 Q96,102 98,80 L80,60 Z" fill="url(#${uid}g)"/>
+  <path d="M24,46 Q18,96 66,98 Q84,94 88,80 L76,64 Z" fill="#0C0A10" opacity=".75"/>
+  <path d="M14,36 L84,58 L80,64 L16,42 Z" fill="${a.fin}"/>
+  <circle class="glow" cx="234" cy="56" r="9" fill="#FF6FA8" opacity=".35"/><circle cx="234" cy="56" r="3.5" fill="#FF6FA8"/>
+  ${eye(26, 40, 3)}
+</svg>`;
+}
+
+// ラブカ：うなぎのように長いサメ。えらがひらひら、ひれは後ろのほう
+function frilledSVG(a, uid) {
+  const body = "M14,68 C16,56 34,52 60,54 C110,56 160,60 200,64 L200,76 C160,80 110,86 60,86 C34,86 16,80 14,68 Z";
+  let frills = "";
+  for (let i = 0; i < 6; i++) frills += `<path d="M${46 + i * 6},56 q-4,7 0,14 q4,7 0,14" fill="none" stroke="${a.belly}" stroke-width="2.4"/>`;
+  return `${svgHead(a, uid)}
+  <defs><clipPath id="${uid}c"><path d="${body}"/></clipPath></defs>
+  <path d="M198,64 L232,56 L224,70 L232,86 L198,76 Z" fill="${a.fin}"/>
+  <path d="M164,60 L176,44 L188,62 Z" fill="${a.fin}"/>
+  <path d="M150,82 L160,98 L176,80 Z" fill="${a.fin}"/>
+  <path d="M70,84 L60,100 L84,86 Z" fill="${a.fin}"/>
+  <path d="${body}" fill="url(#${uid}g)"/>
+  <g clip-path="url(#${uid}c)">${frills}</g>
+  <path d="M46,84 q14,10 30,2" fill="none" stroke="${a.belly}" stroke-width="3" stroke-dasharray="3 2"/>
+  <path d="M14,70 q8,3 16,1" fill="none" stroke="#1d2a30" stroke-width="2" stroke-linecap="round"/>
+  <path d="M17,71 l2,4 l2,-3 l2,4 l2,-4" fill="none" stroke="#F4F7F9" stroke-width="1.2"/>
+  ${eye(28, 63, 3.5)}
 </svg>`;
 }
 

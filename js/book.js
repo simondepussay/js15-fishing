@@ -414,7 +414,7 @@ const Book = (() => {
       <div class="leaf__face cover${BOOKS[mode].cover.cls}">
         <p class="cover__kicker">${BOOKS[mode].cover.kicker}</p>
         <h2 class="cover__title">${BOOKS[mode].cover.title}</h2>
-        <div class="cover__fish">${fishSVG(mode === "zukan" ? fishData[fishData.length - 1] : fishData[0])}</div>
+        <div class="cover__fish">${fishSVG(mode === "zukan" ? fishData.find((f) => f.id === "coelacanth") : fishData[0])}</div>
         <p class="cover__sub">${BOOKS[mode].cover.sub}</p>
       </div>
       <div class="leaf__face leaf__back page page--left">${page(spread * 2)}</div>`;
