@@ -10,6 +10,7 @@ let stats = newStats();
 function newStats() {
   return {
     totalValue: 0,  // 総額
+    luck: 0,        // 幸運の泡でためた「レア以上」のポイント（0.05 = +5）。1匹釣ると使い切る
     catchCut: 0,    // 釣ったときにもらわなかった分（値打ちの90%）。売ればもらえる
     fights: 0,      // 挑戦した回数
     landed: 0,      // 魚が釣れた回数
@@ -343,7 +344,10 @@ function startFishing() {
   Game.start({
     onLand(perfects, rareBonus) {
       document.body.classList.remove("is-playing");
-      fish(perfects, rareBonus);
+      const luck = stats.luck || 0;
+      stats.luck = 0;
+      fish(perfects, rareBonus + luck);
+      if (typeof Luck !== "undefined") Luck.render();
     },
     onLose(perfects) {
       document.body.classList.remove("is-playing");
