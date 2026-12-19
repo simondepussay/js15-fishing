@@ -854,6 +854,7 @@ body.is-playing .start { display: none; }
 .card.is-found:hover, .card.is-found:focus-visible { background: rgba(91, 199, 205, .12); outline: none; }
 .card__art svg { width: 100%; height: auto; }
 .silhouette svg { filter: brightness(0); opacity: .16; }
+.silhouette svg, .silhouette svg * { animation: none !important; }
 .card__no { margin: 0; font-size: 12px; color: var(--gris); }
 .card h3 { margin: 0 0 6px; font-size: 20px; }
 .card dl { margin: 0; font-size: 13px; }
