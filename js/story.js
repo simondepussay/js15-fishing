@@ -1,32 +1,47 @@
-// おはなし（絵本）：おじいちゃんの水族館と、ペンギン館長の仲間たち
-// 1ページ = 絵（4:3）＋ その下に2行の文。need：読めるようになる条件
-// （null = はじめから / 海の id = その海を開放したら / "complete" = 図鑑がそろったら）
-// 絵はいまは仮の絵。本物の絵ができたら img に画像のパスを入れれば、そちらが出る。
+// おはなし（絵本）：おじいちゃんをさがす旅。1ページ = 絵（4:3）＋ その下に俳句（5・7・5 の3行）
+// need：読めるようになる条件
+//   null = はじめから / 海の id = その海を開放したら / "fish:<id>" = その魚を釣ったら
+// art：仮の絵（STORY_ART のどれを使うか）。本物の絵ができたら img に画像のパスを入れれば、そちらが出る。
 
 const STORY = [
-  { id: "museum",  need: null,       text: ["港のはずれに、古い水族館がありました。", "もう20年、だれも来ていません。"] },
-  { id: "grandpa", need: null,       text: ["おじいちゃんが、さびたカギをくれました。", "「わしの水族館を、もういちど開けておくれ」"] },
-  { id: "penguin", need: null,       text: ["水そうのかげから、ペンギンがひょっこり。", "「ぼくが館長だよ。いっしょにやろう！」"] },
-  { id: "first",   need: null,       text: ["港の海で魚をつって、水そうに入れよう。", "お客さんが来れば、水族館はよみがえる。"] },
-  { id: "boat",    need: "kuroshio", text: ["黒潮の沖へ、船を出しました。", "大きな魚たちが、波の下を走っています。"] },
-  { id: "turtle",  need: "kuroshio", text: ["ウミガメのカメくんが、仲間になりました。", "「水そうのそうじは、まかせてね」"] },
-  { id: "coral",   need: "sango",    text: ["南の珊瑚の海は、まるで花畑。", "色とりどりの魚が、出むかえてくれます。"] },
-  { id: "octopus", need: "sango",    text: ["タコのタコさんが、仲間になりました。", "「8本の手で、入館料をかぞえるよ」"] },
-  { id: "deep",    need: "shinkai",  text: ["ひかりのとどかない、深い深い海。", "まっくらな中に、小さなあかりがひとつ。"] },
-  { id: "angler",  need: "shinkai",  text: ["チョウチンアンコウのアンコさん。", "「ずっと、ひとりだったの。仲間にいれて」"] },
-  { id: "full",    need: "complete", text: ["水族館は、魚とお客さんでいっぱいに。", "おじいちゃんが、目をほそめてわらいました。"] },
-  { id: "end",     need: "complete", text: ["「りっぱな水族館になったのう。ありがとう」", "おしまい"] },
+  // 序章
+  { id: "yume",     art: "full",    need: null, text: ["祖父の夢", "港にひらく", "海の窓"] },
+  { id: "hitonami", art: "full",    need: null, text: ["人の波", "水そうの前", "笑い声"] },
+  { id: "funade",   art: "boat",    need: null, text: ["まだ知らぬ", "魚に会いたく", "船を出す"] },
+  { id: "nagi",     art: "first",   need: null, text: ["その日だけ", "船は帰らず", "凪の海"] },
+  { id: "sabi",     art: "museum",  need: null, text: ["さびる窓", "客は日ごとに", "誰もなし"] },
+  { id: "chikai",   art: "grandpa", need: null, text: ["十八の", "今日こそたどる", "祖父の跡"] },
+  { id: "nisshi",   art: "first",   need: null, text: ["祖父の竿", "日誌を胸に", "港から"] },
+  // 黒潮の沖
+  { id: "kage",     art: "boat",    need: "kuroshio", text: ["黒潮の", "沖に大きな", "影ひとつ"] },
+  { id: "buoy",     art: "boat",    need: "kuroshio", text: ["流れつく", "祖父の船の名", "古いブイ"] },
+  // 珊瑚の海
+  { id: "miya",     art: "coral",   need: "sango", text: ["島の人", "海の底には", "光る宮"] },
+  { id: "boushi",   art: "coral",   need: "sango", text: ["珊瑚礁", "祖父の帽子が", "ゆれている"] },
+  // 深海
+  { id: "michi",    art: "deep",    need: "shinkai", text: ["竜宮へ", "亀が知ってる", "海の道"] },
+  { id: "tomoshibi", art: "angler", need: "shinkai", text: ["闇の底", "ゆれる小さな", "祖父の灯か"] },
+  // 竜宮の海
+  { id: "densetsu", art: "deep",    need: "ryugu", text: ["さらに奥", "伝説の海", "竜宮へ"] },
+  { id: "chouchin", art: "angler",  need: "ryugu", text: ["提灯の", "あかりがゆれる", "波の下"] },
+  // 乙姫の亀を釣ったら
+  { id: "kame",     art: "turtle",  need: "fish:otohimegame", text: ["亀が言う", "「あの人ならば", "ついてきて」"] },
+  // おじいちゃんを釣ったら
+  { id: "saikai",   art: "grandpa", need: "fish:ojiichan", text: ["海坊主", "そのうしろには", "祖父の顔"] },
+  { id: "mikka",    art: "grandpa", need: "fish:ojiichan", text: ["一年が", "祖父には三日", "竜の宮"] },
+  { id: "futatabi", art: "end",     need: "fish:ojiichan", text: ["ふたたびの", "人の波寄す", "海の窓"] },
 ];
 
-// 読めるかどうか（seas：開放した海、found：図鑑で見つけた種類数、total：全種類数）
-function storyOpen(p, seas, found, total) {
+// 読めるかどうか（seas：開放した海、catches：釣った数）
+function storyOpen(p, seas, catches = {}) {
   if (!p.need) return true;
-  if (p.need === "complete") return found >= total;
+  if (p.need.startsWith("fish:")) return (catches[p.need.slice(5)] || 0) > 0;
   return seas.includes(p.need);
 }
-// まだ読めないページのヒント
+// まだ読めないページのヒント（おじいちゃんの名前は出さない）
 function storyHint(p) {
-  if (p.need === "complete") return "図鑑の魚を ぜんぶ見つけると読めます";
+  if (p.need === "fish:otohimegame") return "伝説の亀を釣ると読めます";
+  if (p.need === "fish:ojiichan") return "竜宮の海で、だれかを見つけると読めます";
   const sea = SEAS.find((s) => s.id === p.need);
   return `${sea ? sea.name : ""}を開放すると読めます`;
 }
@@ -94,5 +109,6 @@ const STORY_ART = (() => {
 })();
 
 function storySVG(id) {
-  return `<svg viewBox="0 0 400 300" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${(STORY_ART[id] || "").replace(/id="g"/, `id="g-${id}"`).replace(/url\(#g\)/, `url(#g-${id})`)}</svg>`;
+  const key = (STORY.find((p) => p.id === id) || {}).art || id;
+  return `<svg viewBox="0 0 400 300" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${(STORY_ART[key] || "").replace(/id="g"/, `id="g-${id}"`).replace(/url\(#g\)/, `url(#g-${id})`)}</svg>`;
 }

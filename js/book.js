@@ -316,22 +316,21 @@ const Book = (() => {
         <p class="story__kicker">おはなし</p>
         <div class="story-title__art">${storySVG("end")}</div>
         <h2>おじいちゃんの水族館</h2>
-        <p>ペンギン館長と なかまたち</p>
+        <p>祖父をさがす、海の旅</p>
       </div>
       ${folio(STORY_TITLE)}`;
   }
 
-  // おはなし：上に絵、下に2行の文。まだ読めないページはかげ絵とヒント
+  // おはなし：上に絵、下に俳句（3行）。まだ読めないページはかげ絵とヒント
   function storyPage(i) {
     const p = STORY[i];
-    const found = fishData.filter((f) => catches[f.id]).length;
-    const ok = storyOpen(p, stats.seas, found, fishData.length);
+    const ok = storyOpen(p, stats.seas, catches);
     const art = p.img ? `<img src="${p.img}" alt="">` : storySVG(p.id);
     return `
       <p class="story__kicker">おはなし <span>${i + 1} / ${STORY.length}</span></p>
       <figure class="story${ok ? "" : " is-locked"}">
         <div class="story__art">${art}${ok ? "" : `<svg class="story__lock" viewBox="0 0 16 16" aria-hidden="true"><rect x="3" y="7" width="10" height="8" rx="1.5"/><path d="M5 7V5a3 3 0 0 1 6 0v2"/></svg>`}</div>
-        <figcaption>${ok ? p.text.map((t) => `<span>${t}</span>`).join("") : `<span class="story__hint">${storyHint(p)}</span>`}</figcaption>
+        <figcaption>${ok ? `<span class="haiku">${p.text.map((t) => `<span>${t}</span>`).join("")}</span>` : `<span class="story__hint">${storyHint(p)}</span>`}</figcaption>
       </figure>
       ${folio(STORY_FIRST + i)}`;
   }

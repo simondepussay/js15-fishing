@@ -2661,3 +2661,9 @@ body[data-sea="ryugu"] {
 @keyframes fa-gulp { 0%, 70%, 100% { transform: scale(1); } 80% { transform: scale(1.12, 1.18); } 90% { transform: scale(.97); } }
 .silhouette [class^="fa-"] { animation: none !important; }
 @media (prefers-reduced-motion: reduce) { [class^="fa-"] { animation: none !important; } }
+/* おはなし：俳句は3行、階段のように少しずつ右へ */
+.story .haiku { display: inline-block; text-align: left; font-size: 17px; line-height: 1.75; letter-spacing: .12em; }
+.story .haiku span { display: block; }
+.story .haiku span:nth-child(2) { padding-left: 1.4em; }
+.story .haiku span:nth-child(3) { padding-left: 2.8em; }
+@media (max-width: 760px) { .story .haiku { font-size: 14px; line-height: 1.6; } }
