@@ -325,7 +325,7 @@ const Book = (() => {
   function storyPage(i) {
     const p = STORY[i];
     const ok = storyOpen(p, stats.seas, catches);
-    const art = p.img ? `<img src="${p.img}" alt="">` : storySVG(p.id);
+    const art = p.img ? `<img src="${p.img}" alt="">` : (ok && storyAnim(p.id)) || storySVG(p.id);
     return `
       <p class="story__kicker">おはなし <span>${i + 1} / ${STORY.length}</span></p>
       <figure class="story${ok ? "" : " is-locked"}">
