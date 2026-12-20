@@ -140,7 +140,8 @@ const STORY_ANIM = (() => {
     + `</div></div>`;
 
   // 2：人の波　水そうの前　笑い声
-  const fish = (x, y, s, c, flip, cls, dur, delay) => `<g class="${cls}" style="animation-duration:${dur}s;animation-delay:${delay}s"><g transform="translate(${x} ${y}) scale(${flip ? -s : s} ${s})">
+  // 絵は頭が左向き。flip = 左へ泳ぐ（そのまま）、flip なし = 右へ泳ぐ（裏返す）
+  const fish = (x, y, s, c, flip, cls, dur, delay) => `<g class="${cls}" style="animation-duration:${dur}s;animation-delay:${delay}s"><g transform="translate(${x} ${y}) scale(${flip ? s : -s} ${s})">
       <path d="M-16 0 Q-2 -12 14 0 Q-2 12 -16 0Z" fill="${c}" ${ink}/><path d="M12 0 L24 -9 L22 0 L24 9Z" fill="${c}" ${ink} stroke-linejoin="round"/>
       <circle cx="-8" cy="-2" r="2.2" fill="${INK}"/></g></g>`;
   const head = (x, y, c, s, i, kid) => {
