@@ -4,6 +4,11 @@
 
 let svgCount = 0;
 
+// 魚の動き（CSS の .fa-*）。o：回転の中心（絵の座標 px）、d：秒、x：遅れ
+const FA = (n, ox, oy, d, x = 0) => `class="fa-${n}" style="transform-origin:${+(+ox).toFixed(1)}px ${+(+oy).toFixed(1)}px;animation-duration:${d}s${x ? `;animation-delay:${x}s` : ""}"`;
+// 魚ごとに少しずつ速さをずらす（みんな同じリズムにならないように）
+const faSpeed = (a) => 0.85 + ((String(a.top).charCodeAt(2) || 0) % 7) * 0.05;
+
 // 黒目に class="pupil" をつける（水族館で目を動かすため）
 function fishSVG(fish) {
   return fishSVGraw(fish).replace(/<circle ([^>]*?)r="([\d.]+)" fill="#1d2a30"\/>/g,
@@ -96,6 +101,7 @@ function fishSVGraw(fish) {
   }
   if (a.bill) fins += `<path d="M${x0 + 2},${y - 2} L${x0 - 34},${y + 1} L${x0 + 4},${y + 4} Z" fill="${a.top}"/>`;
 
+  const k = faSpeed(a);
   const eyeR = Math.max(4.5, hh * 0.17);
   const ex = x0 + (a.shape === "goby" ? 18 : 22);
   const ey = y - hh * (a.shape === "goby" ? 0.45 : 0.28);
@@ -110,16 +116,18 @@ function fishSVGraw(fish) {
     </linearGradient>
     <clipPath id="${uid}c"><path d="${body}"/></clipPath>
   </defs>
-  ${fins}
-  <path d="${tail}" fill="${a.tailColor || a.fin}" ${a.edge ? `stroke="${a.edge}" stroke-width="2.5"` : ""}/>
+  <g ${FA("swim", 120, 70, (2.6 * k).toFixed(2))}>
+  <g ${FA("fin", (d1 + d2) / 2, y, (1.8 * k).toFixed(2))}>${fins}</g>
+  <g ${FA("tail", x1, y, (0.9 * k).toFixed(2))}><path d="${tail}" fill="${a.tailColor || a.fin}" ${a.edge ? `stroke="${a.edge}" stroke-width="2.5"` : ""}/></g>
   <path d="${body}" fill="url(#${uid}g)" ${a.edge ? `stroke="${a.edge}" stroke-width="2.5"` : ""}/>
   <g clip-path="url(#${uid}c)">${marks(a, x0, x1, hh, y)}</g>
   <path d="M${x0 + 40},${y - hh * 0.6} Q${x0 + 50},${y} ${x0 + 40},${y + hh * 0.6}" fill="none" stroke="rgba(0,0,0,.18)" stroke-width="2"/>
-  <ellipse cx="${x0 + 60}" cy="${y + hh * 0.3}" rx="14" ry="6" fill="${a.fin}" opacity=".85" transform="rotate(18 ${x0 + 60} ${y + hh * 0.3})"/>
+  <g ${FA("pec", x0 + 48, y + hh * 0.3, (0.75 * k).toFixed(2), 0.2)}><ellipse cx="${x0 + 60}" cy="${y + hh * 0.3}" rx="14" ry="6" fill="${a.fin}" opacity=".85" transform="rotate(18 ${x0 + 60} ${y + hh * 0.3})"/></g>
   <circle cx="${ex}" cy="${ey}" r="${eyeR}" fill="#fff"/>
   <circle cx="${ex + 1}" cy="${ey}" r="${eyeR * 0.55}" fill="#1d2a30"/>
   <path d="M${x0 + 1},${y + 3} q6,3 11,1" fill="none" stroke="rgba(0,0,0,.35)" stroke-width="1.6" stroke-linecap="round"/>
   ${deepExtras(a, x0, hh, y)}
+  </g>
 </svg>`;
 }
 
@@ -355,8 +363,9 @@ function flatSVG(a, uid) {
 <svg viewBox="0 0 240 140" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
   <defs><radialGradient id="${uid}g" cx=".45" cy=".45" r=".7">
     <stop offset="0" stop-color="${mix(a.top, a.belly, 0.25)}"/><stop offset="1" stop-color="${a.top}"/></radialGradient></defs>
-  <ellipse cx="116" cy="70" rx="92" ry="52" fill="${a.fin}" opacity=".75"/>
-  <path d="M196,70 l30,-26 q-8,26 0,52 Z" fill="${a.fin}"/>
+  <g ${FA("swim", 120, 70, 3)}>
+  <ellipse ${FA("ripple2", 116, 70, 1.6)} cx="116" cy="70" rx="92" ry="52" fill="${a.fin}" opacity=".75"/>
+  <g ${FA("tail", 198, 70, 1.1)}><path d="M196,70 l30,-26 q-8,26 0,52 Z" fill="${a.fin}"/></g>
   <ellipse cx="114" cy="70" rx="82" ry="42" fill="url(#${uid}g)"/>
   ${[[80, 58, 8], [120, 80, 10], [150, 60, 7], [100, 88, 6], [168, 78, 6], [135, 50, 5]]
     .map(([x, y, r]) => `<circle cx="${x}" cy="${y}" r="${r}" fill="rgba(40,30,20,.22)"/><circle cx="${x}" cy="${y}" r="${r * 0.4}" fill="rgba(255,255,255,.25)"/>`).join("")}
@@ -364,6 +373,7 @@ function flatSVG(a, uid) {
   <circle cx="46" cy="56" r="6" fill="#fff"/><circle cx="47" cy="56" r="3.4" fill="#1d2a30"/>
   <circle cx="56" cy="46" r="5.5" fill="#fff"/><circle cx="57" cy="46" r="3.1" fill="#1d2a30"/>
   <path d="M34,74 q8,6 16,2" fill="none" stroke="rgba(0,0,0,.4)" stroke-width="2" stroke-linecap="round"/>
+  </g>
 </svg>`;
 }
 
@@ -372,14 +382,16 @@ function molaSVG(a, uid) {
 <svg viewBox="0 0 240 140" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
   <defs><linearGradient id="${uid}g" x1="0" y1="0" x2="0" y2="1">
     <stop offset="0" stop-color="${a.top}"/><stop offset="1" stop-color="${a.belly}"/></linearGradient></defs>
-  <path d="M150,30 Q160,-6 176,4 Q168,22 160,40 Z" fill="${a.fin}"/>
-  <path d="M150,110 Q160,146 176,136 Q168,118 160,100 Z" fill="${a.fin}"/>
+  <g ${FA("swim", 120, 70, 3.2)}>
+  <g ${FA("flapUp", 155, 36, 1.4)}><path d="M150,30 Q160,-6 176,4 Q168,22 160,40 Z" fill="${a.fin}"/></g>
+  <g ${FA("flapDown", 155, 104, 1.4)}><path d="M150,110 Q160,146 176,136 Q168,118 160,100 Z" fill="${a.fin}"/></g>
   <path d="M60,70 C60,22 110,14 150,24 L168,40 Q182,70 168,100 L150,116 C110,126 60,118 60,70 Z" fill="url(#${uid}g)"/>
   <path d="M166,36 q16,6 16,12 q-8,6 2,12 q-10,6 0,12 q-10,6 2,12 q-6,8 -20,14" fill="${a.fin}"/>
   <path d="M92,44 Q98,70 92,96" fill="none" stroke="rgba(0,0,0,.15)" stroke-width="2"/>
-  <ellipse cx="104" cy="72" rx="9" ry="5" fill="${a.fin}" transform="rotate(-20 104 72)"/>
+  <g ${FA("pec", 98, 74, 0.8)}><ellipse cx="104" cy="72" rx="9" ry="5" fill="${a.fin}" transform="rotate(-20 104 72)"/></g>
   <circle cx="80" cy="60" r="6.5" fill="#fff"/><circle cx="81" cy="60" r="3.6" fill="#1d2a30"/>
   <path d="M62,74 q4,4 8,1" fill="none" stroke="rgba(0,0,0,.35)" stroke-width="2" stroke-linecap="round"/>
+  </g>
 </svg>`;
 }
 
@@ -388,12 +400,14 @@ function ribbonSVG(a, uid) {
 <svg viewBox="0 0 240 140" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
   <defs><linearGradient id="${uid}g" x1="0" y1="0" x2="0" y2="1">
     <stop offset="0" stop-color="${a.top}"/><stop offset="1" stop-color="${a.belly}"/></linearGradient></defs>
-  <path d="M20,56 Q40,34 60,40 Q100,52 140,40 Q180,28 230,52" fill="none" stroke="${a.fin}" stroke-width="7" stroke-dasharray="2 3"/>
+  <g ${FA("undulate", 20, 66, 2.4)}>
+  <path class="fa-ripple" d="M20,56 Q40,34 60,40 Q100,52 140,40 Q180,28 230,52" fill="none" stroke="${a.fin}" stroke-width="7" stroke-dasharray="2 3"/>
   <path d="M26,40 L22,10 M32,40 L36,12 M38,42 L48,16" stroke="${a.fin}" stroke-width="3.5" stroke-linecap="round"/>
   <path d="M14,66 Q40,44 70,52 Q105,62 140,50 Q180,38 234,60 Q182,52 140,64 Q104,78 70,70 Q40,64 22,80 Q8,76 14,66 Z" fill="url(#${uid}g)"/>
   ${[50, 80, 110, 140, 170, 200].map((x, i) => `<path d="M${x},${58 + (i % 2) * 2} l6,8" stroke="rgba(40,60,80,.35)" stroke-width="2"/>`).join("")}
   <path d="M60,74 Q50,100 44,118" fill="none" stroke="${a.fin}" stroke-width="3"/>
   <circle cx="28" cy="66" r="4.5" fill="#fff"/><circle cx="28.5" cy="66" r="2.6" fill="#1d2a30"/>
+  </g>
 </svg>`;
 }
 
@@ -417,11 +431,14 @@ function pufferSVG(a, uid) {
   let dots = "";
   [[95, 52], [120, 45], [140, 60], [105, 75], [132, 82], [150, 75], [90, 62]].forEach(([x, y]) => { dots += `<circle cx="${x}" cy="${y}" r="4" fill="#5A4A2A" opacity=".55"/>`; });
   return `${svgHead(a, uid)}
+  <g ${FA("swim", 112, 70, 2.4)}>
+  <g ${FA("tail", 156, 70, 0.7)}><path d="M154,70 l26,-16 q-6,16 0,32 Z" fill="${a.fin}"/></g>
+  <g ${FA("puff", 112, 70, 4.2)}>
   ${spines}
-  <path d="M154,70 l26,-16 q-6,16 0,32 Z" fill="${a.fin}"/>
   <circle cx="112" cy="70" r="46" fill="url(#${uid}g)"/>${dots}
   ${eye(84, 58, 8)}
   <path d="M68,74 q6,4 10,0" fill="none" stroke="rgba(0,0,0,.4)" stroke-width="2.5" stroke-linecap="round"/>
+  </g></g>
 </svg>`;
 }
 
@@ -432,12 +449,14 @@ function boxSVG(a, uid) {
     dots += `<circle cx="${80 + c * 16 + (r % 2) * 4}" cy="${46 + r * 16}" r="3.6" fill="#1B1B1B"/>`;
   }
   return `${svgHead(a, uid)}
-  <path d="M168,70 q24,-26 26,0 q-2,26 -26,0 Z" fill="${a.fin}"/>
-  <path d="M138,40 q10,-14 18,-4 l-8,10 Z" fill="${a.fin}"/>
+  <g ${FA("swim", 114, 70, 2.2)}>
+  <g ${FA("tail", 170, 70, 0.8)}><path d="M168,70 q24,-26 26,0 q-2,26 -26,0 Z" fill="${a.fin}"/></g>
+  <g ${FA("fin", 144, 40, 0.9)}><path d="M138,40 q10,-14 18,-4 l-8,10 Z" fill="${a.fin}"/></g>
   <rect x="56" y="34" width="116" height="74" rx="22" fill="url(#${uid}g)"/>${dots}
-  <ellipse cx="98" cy="84" rx="10" ry="5" fill="${a.fin}" transform="rotate(20 98 84)"/>
+  <g ${FA("pec", 90, 82, 0.6)}><ellipse cx="98" cy="84" rx="10" ry="5" fill="${a.fin}" transform="rotate(20 98 84)"/></g>
   <circle cx="74" cy="52" r="8" fill="#fff"/><circle cx="75" cy="52" r="4.5" fill="#1d2a30"/>
   <ellipse cx="54" cy="82" rx="5" ry="4" fill="#E58F00"/>
+  </g>
 </svg>`;
 }
 
@@ -445,8 +464,9 @@ function moorishSVG(a, uid) {
   const body = "M52,72 L72,62 Q92,24 128,22 Q172,30 178,70 Q172,112 128,118 Q92,116 72,82 Z";
   return `${svgHead(a, uid)}
   <defs><clipPath id="${uid}c"><path d="${body}"/></clipPath></defs>
-  <path d="M118,26 C150,-4 196,6 226,34 C192,18 156,18 126,36 Z" fill="#F6F6F6" stroke="#9AA4AA" stroke-width="1.2"/>
-  <path d="M176,70 l20,-14 v28 Z" fill="#1B1B1B"/><path d="M196,56 v28" stroke="#fff" stroke-width="3"/>
+  <g ${FA("swim", 120, 70, 2.8)}>
+  <g ${FA("banner", 122, 32, 1.8)}><path d="M118,26 C150,-4 196,6 226,34 C192,18 156,18 126,36 Z" fill="#F6F6F6" stroke="#9AA4AA" stroke-width="1.2"/></g>
+  <g ${FA("tail", 176, 70, 0.9)}><path d="M176,70 l20,-14 v28 Z" fill="#1B1B1B"/><path d="M196,56 v28" stroke="#fff" stroke-width="3"/></g>
   <path d="${body}" fill="#FAFAFA"/>
   <g clip-path="url(#${uid}c)">
     <rect x="86" y="0" width="26" height="140" fill="#1B1B1B"/>
@@ -456,16 +476,19 @@ function moorishSVG(a, uid) {
   </g>
   <path d="M60,66 q-6,-6 -2,-12 q10,2 14,8 Z" fill="${a.top}"/>
   ${eye(80, 60, 5)}
+  </g>
 </svg>`;
 }
 
 function mantaSVG(a, uid) {
   return `${svgHead(a, uid)}
+  <g ${FA("swim", 120, 70, 3.4)}><g ${FA("flap", 120, 70, 2.2)}>
   <path d="M120,30 C150,30 190,46 232,84 C196,80 170,92 150,104 C138,110 128,112 120,112 C112,112 102,110 90,104 C70,92 44,80 8,84 C50,46 90,30 120,30 Z" fill="url(#${uid}g)"/>
   <path d="M120,112 Q122,128 132,138" fill="none" stroke="${a.top}" stroke-width="3"/>
   <path d="M100,32 q-14,-2 -16,10 q8,-2 14,2 Z M140,32 q14,-2 16,10 q-8,-2 -14,2 Z" fill="${a.fin}"/>
   <path d="M86,56 q14,-6 20,6 q-12,4 -20,-6 Z M154,56 q-14,-6 -20,6 q12,4 20,-6 Z" fill="#E8EDF2" opacity=".9"/>
   <circle cx="96" cy="44" r="3.5" fill="#E8EDF2"/><circle cx="144" cy="44" r="3.5" fill="#E8EDF2"/>
+  </g></g>
 </svg>`;
 }
 
@@ -483,7 +506,8 @@ function sharkSVG(a, uid) {
     : "";
   return `${svgHead(a, uid)}
   <defs><clipPath id="${uid}c"><path d="M14,66 C16,48 40,40 90,40 C140,40 180,52 198,62 L198,74 C180,84 140,92 90,94 C40,94 16,86 14,66 Z"/></clipPath></defs>
-  <path d="M196,62 L232,26 L222,66 L232,96 L196,74 Z" fill="${a.fin}"/>
+  <g ${FA("swim", 120, 70, 3)}>
+  <g ${FA("tail", 198, 68, 1.1)}><path d="M196,62 L232,26 L222,66 L232,96 L196,74 Z" fill="${a.fin}"/></g>
   <path d="M110,42 L132,12 L146,46 Z M160,52 l8,-12 l6,14 Z" fill="${a.fin}"/>
   <path d="M70,86 L56,116 L96,90 Z" fill="${a.fin}"/>
   <path d="M14,66 C16,48 40,40 90,40 C140,40 180,52 198,62 L198,74 C180,84 140,92 90,94 C40,94 16,86 14,66 Z" fill="url(#${uid}g)"/>
@@ -492,6 +516,7 @@ function sharkSVG(a, uid) {
   <path d="M46,52 v18 M52,52 v18 M58,52 v18" stroke="rgba(0,0,0,.18)" stroke-width="1.5"/>
   ${snout}
   ${eye(30, 60, 3)}
+  </g>
 </svg>`;
 }
 
@@ -499,6 +524,7 @@ function sharkSVG(a, uid) {
 function moraySVG(a, uid) {
   const body = "M24,70 C26,54 44,48 62,50 C92,52 110,66 140,66 C170,66 190,46 228,50 C204,66 178,94 140,94 C106,94 90,80 62,82 C50,83 42,86 32,86 Z";
   return `${svgHead(a, uid)}
+  <g ${FA("undulate", 30, 70, 2.2)}>
   <path d="M58,48 C92,50 110,62 140,62 C170,62 192,44 228,48" fill="none" stroke="${a.fin}" stroke-width="6" stroke-linecap="round"/>
   <path d="M90,92 C110,96 130,98 150,96" fill="none" stroke="${a.fin}" stroke-width="4" stroke-linecap="round"/>
   <path d="${body}" fill="url(#${uid}g)"/>
@@ -506,18 +532,22 @@ function moraySVG(a, uid) {
   <path d="M26,62 Q12,50 16,38 Q28,46 30,60 Z" fill="${a.fin}"/>
   <path d="M24,70 L10,72 L26,66 Z" fill="${a.fin}"/>
   ${eye(42, 60, 4.5)}
+  </g>
 </svg>`;
 }
 
 // フクロウナギ：袋のような大きな口と、むちのように細い尾（先が光る）
 function gulperSVG(a, uid) {
   return `${svgHead(a, uid)}
-  <path d="M78,60 C112,56 142,66 172,70 C198,74 214,64 234,56 C216,72 198,84 172,82 C142,80 112,88 94,86 Z" fill="url(#${uid}g)"/>
+  <g ${FA("swim", 120, 70, 3)}>
+  <g ${FA("whip", 94, 72, 1.6)}><path d="M78,60 C112,56 142,66 172,70 C198,74 214,64 234,56 C216,72 198,84 172,82 C142,80 112,88 94,86 Z" fill="url(#${uid}g)"/>
+  <circle class="glow" cx="234" cy="56" r="9" fill="#FF6FA8" opacity=".35"/><circle cx="234" cy="56" r="3.5" fill="#FF6FA8"/></g>
+  <g ${FA("gulp", 80, 60, 3.6)}>
   <path d="M16,38 Q4,112 70,108 Q96,102 98,80 L80,60 Z" fill="url(#${uid}g)"/>
   <path d="M24,46 Q18,96 66,98 Q84,94 88,80 L76,64 Z" fill="#0C0A10" opacity=".75"/>
   <path d="M14,36 L84,58 L80,64 L16,42 Z" fill="${a.fin}"/>
-  <circle class="glow" cx="234" cy="56" r="9" fill="#FF6FA8" opacity=".35"/><circle cx="234" cy="56" r="3.5" fill="#FF6FA8"/>
   ${eye(26, 40, 3)}
+  </g></g>
 </svg>`;
 }
 
@@ -528,7 +558,8 @@ function frilledSVG(a, uid) {
   for (let i = 0; i < 6; i++) frills += `<path d="M${46 + i * 6},56 q-4,7 0,14 q4,7 0,14" fill="none" stroke="${a.belly}" stroke-width="2.4"/>`;
   return `${svgHead(a, uid)}
   <defs><clipPath id="${uid}c"><path d="${body}"/></clipPath></defs>
-  <path d="M198,64 L232,56 L224,70 L232,86 L198,76 Z" fill="${a.fin}"/>
+  <g ${FA("undulate", 24, 70, 2.6)}>
+  <g ${FA("tail", 200, 70, 1.1)}><path d="M198,64 L232,56 L224,70 L232,86 L198,76 Z" fill="${a.fin}"/></g>
   <path d="M164,60 L176,44 L188,62 Z" fill="${a.fin}"/>
   <path d="M150,82 L160,98 L176,80 Z" fill="${a.fin}"/>
   <path d="M70,84 L60,100 L84,86 Z" fill="${a.fin}"/>
@@ -538,6 +569,7 @@ function frilledSVG(a, uid) {
   <path d="M14,70 q8,3 16,1" fill="none" stroke="#1d2a30" stroke-width="2" stroke-linecap="round"/>
   <path d="M17,71 l2,4 l2,-3 l2,4 l2,-4" fill="none" stroke="#F4F7F9" stroke-width="1.2"/>
   ${eye(28, 63, 3.5)}
+  </g>
 </svg>`;
 }
 
