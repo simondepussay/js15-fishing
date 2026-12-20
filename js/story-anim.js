@@ -40,6 +40,20 @@ const STORY_ANIM_CSS = `
 @keyframes sa-gb { to { transform: translateY(-1.5px); } }
 .sa-arm { transform-box: fill-box; transform-origin: 10% 90%; animation: sa-hi 1.6s ease-in-out infinite; }
 @keyframes sa-hi { 0%, 60%, 100% { transform: rotate(0); } 15%, 45% { transform: rotate(-22deg); } 30% { transform: rotate(6deg); } }
+.sa-ray { animation: sa-ry 5s ease-in-out infinite alternate; }
+@keyframes sa-ry { from { opacity: .08; } to { opacity: .3; } }
+.sa-sway { transform-box: fill-box; transform-origin: 50% 100%; animation: sa-sw 3.2s ease-in-out infinite alternate; }
+@keyframes sa-sw { from { transform: rotate(-6deg); } to { transform: rotate(6deg); } }
+.sa-swimR { animation: sa-sr 16s linear infinite; }
+@keyframes sa-sr { from { transform: translateX(-80px); } to { transform: translateX(480px); } }
+.sa-swimL { animation: sa-sl 20s linear infinite; }
+@keyframes sa-sl { from { transform: translateX(480px); } to { transform: translateX(-120px); } }
+.sa-rise { animation: sa-ri 5s linear infinite; }
+@keyframes sa-ri { from { transform: translateY(0); opacity: 0; } 15% { opacity: .8; } to { transform: translateY(-170px); opacity: 0; } }
+.sa-laugh { transform-box: fill-box; transform-origin: 50% 100%; animation: sa-la 2.4s ease-out infinite; }
+@keyframes sa-la { 0% { transform: translateY(6px) scale(.6); opacity: 0; } 20% { opacity: 1; } 70% { opacity: 1; } 100% { transform: translateY(-10px) scale(1); opacity: 0; } }
+.sa-point { transform-box: fill-box; transform-origin: 0% 100%; animation: sa-pt 2.8s ease-in-out infinite alternate; }
+@keyframes sa-pt { from { transform: rotate(4deg); } to { transform: rotate(-6deg); } }
 @media (prefers-reduced-motion: reduce) { .sa * { animation: none !important; } }
 `;
 
@@ -125,7 +139,73 @@ const STORY_ANIM = (() => {
       <g class="sa-gull" style="animation-delay:-6s;animation-duration:18s"><path class="sa-wing" d="M0 20 q5 -5 10 0 q5 -5 10 0" stroke="${INK}" stroke-width="2" fill="none"/></g>`)
     + `</div></div>`;
 
-  return { yume };
+  // 2：人の波　水そうの前　笑い声
+  const fish = (x, y, s, c, flip, cls, dur, delay) => `<g class="${cls}" style="animation-duration:${dur}s;animation-delay:${delay}s"><g transform="translate(${x} ${y}) scale(${flip ? -s : s} ${s})">
+      <path d="M-16 0 Q-2 -12 14 0 Q-2 12 -16 0Z" fill="${c}" ${ink}/><path d="M12 0 L24 -9 L22 0 L24 9Z" fill="${c}" ${ink} stroke-linejoin="round"/>
+      <circle cx="-8" cy="-2" r="2.2" fill="${INK}"/></g></g>`;
+  const head = (x, y, c, s, i, kid) => {
+    const r = kid ? 8 : 10.5, w = kid ? 22 : 30;
+    return `<g class="sa-bob" style="animation-delay:-${((i * .41) % 1.2).toFixed(2)}s;animation-duration:${(1 + (i % 3) * .2).toFixed(2)}s">
+      <path d="M${x - w / 2} ${y + 40} Q${x - w / 2} ${y + r} ${x} ${y + r - 2} Q${x + w / 2} ${y + r} ${x + w / 2} ${y + 40}Z" fill="${c}" ${ink}/>
+      <circle cx="${x}" cy="${y}" r="${r}" fill="${s}" ${ink}/>
+      <path d="M${x - r} ${y - 1} Q${x} ${y - r * 1.5} ${x + r} ${y - 1} Q${x} ${y - r * .55} ${x - r} ${y - 1}Z" fill="${["#3B2A20", "#1D1D2A", "#7A4B2A", "#2A2A2A"][i % 4]}"/></g>`;
+  };
+  const hitonami = `<div class="sa" style="background:#16203A"><div class="sa-cam">`
+    + layer(1, `<defs><linearGradient id="sa-hn-wall" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1B2746"/><stop offset="1" stop-color="#121A30"/></linearGradient></defs>
+      <rect x="-80" y="-40" width="560" height="380" fill="url(#sa-hn-wall)"/>
+      ${[40, 140, 260, 360].map((x) => `<circle cx="${x}" cy="12" r="5" fill="#FFE7A8"/><circle cx="${x}" cy="12" r="16" fill="#FFE7A8" opacity=".12"/>`).join("")}
+      <rect x="-80" y="226" width="560" height="120" fill="#22304F"/>`)
+    + layer(2, `<defs><linearGradient id="sa-hn-water" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#57C3E0"/><stop offset=".6" stop-color="#2683B8"/><stop offset="1" stop-color="#155C8E"/></linearGradient>
+      <clipPath id="sa-hn-tank"><rect x="18" y="28" width="364" height="196" rx="18"/></clipPath></defs>
+      <rect x="18" y="28" width="364" height="196" rx="18" fill="url(#sa-hn-water)"/>
+      <g clip-path="url(#sa-hn-tank)">
+        ${[[60, 40], [150, 60], [250, 30], [330, 50]].map(([x, w], i) => `<path class="sa-ray" style="animation-delay:-${i * 1.3}s" d="M${x} 28 L${x + w} 28 L${x + w * 2.4} 224 L${x + w * .6} 224Z" fill="#fff"/>`).join("")}
+        <path d="M18 206 Q80 196 150 204 T290 200 T382 204 V224 H18Z" fill="#E9D6B3" ${ink}/>
+        ${[[50, 206, "#3FBF86"], [70, 208, "#2F9E6E"], [300, 204, "#3FBF86"], [330, 206, "#2F9E6E"], [350, 205, "#7ED6A7"]].map(([x, y, c], i) => `<path class="sa-sway" style="animation-delay:-${i * .7}s" d="M${x} ${y} q-8 -22 2 -40 q8 -16 -2 -34" stroke="${c}" stroke-width="6" stroke-linecap="round" fill="none"/>`).join("")}
+        <ellipse cx="200" cy="208" rx="26" ry="10" fill="#8B95A8" ${ink}/><ellipse cx="236" cy="210" rx="14" ry="7" fill="#A3ADBE" ${ink}/>
+        ${fish(0, 80, 1.6, "#FF7A59", false, "sa-swimR", 16, 0)}
+        ${fish(0, 130, 1.2, "#F5B82E", true, "sa-swimL", 20, -6)}
+        ${fish(0, 168, 1.1, "#FF6F9E", false, "sa-swimR", 13, -8)}
+        ${fish(0, 108, .9, "#fff", true, "sa-swimL", 17, -12)}
+        <g class="sa-swimL" style="animation-duration:30s;animation-delay:-4s"><g transform="translate(0 64)">
+          <path d="M-34 0 Q-10 -26 26 -4 Q34 0 26 4 Q-10 26 -34 0Z" fill="#4A5B7A" ${ink}/><path d="M26 0 L60 -2" stroke="${INK}" stroke-width="2"/>
+          <circle cx="-18" cy="-4" r="2" fill="#fff"/></g></g>
+        ${[[110, 0], [210, -1.6], [300, -3.2], [70, -2.4]].map(([x, d]) => `<g class="sa-rise" style="animation-delay:${d}s"><circle cx="${x}" cy="206" r="3.5" fill="none" stroke="#fff" stroke-width="1.5"/><circle cx="${x + 6}" cy="194" r="2" fill="none" stroke="#fff" stroke-width="1.2"/></g>`).join("")}
+        <path d="M40 46 q60 -12 120 -6" stroke="#fff" stroke-width="5" fill="none" opacity=".35" stroke-linecap="round"/>
+      </g>
+      <rect x="18" y="28" width="364" height="196" rx="18" fill="none" stroke="${INK}" stroke-width="6"/>
+      <rect x="18" y="28" width="364" height="196" rx="18" fill="none" stroke="#8FA4C2" stroke-width="2" opacity=".5"/>`)
+    + layer(35, `<defs><filter id="sa-hn-blur" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="1.6"/></filter></defs>
+      <g class="sa-gp" stroke-linejoin="round">
+        <path d="M330 300 Q330 238 352 236 Q374 238 374 300Z" fill="#6C8FA8" ${ink}/>
+        <path d="M345 237 L352 252 L359 237Z" fill="#fff" stroke="${INK}" stroke-width="1.5"/>
+        <g class="sa-point">
+          <path d="M336 250 Q316 238 300 220" stroke="${INK}" stroke-width="9" stroke-linecap="round" fill="none"/>
+          <path d="M336 250 Q316 238 300 220" stroke="#6C8FA8" stroke-width="5.5" stroke-linecap="round" fill="none"/>
+          <circle cx="298" cy="217" r="3.8" fill="#E9C3A0" stroke="${INK}" stroke-width="1.8"/>
+        </g>
+        <g filter="url(#sa-hn-blur)">
+          <circle cx="352" cy="222" r="13" fill="#EBC8A6"/>
+          <ellipse cx="340" cy="221" rx="4" ry="5" fill="#E9EEF2"/><ellipse cx="364" cy="221" rx="4" ry="5" fill="#E9EEF2"/>
+          <path d="M344 228 Q352 238 360 228 Q357 234 352 234.5 Q347 234 344 228Z" fill="#E9EEF2"/>
+        </g>
+      </g>`)
+    + layer(4, (() => {
+      const cols = ["#2BA3AA", "#FF7A59", "#F5B82E", "#6C8FA8", "#FF6F9E", "#7ED6A7", "#9A8BE0"];
+      const skins = ["#F2D2B0", "#E0B48C", "#C8956B"];
+      let h = "";
+      [[-20, 262], [12, 250, 1], [40, 266], [78, 254], [112, 268], [146, 248, 1], [176, 262], [212, 252], [248, 266], [282, 256, 1], [306, 272], [400, 258], [430, 268]]
+        .forEach(([x, y, kid], i) => { h += head(x, y, cols[i % cols.length], skins[i % 3], i, kid); });
+      // ガラスに手をあてる子ども
+      h += `<g class="sa-bob" style="animation-duration:1.4s"><circle cx="146" cy="228" r="3.5" fill="#F2D2B0" ${ink}/><circle cx="160" cy="226" r="3.5" fill="#F2D2B0" ${ink}/></g>`;
+      // 笑い声
+      h += [[52, 242, 0], [118, 244, -.8], [196, 238, -1.6], [258, 242, -.4]].map(([x, y, d]) => `<g class="sa-laugh" style="animation-delay:${d}s">
+          <path d="M${x} ${y} l-5 -7 M${x + 6} ${y - 2} l0 -9 M${x + 12} ${y} l5 -7" stroke="#FFE7A8" stroke-width="2.4" stroke-linecap="round"/></g>`).join("");
+      return h;
+    })())
+    + `</div></div>`;
+
+  return { yume, hitonami };
 })();
 
 // 動く絵があれば HTML を返す（CSS は最初の1回だけページに足す）
