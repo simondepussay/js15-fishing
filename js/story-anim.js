@@ -225,14 +225,16 @@ const STORY_ANIM = (() => {
     + layer(1, `<defs><linearGradient id="sa-fd-sk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#9DB8E8"/><stop offset=".55" stop-color="#FFC9B4"/><stop offset="1" stop-color="#FFE6C8"/></linearGradient>
       <radialGradient id="sa-fd-sun"><stop offset="0" stop-color="#FFF6D8"/><stop offset=".45" stop-color="#FFD98A" stop-opacity=".6"/><stop offset="1" stop-color="#FFC9B4" stop-opacity="0"/></radialGradient></defs>
       <rect x="-80" y="-40" width="560" height="380" fill="url(#sa-fd-sk)"/>
-      <circle cx="330" cy="138" r="70" fill="url(#sa-fd-sun)"/><path d="M308 140 A22 22 0 0 1 352 140Z" fill="#FFF4D6"/>
+      <circle cx="330" cy="112" r="70" fill="url(#sa-fd-sun)"/><circle cx="330" cy="112" r="17" fill="#FFF4D6"/><circle cx="330" cy="112" r="12" fill="#FFE9A8"/>
       <g class="sa-cloud" style="animation-duration:50s"><ellipse cx="40" cy="40" rx="30" ry="8" fill="#fff" opacity=".7"/><ellipse cx="60" cy="35" rx="18" ry="7" fill="#fff" opacity=".7"/></g>
       <g class="sa-cloud" style="animation-duration:65s;animation-delay:-30s"><ellipse cx="40" cy="74" rx="24" ry="6" fill="#fff" opacity=".55"/></g>`)
     + layer(2, `<rect x="-80" y="140" width="560" height="200" fill="#4FA9C9"/>
       <path d="M-80 140 Q-20 134 40 140 T160 140 T280 140 T400 140 T520 140 V150 H-80Z" fill="#7CC6DC"/>
       <g transform="translate(56 140)"><path d="M-40 0 Q-30 -16 0 -18 Q30 -16 44 0Z" fill="#9BB79A" ${ink}/>
-        <path d="M8 -18 A12 11 0 0 1 32 -18Z" fill="#BFEFF2" stroke="${INK}" stroke-width="1.5"/>
-        <rect x="-22" y="-38" width="6" height="22" fill="#fff" stroke="${INK}" stroke-width="1.5"/><path d="M-23 -38 h8 l-4 -6z" fill="#FF7A59" stroke="${INK}" stroke-width="1.2"/></g>
+        <rect x="-26" y="-18" width="14" height="10" rx="1" fill="#B9A58A" stroke="${INK}" stroke-width="1.5"/>
+        <rect x="-22" y="-40" width="6" height="22" fill="#fff" stroke="${INK}" stroke-width="1.5"/><path d="M-23 -40 h8 l-4 -6z" fill="#FF7A59" stroke="${INK}" stroke-width="1.2"/>
+        <rect x="5" y="-22" width="30" height="10" rx="1" fill="#B9A58A" stroke="${INK}" stroke-width="1.5"/>
+        <path d="M8 -22 A12 11 0 0 1 32 -22Z" fill="#BFEFF2" stroke="${INK}" stroke-width="1.5"/></g>
       <g class="sa-glint"><rect x="300" y="146" width="44" height="2" rx="1" fill="#FFF4D6"/></g>
       <g class="sa-glint" style="animation-delay:-1.2s"><rect x="310" y="152" width="30" height="2" rx="1" fill="#FFF4D6"/></g>`)
     + layer(3, `<defs><linearGradient id="sa-fd-deep" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3A97BF"/><stop offset="1" stop-color="#123D63"/></linearGradient></defs>
@@ -250,14 +252,22 @@ const STORY_ANIM = (() => {
         <path d="M218 156 Q217 132 229 130 Q241 132 240 156Z" fill="#6C8FA8" ${ink}/>
         <path d="M225 131 L229 140 L233 131Z" fill="#fff" stroke="${INK}" stroke-width="1.3"/>
         <g class="sa-look">
-          <path d="M236 138 Q246 132 252 126" stroke="${INK}" stroke-width="8" stroke-linecap="round" fill="none"/>
-          <path d="M236 138 Q246 132 252 126" stroke="#6C8FA8" stroke-width="4.8" stroke-linecap="round" fill="none"/>
-          <rect x="248" y="118" width="20" height="7" rx="2" transform="rotate(-24 248 121)" fill="#C9A15A" ${ink}/>
+          <path d="M237 137 Q246 132 244 121" stroke="${INK}" stroke-width="8" stroke-linecap="round" fill="none"/>
+          <path d="M237 137 Q246 132 244 121" stroke="#6C8FA8" stroke-width="4.8" stroke-linecap="round" fill="none"/>
+          <g transform="rotate(-18 236 118)">
+            <rect x="235" y="113.5" width="13" height="9" rx="1.5" fill="#8A6A3A" ${ink}/>
+            <rect x="247" y="114.5" width="12" height="7" rx="1.5" fill="#C9A15A" ${ink}/>
+            <rect x="258" y="115.5" width="11" height="5" rx="1.5" fill="#E0BE76" ${ink}/>
+            <ellipse cx="270" cy="118" rx="1.6" ry="3.4" fill="#BFEFF2" stroke="${INK}" stroke-width="1.5"/>
+          </g>
+          <circle cx="244" cy="121" r="3.2" fill="#EBC8A6" stroke="${INK}" stroke-width="1.5"/>
         </g>
-        <g filter="url(#sa-fd-blur)"><circle cx="229" cy="120" r="10" fill="#EBC8A6"/>
+        <circle cx="229" cy="120" r="10" fill="#EBC8A6"/><g filter="url(#sa-fd-blur)">
           <ellipse cx="220" cy="119" rx="3" ry="4" fill="#E9EEF2"/><ellipse cx="238" cy="119" rx="3" ry="4" fill="#E9EEF2"/>
           <path d="M223 125 Q229 132 235 125 Q232 129 229 129.5 Q226 129 223 125Z" fill="#E9EEF2"/></g>
-        <path d="M150 172 H290 L272 198 H166Z" fill="#FF7A59" ${ink}/><path d="M156 180 H284" stroke="#fff" stroke-width="3"/>
+        <clipPath id="sa-fd-hull"><path d="M150 172 H290 L272 198 H166Z"/></clipPath>
+        <path d="M150 172 H290 L272 198 H166Z" fill="#FF7A59"/><rect x="140" y="178.5" width="160" height="3.5" fill="#fff" clip-path="url(#sa-fd-hull)"/>
+        <path d="M150 172 H290 L272 198 H166Z" fill="none" ${ink}/>
         <circle cx="190" cy="186" r="4" fill="#BFEFF2" ${ink}/><circle cx="250" cy="186" r="4" fill="#BFEFF2" ${ink}/>
       </g>`)
     + layer(4, `<g class="sa-wave"><path d="M-80 292 Q-50 278 -20 292 T40 292 T100 292 T160 292 T220 292 T280 292 T340 292 T400 292 T460 292 V340 H-80Z" fill="#2A7FA8" ${ink}/></g>
