@@ -86,6 +86,14 @@ const STORY_ANIM_CSS = `
 @keyframes sa-gh { 0% { opacity: 0; } 12%, 30% { opacity: .55; } 50%, 100% { opacity: 0; } }
 .sa-paper { animation: sa-pa 14s linear infinite; }
 @keyframes sa-pa { from { transform: translate(-40px, 0) rotate(0); } 50% { transform: translate(200px, -6px) rotate(180deg); } to { transform: translate(440px, 2px) rotate(360deg); } }
+.sa-mote { animation: sa-mo 7s linear infinite; }
+@keyframes sa-mo { from { transform: translate(0, 0); opacity: 0; } 20% { opacity: .9; } to { transform: translate(-30px, -60px); opacity: 0; } }
+.sa-scarf { transform-box: fill-box; transform-origin: 100% 20%; animation: sa-sc 1.4s ease-in-out infinite alternate; }
+@keyframes sa-sc { from { transform: rotate(-6deg) scaleX(.92); } to { transform: rotate(6deg) scaleX(1.05); } }
+.sa-fist { transform-box: fill-box; transform-origin: 50% 100%; animation: sa-fi 1.6s ease-in-out infinite; }
+@keyframes sa-fi { 0%, 100% { transform: rotate(0); } 50% { transform: rotate(-6deg); } }
+.sa-dawn { animation: sa-dw 6s ease-in-out infinite alternate; }
+@keyframes sa-dw { from { opacity: .55; } to { opacity: .95; } }
 @media (prefers-reduced-motion: reduce) { .sa * { animation: none !important; } }
 `;
 
@@ -377,7 +385,59 @@ const STORY_ANIM = (() => {
       <g opacity=".45">${Array.from({ length: 26 }, (_, i) => `<path class="sa-rain" style="animation-delay:-${((i * .37) % .9).toFixed(2)}s" d="M${-20 + i * 17} ${(i * 53) % 260} l-4 12" stroke="#E3E8F0" stroke-width="1.2" stroke-linecap="round"/>`).join("")}</g>`)
     + `</div></div>`;
 
-  return { yume, hitonami, funade, nagi, sabi };
+  // 6：十八の　今日こそたどる　祖父の跡
+  const chikai = `<div class="sa" style="background:#F6C9A0"><div class="sa-cam">`
+    + layer(1, `<defs><linearGradient id="sa-ck-sk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7FA6D9"/><stop offset=".55" stop-color="#F7C6A8"/><stop offset="1" stop-color="#FFE7B8"/></linearGradient>
+      <radialGradient id="sa-ck-sun"><stop offset="0" stop-color="#FFF6D8"/><stop offset=".4" stop-color="#FFD98A" stop-opacity=".7"/><stop offset="1" stop-color="#FFD98A" stop-opacity="0"/></radialGradient></defs>
+      <rect x="-80" y="-40" width="560" height="380" fill="url(#sa-ck-sk)"/>
+      <circle class="sa-dawn" cx="352" cy="160" r="80" fill="url(#sa-ck-sun)"/><circle cx="352" cy="160" r="16" fill="#FFF4D6"/>
+      <g class="sa-cloud" style="animation-duration:60s"><ellipse cx="40" cy="46" rx="34" ry="8" fill="#fff" opacity=".7"/><ellipse cx="62" cy="40" rx="20" ry="7" fill="#fff" opacity=".7"/></g>
+      <g class="sa-cloud" style="animation-duration:75s;animation-delay:-35s"><ellipse cx="40" cy="84" rx="26" ry="6" fill="#fff" opacity=".55"/></g>`)
+    + layer(2, `<rect x="-80" y="170" width="560" height="170" fill="#5FA9BE"/>
+      <g class="sa-wave"><path d="M-80 172 Q-40 167 0 172 T80 172 T160 172 T240 172 T320 172 T400 172 T480 172 V182 H-80Z" fill="#86C6D2"/></g>
+      ${[0, -1, -2].map((d, i) => `<g class="sa-glint" style="animation-delay:${d}s"><rect x="${330 + i * 6}" y="${178 + i * 7}" width="${40 - i * 8}" height="2" rx="1" fill="#FFF4D6"/></g>`).join("")}
+      <g class="sa-gull" style="animation-duration:18s"><path class="sa-wing" d="M0 60 q6 -6 12 0 q6 -6 12 0" stroke="${INK}" stroke-width="2" fill="none"/></g>`)
+    + layer(3, `<defs><linearGradient id="sa-ck-dome" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#C4D6D4"/><stop offset="1" stop-color="#7E9A9C"/></linearGradient>
+      <clipPath id="sa-ck-dc"><path d="M120 178 A90 84 0 0 1 300 178Z"/></clipPath>
+      <radialGradient id="sa-ck-door"><stop offset="0" stop-color="#FFF4C8"/><stop offset="1" stop-color="#F2B45E"/></radialGradient></defs>
+      <rect x="96" y="176" width="228" height="58" rx="10" fill="#D8CDB8" stroke="${INK}" stroke-width="3"/>
+      <path d="M120 178 A90 84 0 0 1 300 178Z" fill="url(#sa-ck-dome)" stroke="${INK}" stroke-width="3"/>
+      <g clip-path="url(#sa-ck-dc)">
+        <path d="M150 178 A60 70 0 0 1 270 178 M180 178 A30 78 0 0 1 240 178 M210 94 V178 M124 150 H296 M140 122 H280" stroke="${INK}" stroke-width="1.5" fill="none" opacity=".35"/>
+        <path d="M168 110 l10 14 l-6 8 l12 10" stroke="${INK}" stroke-width="1.2" fill="none" opacity=".6"/>
+        <path d="M150 120 q40 -30 90 -24" stroke="#fff" stroke-width="5" fill="none" opacity=".4" stroke-linecap="round"/>
+      </g>
+      <rect x="207" y="80" width="6" height="16" fill="${INK}"/><path d="M213 82 q8 6 4 16 q-6 -4 -4 -16z" fill="#9C8A5E" stroke="${INK}" stroke-width="1.2"/>
+      <path d="M60 234 V194 A26 26 0 0 1 112 194 V234Z" fill="#D8CDB8" stroke="${INK}" stroke-width="3"/>
+      <path d="M308 234 V194 A26 26 0 0 1 360 194 V234Z" fill="#D8CDB8" stroke="${INK}" stroke-width="3"/>
+      ${[[86, 11], [334, 11], [140, 9], [280, 9]].map(([x, r]) => `<path d="M${x - 3} ${204 + r} q1 10 -1 18" stroke="#A0643C" stroke-width="2" opacity=".6" fill="none" stroke-linecap="round"/><circle cx="${x}" cy="204" r="${r}" fill="#5C6B76" stroke="#7A5038" stroke-width="2.5"/>`).join("")}
+      <path class="sa-dawn" d="M190 234 V208 A20 20 0 0 1 230 208 V234Z" fill="url(#sa-ck-door)" stroke="${INK}" stroke-width="2"/>
+      <path d="M190 234 V208 A20 20 0 0 1 200 191 V234Z" fill="#6E513E" stroke="${INK}" stroke-width="1.5"/>
+      <g transform="translate(160 182)"><g class="sa-swing"><rect x="0" y="0" width="100" height="16" rx="8" fill="#C9735C" stroke="${INK}" stroke-width="2"/>
+        <text x="50" y="12" text-anchor="middle" font-size="10.5" font-weight="800" fill="#FFF3E6" letter-spacing="2" font-family="sans-serif">海の水族館</text></g></g>
+      ${Array.from({ length: 8 }, (_, i) => `<circle class="sa-mote" style="animation-delay:-${(i * .9).toFixed(1)}s" cx="${196 + (i * 7) % 28}" cy="${226 - (i * 5) % 18}" r="${1 + (i % 3) * .4}" fill="#FFF4C8"/>`).join("")}
+      <rect x="-80" y="232" width="560" height="10" fill="#B9AA8E"/>`)
+    + layer(35, `<g stroke-linejoin="round">
+        <path d="M160 246 l28 -5 l1.5 4 l-28 5z" fill="#8A6A3A" stroke="${INK}" stroke-width="1.5"/><path d="M234 242 l30 4 l-.8 4 l-30 -4z" fill="#8A6A3A" stroke="${INK}" stroke-width="1.5"/>
+</g>`)
+    + layer(4, `<rect x="-80" y="240" width="560" height="100" fill="#D9C7A2"/>
+      ${[[120, 258], [300, 262]].map(([x, y]) => `<g class="sa-sway"><path d="M${x} ${y} q-3 -9 -1 -14 M${x + 3} ${y} q1 -8 5 -11" stroke="#6F8A5A" stroke-width="2" fill="none" stroke-linecap="round"/></g>`).join("")}
+      <g stroke-linejoin="round" transform="translate(276 270) scale(1.45)">
+        <ellipse cx="0" cy="0" rx="14" ry="2.6" fill="${INK}" opacity=".18"/>
+        <path d="M-4 -30 L-9 -1 M4 -30 L9 -1" stroke="${INK}" stroke-width="7" stroke-linecap="round" fill="none"/><path d="M-4 -30 L-9 -1 M4 -30 L9 -1" stroke="#3B4A5C" stroke-width="4" stroke-linecap="round" fill="none"/>
+        <path d="M-7 -50 Q-11 -40 -10 -31" stroke="${INK}" stroke-width="7" stroke-linecap="round" fill="none"/><path d="M-7 -50 Q-11 -40 -10 -31" stroke="#F5B82E" stroke-width="4" stroke-linecap="round" fill="none"/><circle cx="-10" cy="-29.5" r="2.6" fill="#EBC8A6" stroke="${INK}" stroke-width="1.2"/>
+        <path d="M-9 -27 Q-10 -50 0 -53 Q10 -50 9 -27Z" fill="#F5B82E" ${ink}/>
+        <g class="sa-fist"><path d="M7 -50 Q15 -58 14 -72" stroke="${INK}" stroke-width="7" stroke-linecap="round" fill="none"/><path d="M7 -50 Q15 -58 14 -72" stroke="#F5B82E" stroke-width="4" stroke-linecap="round" fill="none"/><circle cx="14" cy="-75" r="3.4" fill="#EBC8A6" stroke="${INK}" stroke-width="1.3"/></g>
+        <clipPath id="sa-ck-head"><circle cx="0" cy="-62" r="8"/></clipPath>
+        <circle cx="0" cy="-62" r="8" fill="#EBC8A6"/>
+        <path d="M-10 -75 H10 V-55.5 Q5 -56.5 0 -55.2 Q-5 -56.5 -10 -55.5Z" fill="#4A3428" clip-path="url(#sa-ck-head)"/>
+        <circle cx="0" cy="-62" r="8" fill="none" stroke="${INK}" stroke-width="1.2"/>
+        <path class="sa-scarf" d="M-4 -53 Q-14 -53 -22 -57 Q-19 -51 -24 -48 Q-14 -49 -5 -50Z" fill="#FF7A59" stroke="${INK}" stroke-width="1.3"/>
+        <path d="M-6 -53 Q0 -50 6 -53" stroke="${INK}" stroke-width="6" stroke-linecap="round" fill="none"/><path d="M-6 -53 Q0 -50 6 -53" stroke="#FF7A59" stroke-width="3.6" stroke-linecap="round" fill="none"/>
+      </g>`)
+    + `</div></div>`;
+
+  return { yume, hitonami, funade, nagi, sabi, chikai };
 })();
 
 // 動く絵があれば HTML を返す（CSS は最初の1回だけページに足す）
