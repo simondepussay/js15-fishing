@@ -11,7 +11,6 @@ const STORY = [
   { id: "nagi",     art: "first",   need: null, text: ["その日だけ", "船は帰らず", "凪の海"] },
   { id: "sabi",     art: "museum",  need: null, text: ["さびる窓", "客は日ごとに", "誰もなし"] },
   { id: "chikai",   art: "grandpa", need: null, text: ["十八の", "今日こそたどる", "祖父の跡"] },
-  { id: "nisshi",   art: "first",   need: null, text: ["祖父の竿", "日誌を胸に", "港から"] },
   // 黒潮の沖
   { id: "kage",     art: "boat",    need: "kuroshio", text: ["黒潮の", "沖に大きな", "影ひとつ"] },
   { id: "buoy",     art: "boat",    need: "kuroshio", text: ["流れつく", "祖父の船の名", "古いブイ"] },

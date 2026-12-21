@@ -21,9 +21,9 @@ const Book = (() => {
   const seaFirstPage = (id) => FISH_FIRST + FISH_LIST.findIndex((p) => p.sea.id === id);
   const JUNK_FIRST = FISH_FIRST + FISH_PAGES;
   const JUNK_PAGES = Math.ceil(junkData.length / PER_PAGE);
-  // おはなし（絵本）：とびらのページのあと、1ページ目がかならず左ページから始まるように
-  const STORY_TITLE = JUNK_FIRST + JUNK_PAGES;
-  const STORY_FIRST = STORY_TITLE + 1 + ((STORY_TITLE + 1) % 2);
+  // おはなし（絵本）：1ページ目がかならず左ページから始まるように（あいだは白いページ）
+  const STORY_START = JUNK_FIRST + JUNK_PAGES;
+  const STORY_FIRST = STORY_START + (STORY_START % 2);
   const LAST = STORY_FIRST + STORY.length; // 最後のページ（おわり）
   const SPREADS = Math.ceil((LAST + 1) / 2);
 
@@ -43,7 +43,7 @@ const Book = (() => {
       tabs: [
         ...SEAS.map((sea) => ({ label: sea.name, page: seaFirstPage(sea.id), color: sea.color })),
         { label: "がらくた", page: JUNK_FIRST, color: "#8A7A5C" },
-        { label: "おはなし", page: STORY_TITLE, color: "#FF7A59" },
+        { label: "おはなし", page: STORY_FIRST, color: "#FF7A59" },
       ],
       cover: { kicker: "FISH ENCYCLOPEDIA", title: "魚図鑑", sub: "海ごとの魚・がらくた・おはなし", cls: " cover--zukan" },
     },
@@ -66,9 +66,8 @@ const Book = (() => {
     if (n === 6) return stats1();
     if (n === 7) return stats2();
     if (n >= FISH_FIRST && n < JUNK_FIRST) return fishPage(n - FISH_FIRST);
-    if (n >= JUNK_FIRST && n < STORY_TITLE) return junkPage(n - JUNK_FIRST);
-    if (n === STORY_TITLE) return storyTitle();
-    if (n > STORY_TITLE && n < STORY_FIRST) return folio(n);
+    if (n >= JUNK_FIRST && n < STORY_START) return junkPage(n - JUNK_FIRST);
+    if (n >= STORY_START && n < STORY_FIRST) return folio(n);
     if (n >= STORY_FIRST && n < LAST) return storyPage(n - STORY_FIRST);
     if (n === LAST) return endPage();
     return "";
@@ -308,17 +307,6 @@ const Book = (() => {
           </article>`;
       }).join("")}
       ${folio(JUNK_FIRST + i)}`;
-  }
-
-  function storyTitle() {
-    return `
-      <div class="story-title">
-        <p class="story__kicker">おはなし</p>
-        <div class="story-title__art">${storySVG("end")}</div>
-        <h2>おじいちゃんの水族館</h2>
-        <p>祖父をさがす、海の旅</p>
-      </div>
-      ${folio(STORY_TITLE)}`;
   }
 
   // おはなし：上に絵、下に俳句（3行）。まだ読めないページはかげ絵とヒント

@@ -2483,11 +2483,6 @@ body.is-playing .awa__b.is-luck { pointer-events: none; }
 .story__art { aspect-ratio: 4 / 3; border-radius: 14px; overflow: hidden; box-shadow: 0 3px 0 rgba(18, 50, 70, .08); background: #EAF6F8; }
 .story__art svg, .story__art img { display: block; width: 100%; height: 100%; object-fit: cover; }
 .story figcaption { margin-top: 14px; text-align: center; font-family: var(--serif); font-size: 15px; line-height: 1.9; color: #123246; }
-.story-title { height: calc(100% - 30px); display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; gap: 10px; }
-.story-title__art { width: 78%; aspect-ratio: 4 / 3; border-radius: 50% / 46%; overflow: hidden; box-shadow: 0 0 0 6px #fff, 0 0 0 8px #FF7A59; }
-.story-title__art svg { width: 100%; height: 100%; display: block; }
-.story-title h2 { margin: 14px 0 0; font-family: var(--serif); font-size: 26px; color: #1D3A5F; letter-spacing: .08em; }
-.story-title p:last-child { margin: 0; color: #5A7487; font-size: 14px; letter-spacing: .15em; }
 .story figcaption span { display: block; }
 @media (max-width: 760px) { .story figcaption { font-size: 14px; } }
 .story.is-locked .story__art { position: relative; }
@@ -2500,7 +2495,7 @@ body.is-playing .awa__b.is-luck { pointer-events: none; }
 .story figcaption span { white-space: nowrap; }
 @media (max-width: 760px) { .story figcaption span { white-space: normal; } }
 .story { width: 100%; } .story > * { width: 100%; }
-@media (max-width: 760px) { .story-title h2 { font-size: 16px; letter-spacing: 0; } .story-title p:last-child { font-size: 10px; letter-spacing: 0; } .story figcaption { font-size: 11px; line-height: 1.7; } }
+@media (max-width: 760px) { .story figcaption { font-size: 11px; line-height: 1.7; } }
 
 /* ===== 竜宮の海の生きもの（ui.js の CX）。回転の中心は絵の座標 ===== */
 .cx * { transform-box: view-box; }
