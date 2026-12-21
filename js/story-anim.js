@@ -60,8 +60,6 @@ const STORY_ANIM_CSS = `
 @keyframes sa-wk { from { transform: translateX(0); opacity: .9; } to { transform: translateX(-40px); opacity: 0; } }
 .sa-shadow { animation: sa-sh 22s ease-in-out infinite alternate; }
 @keyframes sa-sh { from { transform: translateX(-30px); } to { transform: translateX(40px); } }
-.sa-q { animation: sa-qq 3s ease-in-out infinite; }
-@keyframes sa-qq { 0%, 100% { opacity: 0; } 40%, 60% { opacity: .9; } }
 .sa-look { transform-box: fill-box; transform-origin: 0% 50%; animation: sa-lk 4s ease-in-out infinite alternate; }
 @keyframes sa-lk { from { transform: rotate(-4deg); } to { transform: rotate(3deg); } }
 @media (prefers-reduced-motion: reduce) { .sa * { animation: none !important; } }
@@ -220,7 +218,7 @@ const STORY_ANIM = (() => {
   const shadowFish = (x, y, s, d) => `<g class="sa-shadow" style="animation-delay:${d}s;animation-duration:${18 + Math.abs(d) * 2}s"><g transform="translate(${x} ${y}) scale(${s})">
       <path d="M-30 0 Q-6 -16 24 -2 L40 -14 L36 0 L40 14 L24 2 Q-6 16 -30 0Z" fill="#0B2B47" opacity=".55"/>
       <circle cx="-18" cy="-2" r="2.4" fill="#9FE3F0" opacity=".7"/></g>
-      <text class="sa-q" style="animation-delay:${d}s" x="${x + 6 * s}" y="${y - 18 * s}" font-size="${14 * s}" font-weight="800" fill="#BFEFF2" text-anchor="middle" font-family="sans-serif">?</text></g>`;
+      </g>`;
   const funade = `<div class="sa" style="background:#FFD6C2"><div class="sa-cam">`
     + layer(1, `<defs><linearGradient id="sa-fd-sk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#9DB8E8"/><stop offset=".55" stop-color="#FFC9B4"/><stop offset="1" stop-color="#FFE6C8"/></linearGradient>
       <radialGradient id="sa-fd-sun"><stop offset="0" stop-color="#FFF6D8"/><stop offset=".45" stop-color="#FFD98A" stop-opacity=".6"/><stop offset="1" stop-color="#FFC9B4" stop-opacity="0"/></radialGradient></defs>
@@ -230,11 +228,16 @@ const STORY_ANIM = (() => {
       <g class="sa-cloud" style="animation-duration:65s;animation-delay:-30s"><ellipse cx="40" cy="74" rx="24" ry="6" fill="#fff" opacity=".55"/></g>`)
     + layer(2, `<rect x="-80" y="140" width="560" height="200" fill="#4FA9C9"/>
       <path d="M-80 140 Q-20 134 40 140 T160 140 T280 140 T400 140 T520 140 V150 H-80Z" fill="#7CC6DC"/>
-      <g transform="translate(56 140)"><path d="M-40 0 Q-30 -16 0 -18 Q30 -16 44 0Z" fill="#9BB79A" ${ink}/>
-        <rect x="-26" y="-18" width="14" height="10" rx="1" fill="#B9A58A" stroke="${INK}" stroke-width="1.5"/>
-        <rect x="-22" y="-40" width="6" height="22" fill="#fff" stroke="${INK}" stroke-width="1.5"/><path d="M-23 -40 h8 l-4 -6z" fill="#FF7A59" stroke="${INK}" stroke-width="1.2"/>
-        <rect x="5" y="-22" width="30" height="10" rx="1" fill="#B9A58A" stroke="${INK}" stroke-width="1.5"/>
-        <path d="M8 -22 A12 11 0 0 1 32 -22Z" fill="#BFEFF2" stroke="${INK}" stroke-width="1.5"/></g>
+      <g transform="translate(62 141)"><path d="M-64 0 Q-50 -21 -4 -25 Q44 -21 62 0Z" fill="#9BB79A" stroke="${INK}" stroke-width="1.5"/>
+        <path d="M-56 -2 Q-40 -10 -20 -10" stroke="#7FA07E" stroke-width="1.2" fill="none"/><path d="M28 -6 Q44 -8 52 -3" stroke="#7FA07E" stroke-width="1.2" fill="none"/>
+        <g transform="translate(0 4)"><rect x="-40" y="-18.5" width="10" height="3" rx=".5" fill="#B9A58A" stroke="${INK}" stroke-width="1"/>
+        <path d="M-38.5 -18 L-37.5 -38 L-32.5 -38 L-31.5 -18Z" fill="#fff" stroke="${INK}" stroke-width="1"/>
+        <path d="M-38.1 -26 L-31.9 -26 L-32.1 -30 L-37.9 -30Z" fill="#FF7A59"/>
+        <rect x="-38.5" y="-42" width="7" height="4" fill="#FFE9A8" stroke="${INK}" stroke-width="1"/><path d="M-39.5 -42 L-35 -46 L-30.5 -42Z" fill="#FF7A59" stroke="${INK}" stroke-width="1"/>
+        </g><g transform="translate(-8 5)"><rect x="1" y="-25.5" width="36" height="3" rx=".5" fill="#B9A58A" stroke="${INK}" stroke-width="1"/>
+        <rect x="2" y="-33" width="5" height="8" fill="#E9F4F6" stroke="${INK}" stroke-width="1"/><rect x="31" y="-33" width="5" height="8" fill="#E9F4F6" stroke="${INK}" stroke-width="1"/>
+        <path d="M7 -25.5 A12 11 0 0 1 31 -25.5Z" fill="#BFEFF2" stroke="${INK}" stroke-width="1"/><path d="M13 -31 Q19 -35 25 -31" stroke="#fff" stroke-width="1" fill="none" opacity=".8"/>
+        <circle cx="4.5" cy="-29" r="1" fill="#4FA9C9"/><circle cx="33.5" cy="-29" r="1" fill="#4FA9C9"/></g></g>
       <g class="sa-glint"><rect x="300" y="146" width="44" height="2" rx="1" fill="#FFF4D6"/></g>
       <g class="sa-glint" style="animation-delay:-1.2s"><rect x="310" y="152" width="30" height="2" rx="1" fill="#FFF4D6"/></g>`)
     + layer(3, `<defs><linearGradient id="sa-fd-deep" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3A97BF"/><stop offset="1" stop-color="#123D63"/></linearGradient></defs>
@@ -262,7 +265,7 @@ const STORY_ANIM = (() => {
           </g>
           <circle cx="244" cy="121" r="3.2" fill="#EBC8A6" stroke="${INK}" stroke-width="1.5"/>
         </g>
-        <circle cx="229" cy="120" r="10" fill="#EBC8A6"/><g filter="url(#sa-fd-blur)">
+        <circle cx="229" cy="120" r="10" fill="#EBC8A6" stroke="${INK}" stroke-width="1"/><g filter="url(#sa-fd-blur)">
           <ellipse cx="220" cy="119" rx="3" ry="4" fill="#E9EEF2"/><ellipse cx="238" cy="119" rx="3" ry="4" fill="#E9EEF2"/>
           <path d="M223 125 Q229 132 235 125 Q232 129 229 129.5 Q226 129 223 125Z" fill="#E9EEF2"/></g>
         <clipPath id="sa-fd-hull"><path d="M150 172 H290 L272 198 H166Z"/></clipPath>
