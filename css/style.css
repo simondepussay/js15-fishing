@@ -2628,3 +2628,49 @@ body[data-sea="ryugu"] {
   .hud__stats div:last-child dt { display: none; }
   .hud__stats div:first-child { display: none; }
 }
+
+/* ---------- 魚の動き（港・黒潮・珊瑚・深海の魚） ---------- */
+[class^="fa-"] { transform-box: view-box; animation-timing-function: ease-in-out; animation-iteration-count: infinite; animation-direction: alternate; }
+.fa-swim { animation-name: fa-swim; }
+.fa-tail { animation-name: fa-tail; }
+.fa-fin { animation-name: fa-fin; }
+.fa-pec { animation-name: fa-pec; }
+.fa-flapUp { animation-name: fa-flapUp; }
+.fa-flapDown { animation-name: fa-flapDown; }
+.fa-flap { animation-name: fa-flap; }
+.fa-undulate { animation-name: fa-undulate; }
+.fa-ripple { animation: fa-ripple 1.2s linear infinite; }
+.fa-ripple2 { animation-name: fa-ripple2; }
+.fa-puff { animation-name: fa-puff; animation-direction: normal; }
+.fa-banner { animation-name: fa-banner; }
+.fa-whip { animation-name: fa-whip; }
+.fa-gulp { animation-name: fa-gulp; animation-direction: normal; }
+@keyframes fa-swim { from { transform: translateY(-2px) rotate(-1deg); } to { transform: translateY(2px) rotate(1deg); } }
+@keyframes fa-tail { from { transform: rotate(-9deg) scaleX(.94); } to { transform: rotate(9deg) scaleX(1); } }
+@keyframes fa-fin { from { transform: skewX(-6deg); } to { transform: skewX(5deg); } }
+@keyframes fa-pec { from { transform: rotate(-16deg); } to { transform: rotate(14deg); } }
+@keyframes fa-flapUp { from { transform: rotate(-14deg); } to { transform: rotate(10deg); } }
+@keyframes fa-flapDown { from { transform: rotate(14deg); } to { transform: rotate(-10deg); } }
+@keyframes fa-flap { from { transform: scaleY(1.04); } to { transform: scaleY(.82); } }
+@keyframes fa-undulate { from { transform: skewY(-3deg) scaleX(1.01); } to { transform: skewY(3deg) scaleX(.99); } }
+@keyframes fa-ripple { to { stroke-dashoffset: -10; } }
+@keyframes fa-ripple2 { from { transform: scale(1, 1); } to { transform: scale(1.03, .94); } }
+@keyframes fa-puff { 0%, 60%, 100% { transform: scale(1); } 70%, 88% { transform: scale(1.16); } }
+@keyframes fa-banner { from { transform: rotate(-4deg) skewX(-6deg); } to { transform: rotate(3deg) skewX(4deg); } }
+@keyframes fa-whip { from { transform: rotate(-5deg); } to { transform: rotate(5deg); } }
+@keyframes fa-gulp { 0%, 70%, 100% { transform: scale(1); } 80% { transform: scale(1.12, 1.18); } 90% { transform: scale(.97); } }
+.silhouette [class^="fa-"] { animation: none !important; }
+@media (prefers-reduced-motion: reduce) { [class^="fa-"] { animation: none !important; } }
+/* おはなし：俳句は3行、階段のように少しずつ右へ */
+.story .haiku { display: inline-block; text-align: left; font-size: 17px; line-height: 1.75; letter-spacing: .12em; }
+.story .haiku span { display: block; }
+.story .haiku span:nth-child(2) { padding-left: 1.4em; }
+.story .haiku span:nth-child(3) { padding-left: 2.8em; }
+@media (max-width: 760px) { .story .haiku { font-size: 14px; line-height: 1.6; } }
+
+/* しおりが7つあっても本の高さにおさまるように（PC） */
+@media (min-width: 761px) {
+  .book__tabs { top: 24px; bottom: auto; height: calc(min(760px, max(420px, 100vh - 130px)) - 48px); max-height: 640px; gap: 4px; }
+  .book__tabs button { flex: 1 1 0; min-height: 0; display: flex; align-items: center; justify-content: center; white-space: nowrap; overflow: hidden;
+    padding-top: 4px; padding-bottom: 4px; font-size: clamp(10px, 1.9vh, 14px); letter-spacing: .08em; }
+}
