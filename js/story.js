@@ -16,14 +16,14 @@ const STORY = [
   { id: "kage",     art: "boat",    need: "kuroshio", text: ["黒潮の", "沖に大きな", "影ひとつ"] },
   { id: "buoy",     art: "boat",    need: "kuroshio", text: ["流れつく", "祖父の船の名", "古いブイ"] },
   // 珊瑚の海
-  { id: "miya",     art: "coral",   need: "sango", text: ["島の人", "海の底には", "光る宮"] },
   { id: "boushi",   art: "coral",   need: "sango", text: ["珊瑚礁", "祖父の帽子が", "ゆれている"] },
-  // 深海
-  { id: "michi",    art: "deep",    need: "shinkai", text: ["竜宮へ", "亀が知ってる", "海の道"] },
-  { id: "tomoshibi", art: "angler", need: "shinkai", text: ["闇の底", "ゆれる小さな", "祖父の灯か"] },
+  { id: "miya",     art: "coral",   need: "sango", text: ["島の人", "海の底には", "光る宮"] },
+  // 深海：亀を追っていたと分かる
+  { id: "bin",      art: "deep",    need: "shinkai", text: ["瓶の中", "「亀を追う」とだけ", "走り書き"] },
+  { id: "ankou",    art: "angler",  need: "shinkai", text: ["灯を追えば", "鮟鱇の口", "また違う"] },
   // 竜宮の海
-  { id: "densetsu", art: "deep",    need: "ryugu", text: ["さらに奥", "伝説の海", "竜宮へ"] },
-  { id: "chouchin", art: "angler",  need: "ryugu", text: ["提灯の", "あかりがゆれる", "波の下"] },
+  { id: "mon",      art: "deep",    need: "ryugu", text: ["赤い門", "くぐれば鯛と", "平目舞う"] },
+  { id: "ookime",   art: "deep",    need: "ryugu", text: ["大きな目", "波のあいだに", "見ひらいて"] },
   // 乙姫の亀を釣ったら
   { id: "kame",     art: "turtle",  need: "fish:otohimegame", text: ["亀が言う", "「あの人ならば", "ついてきて」"] },
   // おじいちゃんを釣ったら
