@@ -174,7 +174,9 @@ function fish(perfects = 0, rareBonus = 0) {
   addLog(caught.name, size, value);
 
   const firstEver = stats.landed === 1;
-  renderResult(caught, catches[caught.id], { size, value, perfects, sizeClass: s, had, firstEver });
+  // はじめての案内のあいだは「水槽に入れる」を出す（1匹目を売ってしまっても、つぎの魚で）
+  const toAqua = firstEver || stats.onboard === "aqua";
+  renderResult(caught, catches[caught.id], { size, value, perfects, sizeClass: s, had, firstEver, toAqua });
   renderCollection(catches, openDetail);
   showNotice(`${s === 4 ? "ヌシだ！ " : ""}${caught.name}（${size} cm・${k.name}）が釣れた！ +${yen(pay)}`);
   if (typeof Onboard !== "undefined") Onboard.caught(firstEver);

@@ -1630,6 +1630,8 @@ const Aquarium = (() => {
     if (win) enterTank(+win.dataset.tank);
   });
   // 名前を変える：入力中は幅を合わせ、Enter か外をタップで決定
+  // 名前をタップしたら全体を選ぶ：そのまま打てば新しい名前になる
+  hall.addEventListener("focusin", (e) => { const n = e.target.closest(".hall__name"); if (n) setTimeout(() => n.select(), 0); });
   hall.addEventListener("input", (e) => { const n = e.target.closest(".hall__name"); if (n) n.style.width = nameW(n.value || " "); });
   hall.addEventListener("keydown", (e) => { const n = e.target.closest(".hall__name"); if (!n) return; if (e.key === "Enter") n.blur(); if (e.key === "Escape") { n.value = nameOf(+n.dataset.name); n.blur(); } e.stopPropagation(); });
   hall.addEventListener("focusin", (e) => { const n = e.target.closest(".hall__name"); if (n) n.select(); });

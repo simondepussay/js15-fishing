@@ -2944,11 +2944,11 @@ body.is-playing .goal, body.aqua-open .goal, body.is-playing .guide, body.aqua-o
   .guide__say { font-size: 13px; margin-bottom: 40px; }
   .guide__say span { font-size: 12px; }
 }
-.aqua-tip { position: absolute; left: 50%; bottom: 24px; z-index: 80; display: flex; align-items: center; gap: 4px; padding: 8px 16px 8px 8px; border-radius: 18px; background: #fff; box-shadow: 0 6px 20px rgba(18,50,70,.28); color: #123246; transform: translateX(-50%); animation: tip-in .5s cubic-bezier(.2,.9,.3,1.4); cursor: pointer; max-width: 92vw; }
+.aqua-tip { position: absolute; left: 50%; top: 72px; z-index: 80; display: flex; align-items: center; gap: 4px; padding: 8px 16px 8px 8px; border-radius: 18px; background: #fff; box-shadow: 0 6px 20px rgba(18,50,70,.28); color: #123246; transform: translateX(-50%); animation: tip-in .5s cubic-bezier(.2,.9,.3,1.4); cursor: pointer; max-width: 92vw; }
 .aqua-tip.is-out { opacity: 0; transition: opacity .4s; }
 .aqua-tip__turtle { width: 74px; flex: none; }
 .aqua-tip__turtle svg { width: 100%; height: auto; display: block; }
 .aqua-tip p { margin: 0; font-size: 14px; line-height: 1.45; }
 .aqua-tip b { display: block; }
 .aqua-tip span { font-size: 12px; color: #36506E; }
-@keyframes tip-in { from { opacity: 0; transform: translate(-50%, 14px) scale(.9); } }
+@keyframes tip-in { from { opacity: 0; transform: translate(-50%, -14px) scale(.9); } }
