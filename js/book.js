@@ -9,7 +9,8 @@ const Book = (() => {
   const modal = $("detail");
 
   const PER_PAGE = 2;
-  const FISH_FIRST = 8;
+  const MEDAL_FIRST = 8; // メダル（2ページ）
+  const FISH_FIRST = 10;
   // 図鑑は海ごとに、1ページ2匹
   const FISH_LIST = [];
   SEAS.forEach((sea) => {
@@ -35,6 +36,7 @@ const Book = (() => {
         { label: "遊び方", page: 1, color: "var(--turquoise)" },
         { label: "海のしかけ", page: 4, color: "#2354A5" },
         { label: "記録", page: 6, color: "#2F9E6E" },
+        { label: "メダル", page: MEDAL_FIRST, color: "#E0A21A" },
       ],
       cover: { kicker: "FISHING NOTE", title: "釣り手帳", sub: "遊び方・記録", cls: "" },
     },
@@ -65,6 +67,7 @@ const Book = (() => {
     if (n === 5) return rules(["shinkai", "ryugu"], 2);
     if (n === 6) return stats1();
     if (n === 7) return stats2();
+    if (n >= MEDAL_FIRST && n < FISH_FIRST) return Medals.page(n - MEDAL_FIRST) + folio(n);
     if (n >= FISH_FIRST && n < JUNK_FIRST) return fishPage(n - FISH_FIRST);
     if (n >= JUNK_FIRST && n < STORY_TITLE) return junkPage(n - JUNK_FIRST);
     if (n === STORY_TITLE) return storyTitle();
@@ -396,11 +399,12 @@ const Book = (() => {
   // ---------- 開く・閉じる ----------
 
   // m：開く本（"tuto" = チュートリアル、"zukan" = 図鑑）
-  function show(m = "tuto") {
+  function show(m = "tuto", p) {
     if (open) return;
     open = true;
     mode = BOOKS[m] ? m : "tuto";
     spread = BOOKS[mode].spreads[0];
+    if (p != null) spread = Math.max(spread, Math.min(BOOKS[mode].spreads[1], Math.floor(p / 2)));
     book.dataset.book = mode;
     book.querySelector(".book__tabs").innerHTML = BOOKS[mode].tabs
       .map((s) => `<button type="button" data-goto="${s.page}" style="background:${s.color}">${s.label}</button>`).join("");

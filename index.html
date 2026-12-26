@@ -146,6 +146,8 @@
         <button type="button" data-act="store">しまう</button>
       </div>
       <div class="aqua__glass"></div>
+      <button type="button" class="aqua__back" id="aquaBack" aria-label="廊下にもどる"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M12.5 3.5 L6 10 L12.5 16.5" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+      <button type="button" class="aqua__fold" id="aquaFold" aria-label="パネルをたたむ" aria-expanded="true"><svg viewBox="0 0 14 20" aria-hidden="true"><path d="M4 4 L10 10 L4 16" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
     </div>
     <aside class="aqua__side">
       <div class="aqua__helix" id="aquaHelix" aria-hidden="true"></div>
@@ -166,6 +168,16 @@
       <div class="aqua__seas" id="aquaSets" aria-label="海をえらぶ（1つの海の魚を全種類入れると入館料 +25%）"></div>
       <div class="aqua__panel" id="aquaPanel"></div>
     </aside>
+    <!-- 廊下：水槽をえらぶ（タップで大きく） -->
+    <div class="hall" id="hall" hidden>
+      <header class="hall__head">
+        <h2>水族館</h2>
+        <nav class="hall__map" id="hallMap" aria-label="水槽の地図"></nav>
+        <button type="button" class="modal__close" data-aqua-close aria-label="閉じる">×</button>
+      </header>
+      <div class="hall__track" id="hallTrack"></div>
+      <div class="hall__floor" aria-hidden="true"></div>
+    </div>
   </div>
 
   <!-- 魚の詳細 -->
@@ -186,6 +198,7 @@
   <script src="js/book.js"></script>
   <script src="js/app.js"></script>
   <script src="js/aquarium.js"></script>
+  <script src="js/medals.js"></script>
   <script src="js/luck.js"></script>
   <script src="js/vendor/msal-browser.min.js"></script>
   <script src="js/auth-config.js"></script>
