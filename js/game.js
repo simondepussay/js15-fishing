@@ -16,6 +16,18 @@ const Game = (() => {
   const combo = $("combo");
   const hint = $("hint");
   const fx = $("fx");
+  // はじめての釣り：お手本の手と「やさしいモード」
+  const coachHand = document.createElement("div");
+  coachHand.className = "coach-hand";
+  coachHand.hidden = true;
+  coachHand.innerHTML = `<svg viewBox="0 0 34 40" aria-hidden="true"><path d="M12 4c2-2 5 0 5 3v12l2-1c2-1 4 0 4 2l1-1c2-1 4 1 4 3v8c0 6-4 9-10 9h-2c-4 0-7-3-9-6L3 25c-1-2 1-4 3-3l3 3V7c0-2 1-3 3-3z"/></svg>`;
+  document.body.appendChild(coachHand);
+  const easyTag = document.createElement("p");
+  easyTag.className = "easy-tag";
+  easyTag.hidden = true;
+  easyTag.textContent = "はじめての釣り：やさしいモード";
+  document.body.appendChild(easyTag);
+  const EASY_CATCHES = 3; // 最初の3匹は、ゲージが高めから始まり、ゆっくり下がる
 
   // gain：1回の remplissage のあいだに下がった分（loss）に足す量
   // GOOD でも少しだけプラス、PERFECT は大きくプラス
@@ -49,6 +61,11 @@ const Game = (() => {
       last: performance.now(),
       bite: 0,
       gauge: 0.2,
+      easy: false,           // やさしいモード（最初の3匹）
+      first: false,          // はじめての1匹：がらくたにならない（ゲージは 5% より下がらない）
+      coach: false,          // お手本の手を出す
+      followOk: 0,           // 円の中にいた時間（1秒で手は消える）
+      taps: 0,               // テンションで押した回数（3回で手は消える）
       period: 1.05 + Math.random() * 0.3,
       cycle: 0,
       perfects: 0,
@@ -62,6 +79,11 @@ const Game = (() => {
       mode: stats.sea,       // しかけ。竜宮の海では毎回くじで決まる
     };
     if (s.sea === "ryugu") s.mode = ryuguMode();
+    s.easy = (stats.landed || 0) < EASY_CATCHES;
+    s.first = !stats.landed;
+    s.coach = s.first;
+    if (s.easy) s.gauge = 0.45;
+    easyTag.hidden = !s.easy;
     buildPool(s.sea, s.mode); // 竜宮の海：まぼろしは「まっくら」の回だけ
     Gimmick.start();
     document.getElementById("quitBtn").hidden = false;
@@ -88,6 +110,7 @@ const Game = (() => {
     move(dt);
     if (s.phase === "follow") follow(dt);
     else if (s.phase === "tension") tension(dt);
+    if (s) coachTick();
     if (s) requestAnimationFrame(loop);
   }
 
@@ -123,6 +146,7 @@ const Game = (() => {
     const ok = inside(mouse.x, mouse.y);
     target.classList.toggle("is-on", ok);
     s.bite += ok ? dt / 2.4 : -dt / 1.6;
+    if (ok) s.followOk += dt;
     s.bite = Math.max(0, s.bite);
     hook.style.setProperty("--p", Math.min(1, s.bite));
     if (s.bite >= 1) bite();
@@ -156,8 +180,9 @@ const Game = (() => {
     }
 
     // ゲージは自然に下がる。上にいるほど速く下がる
-    s.gauge -= decayRate(s.gauge) * dt;
+    s.gauge -= decayRate(s.gauge) * (s.easy ? 0.5 : 1) * dt;
     s.gauge = Math.min(s.gauge, Gimmick.cap());
+    if (s.first) s.gauge = Math.max(0.05, s.gauge);
     showGauge();
     if (s.gauge <= 0) return end(false);
     if (s.gauge >= 1) return end(true);
@@ -176,6 +201,7 @@ const Game = (() => {
       judge(grade || null, err < 0 ? "はやい" : "おそい", e.clientX, e.clientY, err);
     }
     if (!s) return;
+    s.taps++;
     s.cycle = 0;
     fill.style.transform = "scale(0)";
     target.classList.remove("is-full");
@@ -186,7 +212,7 @@ const Game = (() => {
     const ms = err == null ? "" : `${err > 0 ? "+" : ""}${Math.round(err * 1000)}ms`;
     if (grade) {
       const T = s.period * (1 - 0.15 * s.gauge);
-      const loss = decayRate(s.gauge) * T; // 円がいっぱいになるまでに下がった分
+      const loss = decayRate(s.gauge) * (s.easy ? 0.5 : 1) * T; // 円がいっぱいになるまでに下がった分
       s.gauge += loss + grade.extra;
       if (grade.name === "PERFECT") {
         s.perfects++;
@@ -202,7 +228,7 @@ const Game = (() => {
       popup("MISS", x, y - 30, "miss", missText + (ms ? " " + ms : ""));
       world.classList.remove("jolt"); void world.offsetWidth; world.classList.add("jolt");
     }
-    s.gauge = Math.max(0, Math.min(Gimmick.cap(), s.gauge));
+    s.gauge = Math.max(s.first ? 0.05 : 0, Math.min(Gimmick.cap(), s.gauge));
     updateCombo();
     showGauge();
     if (s.gauge >= 1) end(true);
@@ -233,6 +259,7 @@ const Game = (() => {
     const win = result === true;
     Gimmick.stop();
     s = null;
+    coachOff();
     document.getElementById("quitBtn").hidden = true; // 結果の演出中はやめられない
     target.className = "target";
     world.classList.remove("tension", "jolt");
@@ -259,6 +286,7 @@ const Game = (() => {
     const done = s;
     Gimmick.stop();
     s = null;
+    coachOff();
     target.hidden = true;
     gauge.hidden = true;
     combo.hidden = true;
@@ -557,6 +585,23 @@ const Game = (() => {
     b.className = "burst burst--" + cls;
     target.appendChild(b);
     setTimeout(() => b.remove(), 500);
+  }
+
+  // お手本の手：追うあいだは円についていき、テンションでは いっぱいになる瞬間に押す
+  function coachTick() {
+    const show = s.coach && ((s.phase === "follow" && s.followOk < 1) || (s.phase === "tension" && s.taps < 3));
+    coachHand.hidden = !show;
+    if (!show) return;
+    const b = target.getBoundingClientRect();
+    coachHand.style.transform = `translate(${b.left + b.width / 2 - 6}px, ${b.top + b.height / 2 - 4}px)`;
+    if (s.phase === "tension") {
+      const T = s.period * (1 - 0.15 * s.gauge);
+      coachHand.classList.toggle("is-press", s.cycle / T > 0.9);
+    } else coachHand.classList.remove("is-press");
+  }
+  function coachOff() {
+    coachHand.hidden = true;
+    easyTag.hidden = true;
   }
 
   function setHint(t) {

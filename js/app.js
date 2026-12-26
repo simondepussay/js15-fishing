@@ -24,6 +24,7 @@ function newStats() {
     seas: ["port"], // 開放した海
     sea: "port",    // いまの海
     aquaFish: [],   // 水槽の魚 { id, s }（s = サイズの段階）、最大20
+    onboard: null,  // はじめての案内："story" → "cast" → "aqua" → "done"（null = まだ決めていない）
     bag: {},        // 持っている魚：id → サイズ段階ごとの [匹数, 釣ったときの値段の合計]
     sold: 0,        // 魚を売って得たお金
     bestCatch: null, // いちばんの大物 { id, size, s, value }
@@ -172,9 +173,11 @@ function fish(perfects = 0, rareBonus = 0) {
   if (!stats.bestCatch || value > stats.bestCatch.value) stats.bestCatch = { id: caught.id, size, s, value };
   addLog(caught.name, size, value);
 
-  renderResult(caught, catches[caught.id], { size, value, perfects, sizeClass: s, had });
+  const firstEver = stats.landed === 1;
+  renderResult(caught, catches[caught.id], { size, value, perfects, sizeClass: s, had, firstEver });
   renderCollection(catches, openDetail);
   showNotice(`${s === 4 ? "ヌシだ！ " : ""}${caught.name}（${size} cm・${k.name}）が釣れた！ +${yen(pay)}`);
+  if (typeof Onboard !== "undefined") Onboard.caught(firstEver);
   save();
   return caught;
 }
@@ -310,6 +313,7 @@ function load(data) {
   if (!stats.seas.includes(stats.sea)) stats.sea = "port";
   setSea(stats.sea);
   if (typeof Account !== "undefined") Account.refresh();
+  if (typeof Onboard !== "undefined") Onboard.sync();
 }
 
 // 古い記録（サイズ段階がないころ）を新しい形に
@@ -347,6 +351,7 @@ function startFishing() {
   renderResult(null);
   stats.fights++;
   document.body.classList.add("is-playing");
+  if (typeof Onboard !== "undefined") Onboard.cast();
   Game.start({
     onLand(perfects, rareBonus) {
       document.body.classList.remove("is-playing");
@@ -379,6 +384,16 @@ document.getElementById("quitBtn").addEventListener("click", () => Game.cancel()
 
 document.getElementById("result").addEventListener("click", (e) => {
   if (e.target.closest('[data-action="again"]')) return startFishing();
+  // はじめての1匹：そのまま水槽に入れて、水族館へ
+  const toAqua = e.target.closest("[data-to-aqua]");
+  if (toAqua) {
+    const [id, s] = toAqua.dataset.toAqua.split(":");
+    if (inTank(id, +s) < bagOf(id)[+s][0] && stats.aquaFish.length < AQUA_MAX) stats.aquaFish.push({ id, s: +s });
+    renderResult(null);
+    save();
+    Aquarium.open("fish");
+    return;
+  }
   // 釣った魚をその場で売る（水槽と同じ値段：そのサイズの平均の10%）
   const sell = e.target.closest("[data-sell-now]");
   if (sell) {
