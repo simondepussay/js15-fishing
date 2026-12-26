@@ -2742,7 +2742,7 @@ body[data-sea="ryugu"] {
 .hall__head { position: relative; z-index: 2; display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 14px 18px 0; }
 .hall__head h2 { margin: 0; font-family: var(--serif); letter-spacing: .2em; color: #F3EDE2; font-size: 20px; }
 .hall__head .modal__close { position: static; }
-.hall__map { display: flex; gap: 7px; align-items: center; padding: 6px 10px; border: 2px solid #1D3A5F; border-radius: 14px; background: #F3EDE2; }
+.hall__map { display: flex; gap: 9px; align-items: center; padding: 9px 13px 7px; border: 2px solid #1D3A5F; border-radius: 14px; background: #F3EDE2; }
 .hall__map button { all: unset; cursor: pointer; width: 28px; height: 19px; box-sizing: border-box; border: 2px solid #1D3A5F; border-radius: 10px 10px 4px 4px; background: #5FC3CB; transition: transform .35s cubic-bezier(.3, 1.6, .5, 1), background .2s; }
 .hall__map button.is-on { transform: translateY(-3px) scale(1.15); background: #FF7A59; }
 .hall__map button.is-buy { background: #E6DCCB; display: grid; place-items: center; font: 800 13px/1 system-ui; color: #1D3A5F; }
@@ -2875,3 +2875,18 @@ body[data-sea="ryugu"] {
   .medal em { font-size: 9px; }
   .medal__bar { height: 4px; margin: 2px 0 0; }
 }
+
+/* 水槽の名前：札の上で直接書きかえる */
+.hall__name { all: unset; box-sizing: content-box; min-width: 2.4em; max-width: 11em; padding: 1px 4px; margin-left: -4px; border-radius: 5px; font-family: var(--serif); font-weight: 700; letter-spacing: .08em; color: #1D3A5F; cursor: text; background: linear-gradient(#1D3A5F, #1D3A5F) 4px calc(100% - 1px) / calc(100% - 8px) 1.5px no-repeat; background-color: transparent; transition: background-color .2s, box-shadow .2s; }
+.hall__name:hover { background-color: rgba(29, 58, 95, .07); }
+.hall__name:focus { background-color: #fff; box-shadow: 0 0 0 2px #2BA3AA; background-image: none; }
+
+/* おもしろいお客さん・さわると跳ねる */
+.hall__vis { pointer-events: auto; cursor: pointer; }
+.hall__vis .v-ant { animation: v-blink 1s steps(1) infinite; }
+.hall__vis .v-ten { animation: v-wig 1.2s ease-in-out infinite alternate; transform-box: fill-box; transform-origin: 50% 0; }
+.hall__vis.is-jump svg { animation: vis-jump .55s cubic-bezier(.3, 1.4, .5, 1) !important; }
+@keyframes v-blink { 50% { fill: #FFE27A; } }
+@keyframes v-wig { to { transform: rotate(8deg); } }
+@keyframes vis-jump { 0% { transform: translateY(0) scale(1.06, .9); } 35% { transform: translateY(-22px) scale(.94, 1.08); } 70% { transform: translateY(0) scale(1.08, .9); } 100% { transform: none; } }
+@media (prefers-reduced-motion: reduce) { .hall__vis .v-ant, .hall__vis .v-ten { animation: none; } }
