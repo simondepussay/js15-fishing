@@ -70,14 +70,20 @@ const Onboard = (() => {
   }
 
   // 水族館を開いた
+  let emptyTold = false;
   function aquaOpened() {
     if (stats.onboard !== "aqua") return;
+    // 1匹目を売ってしまった：水槽はからっぽ。つぎの魚を入れてもらう（案内はつづける）
+    if (!(stats.aquaFish || []).length) {
+      if (!emptyTold) { emptyTold = true; setTimeout(() => aquaTip("釣った魚は ここに かざれるよ", "つぎの一匹は「水槽に入れる」をタップしよう"), 900); }
+      return;
+    }
     stats.onboard = "done";
     paint();
     save();
     // 水族館のなかでは下のお知らせが見えないので、亀の吹き出しで
     setTimeout(() => aquaTip("お客さんが来たよ！", "魚がいると、入館料がたまっていくよ"), 900);
-    setTimeout(() => aquaTip("おなかがすいたら えさをあげよう", "入館料は がま口をタップして受け取ろう"), 7500);
+    setTimeout(() => aquaTip("水槽をタップして 中をのぞこう", "えさやりと 入館料の がま口は 中にあるよ"), 7500);
   }
 
   function aquaTip(title, sub) {
