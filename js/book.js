@@ -55,6 +55,15 @@ const Book = (() => {
   let spread = 0;
   let busy = false;
   let open = false;
+  // はじめて遊ぶとき：おはなしのプロローグだけを見せる本（閉じたら onClose）
+  // 序章のうち、動く絵ができているページまで（いまは6ページ）
+  let PROLOGUE = STORY.findIndex((p) => p.need || typeof STORY_ANIM === "undefined" || !STORY_ANIM[p.id]);
+  if (PROLOGUE < 1) PROLOGUE = STORY.filter((p) => !p.need).length;
+  let prologue = false;
+  let onClose = null;
+  const bounds = () => prologue
+    ? [Math.floor(STORY_FIRST / 2), Math.floor((STORY_FIRST + PROLOGUE - 1) / 2)]
+    : BOOKS[mode].spreads;
 
   // ---------- ページの中身 ----------
 
@@ -358,9 +367,12 @@ const Book = (() => {
   }
 
   function updateNav() {
-    const [a, z] = BOOKS[mode].spreads;
+    const [a, z] = bounds();
     book.querySelector("[data-flip='-1']").disabled = spread <= a;
     book.querySelector("[data-flip='1']").disabled = spread >= z;
+    const closeBtn = book.querySelector(".book__nav [data-close]");
+    closeBtn.textContent = prologue ? (spread >= z ? "釣りに出かける →" : "スキップ") : "閉じる";
+    closeBtn.classList.toggle("is-go", prologue && spread >= z);
     // 見開きの右ページまでに始まる、いちばん後ろのしおりが「今」
     const tabs = [...book.querySelectorAll(".book__tabs button")];
     const cur = tabs.filter((b) => +b.dataset.goto <= spread * 2 + 1).pop() || tabs[0];
@@ -369,7 +381,7 @@ const Book = (() => {
 
   // めくる
   function goSpread(n) {
-    const [a, z] = BOOKS[mode].spreads;
+    const [a, z] = bounds();
     n = Math.max(a, Math.min(z, n));
     if (n === spread || busy) return;
     const fwd = n > spread;
@@ -443,6 +455,15 @@ const Book = (() => {
     closeDetail();
     book.classList.remove("is-open", "is-opening");
     open = false;
+    if (prologue) {
+      prologue = false;
+      delete book.dataset.prologue;
+    }
+    if (onClose) {
+      const cb = onClose;
+      onClose = null;
+      setTimeout(cb, 380);
+    }
     setTimeout(() => {
       if (!open) {
         book.hidden = true;
@@ -556,7 +577,16 @@ const Book = (() => {
   });
 
 
-  return { show, hide, refresh, openDetail: openDetailFor };
+  // はじめて遊ぶとき：おはなしの1ページ目から開き、プロローグだけめくれる
+  function startPrologue(cb) {
+    if (open) return;
+    prologue = true;
+    onClose = cb;
+    book.dataset.prologue = "";
+    show("zukan", STORY_FIRST);
+  }
+
+  return { show, hide, refresh, openDetail: openDetailFor, startPrologue, get isOpen() { return open; } };
 })();
 
 // app.js から使う（図鑑の魚を選んだとき）

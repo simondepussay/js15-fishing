@@ -634,9 +634,9 @@ function renderResult(fish, count, info = {}) {
   const sc = info.sizeClass;
   box.className = "result" + (junk ? " result--junk" : " result--" + fish.rarity.toLowerCase()) + (sc === 4 ? " result--nushi" : "");
   box.innerHTML = `
-    <p class="result__kicker">${junk ? "…………がらくた" : rar.label + "　" + stars(fish.rarity)}</p>
+    ${info.firstEver ? `<p class="result__first">はじめての一匹！</p>` : `<p class="result__kicker">${junk ? "…………がらくた" : rar.label + "　" + stars(fish.rarity)}</p>`}
     ${sc != null ? `<p class="size-tag size-tag--${sc}">${sc === 4 ? "ヌシ！ とても大きい！" : SIZES[sc].name + "サイズ"}</p>` : ""}
-    <div class="result__art">${junk ? junkSVG(fish.id) : fishSVG(fish)}</div>
+    <div class="result__art">${junk ? junkSVG(fish.id) : fishSVG(fish)}${info.firstEver ? `<span class="result__stamp">図鑑<br>No.${fish.no}</span>` : ""}</div>
     <h2 class="result__name">${fish.name}</h2>
     ${junk ? `<p class="result__note">${fish.note}</p>` : `<p class="result__latin">${fish.latin}</p>`}
     <dl class="result__data">
@@ -646,7 +646,8 @@ function renderResult(fish, count, info = {}) {
       ${info.perfects != null ? `<div><dt>PERFECT</dt><dd>${info.perfects}</dd></div>` : ""}
     </dl>
     <div class="result__btns">
-      <button type="button" class="btn" data-action="again">もう一度釣る</button>
+      ${info.firstEver ? `<button type="button" class="btn btn--aqua" data-to-aqua="${fish.id}:${sc}">水槽に入れる</button>` : ""}
+      ${info.firstEver ? "" : `<button type="button" class="btn" data-action="again">もう一度釣る</button>`}
       ${sc != null && !junk && !fish.grandpa ? `<button type="button" class="btn btn--sell" data-sell-now="${fish.id}:${sc}">売る ${yen(sellPrice(fish.id, sc))}</button>` : ""}
     </div>`;
   box.hidden = false;
