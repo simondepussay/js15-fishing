@@ -646,8 +646,8 @@ function renderResult(fish, count, info = {}) {
       ${info.perfects != null ? `<div><dt>PERFECT</dt><dd>${info.perfects}</dd></div>` : ""}
     </dl>
     <div class="result__btns">
-      ${info.firstEver ? `<button type="button" class="btn btn--aqua" data-to-aqua="${fish.id}:${sc}">水槽に入れる</button>` : ""}
-      ${info.firstEver ? "" : `<button type="button" class="btn" data-action="again">もう一度釣る</button>`}
+      ${info.toAqua && !junk ? `<button type="button" class="btn btn--aqua" data-to-aqua="${fish.id}:${sc}">水槽に入れる</button>` : ""}
+      ${info.toAqua && !junk ? "" : `<button type="button" class="btn" data-action="again">もう一度釣る</button>`}
       ${sc != null && !junk && !fish.grandpa ? `<button type="button" class="btn btn--sell" data-sell-now="${fish.id}:${sc}">売る ${yen(sellPrice(fish.id, sc))}</button>` : ""}
     </div>`;
   box.hidden = false;
