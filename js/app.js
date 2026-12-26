@@ -39,7 +39,11 @@ function newStats() {
     fedAt: 0,       // 最後に魚がえさを食べた時刻
     starved: 0,     // そのあと、26時間ごとの「死んでしまうか」をもう何回決めたか
     dead: 0,        // 死んでしまった魚の数
-    graves: [],     // 水槽の下のお墓（十字架）{ uid, id, s, x }。クリックすると消える
+    graves: [],     // 水槽の下のお墓（十字架）{ uid, id, s, x, t }。クリックすると消える
+    tanks: [],      // 2つめからの水槽 { full, fullAt, fedAt, starved, emptyAt, emptyRule }（1つめは上の項目）
+    tankDeco: ["port"], // 水槽ごとの飾りつけ（海の id）
+    medals: null,   // メダル id → 手に入れた時刻（null = まだ一度も判定していない）
+    looks: 0,       // お客さんが めずらしい魚の前で立ちどまった回数
   };
 }
 
@@ -293,6 +297,7 @@ function save() {
   const data = { catches, stats, savedAt: Date.now() };
   storeLocal(data);
   if (typeof Account !== "undefined") Account.push(data);
+  if (typeof Medals !== "undefined") Medals.check();
 }
 
 function load(data) {

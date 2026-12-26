@@ -2674,3 +2674,204 @@ body[data-sea="ryugu"] {
   .book__tabs button { flex: 1 1 0; min-height: 0; display: flex; align-items: center; justify-content: center; white-space: nowrap; overflow: hidden;
     padding-top: 4px; padding-bottom: 4px; font-size: clamp(10px, 1.9vh, 14px); letter-spacing: .08em; }
 }
+
+/* ---------- 水槽がいくつか：廊下・大きく見る・パネルをたたむ ---------- */
+.aqua { overflow: hidden; transition: grid-template-columns .55s cubic-bezier(.3, 1.15, .5, 1), grid-template-rows .55s cubic-bezier(.3, 1.15, .5, 1), gap .55s; }
+.aqua__side { width: 340px; box-sizing: border-box; transition: transform .55s cubic-bezier(.3, 1.15, .5, 1), opacity .3s; }
+.aqua.is-folded { grid-template-columns: 1fr 0px; gap: 0; }
+.aqua.is-folded .aqua__side { transform: translateX(16px); opacity: 0; pointer-events: none; }
+.aqua.in-hall .aqua__side { transform: translateX(110%); }
+@media (max-width: 760px) {
+  .aqua__side { width: auto; height: calc((100svh - 24px) * .6); }
+  .aqua.is-folded { grid-template-columns: 1fr; grid-template-rows: 1fr 0px; }
+  .aqua.is-folded .aqua__side { transform: translateY(16px); }
+  .aqua.in-hall .aqua__side { transform: translateY(110%); }
+}
+
+/* 水槽の飾りつけ（海ごとの水の色と砂） */
+.aqua__tank[data-deco="kuroshio"] { background: linear-gradient(#BFE3F5 0%, #4F8FD0 42%, #1E4E8C 100%); }
+.aqua__tank[data-deco="sango"]    { background: linear-gradient(#DDFCF4 0%, #6AD8CB 40%, #1F9AA8 100%); }
+.aqua__tank[data-deco="shinkai"]  { background: linear-gradient(#35598A 0%, #1B3359 45%, #0B1730 100%); }
+.aqua__tank[data-deco="ryugu"]    { background: linear-gradient(#D6F6EC 0%, #49BFA9 42%, #1D6E68 100%); }
+.aqua__tank[data-deco="kuroshio"] .aqua__dunes { filter: saturate(.75) brightness(.95); }
+.aqua__tank[data-deco="sango"] .aqua__dunes    { filter: hue-rotate(-18deg) saturate(1.25) brightness(1.04); }
+.aqua__tank[data-deco="shinkai"] .aqua__dunes  { filter: brightness(.42) saturate(.55) hue-rotate(170deg); }
+.aqua__tank[data-deco="ryugu"] .aqua__dunes    { filter: hue-rotate(12deg) saturate(1.1); }
+
+/* もどる（左上）と、たたむ（右のふち） */
+.feed { left: 70px; }
+.aqua__back {
+  position: absolute; top: 14px; left: 14px; z-index: 2001;
+  display: grid; place-items: center; width: 46px; height: 46px; padding: 0;
+  border: 2px solid rgba(255, 255, 255, .85); border-radius: 50%;
+  background: rgba(255, 255, 255, .6); backdrop-filter: blur(4px);
+  color: #1F6F80; cursor: pointer;
+  transition: transform .35s cubic-bezier(.3, 1.8, .5, 1), background .2s;
+}
+.aqua__back svg { width: 20px; height: 20px; }
+.aqua__back:hover { transform: scale(1.1); background: #fff; }
+.aqua__fold {
+  position: absolute; right: 0; top: 50%; z-index: 2001;
+  display: grid; place-items: center; width: 30px; height: 84px; padding: 0;
+  border: 2px solid rgba(255, 255, 255, .85); border-right: 0; border-radius: 18px 0 0 18px;
+  background: rgba(255, 255, 255, .6); backdrop-filter: blur(4px);
+  color: #1F6F80; cursor: pointer; translate: 0 -50%;
+}
+.aqua__fold svg { width: 12px; height: 18px; transition: transform .45s cubic-bezier(.3, 1.6, .5, 1); }
+.aqua__fold:hover { background: #fff; }
+.aqua.is-folded .aqua__fold svg { transform: rotate(180deg); }
+@media (max-width: 760px) {
+  .aqua__fold { right: auto; left: 50%; top: auto; bottom: 0; width: 84px; height: 28px; translate: -50% 0; border: 2px solid rgba(255, 255, 255, .85); border-bottom: 0; border-radius: 18px 18px 0 0; }
+  .aqua__fold svg { transform: rotate(90deg); }
+  .aqua.is-folded .aqua__fold svg { transform: rotate(-90deg); }
+}
+
+/* 廊下 */
+.hall {
+  position: absolute; inset: 0; z-index: 5;
+  display: flex; flex-direction: column;
+  background: linear-gradient(#24476B, #1A3552 72%, #13283E);
+  animation: hall-in .28s both;
+}
+.hall[hidden] { display: none; }
+.hall.is-leaving { animation: hall-out .22s both; pointer-events: none; }
+.hall.is-coming { animation: hall-in .26s .32s both; }
+@keyframes hall-in { from { opacity: 0; } }
+@keyframes hall-out { to { opacity: 0; } }
+.hall::before { content: ""; position: absolute; inset: 0; background: repeating-linear-gradient(90deg, rgba(255, 255, 255, .035) 0 2px, transparent 2px 90px); pointer-events: none; }
+.hall__head { position: relative; z-index: 2; display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 14px 18px 0; }
+.hall__head h2 { margin: 0; font-family: var(--serif); letter-spacing: .2em; color: #F3EDE2; font-size: 20px; }
+.hall__head .modal__close { position: static; }
+.hall__map { display: flex; gap: 7px; align-items: center; padding: 6px 10px; border: 2px solid #1D3A5F; border-radius: 14px; background: #F3EDE2; }
+.hall__map button { all: unset; cursor: pointer; width: 28px; height: 19px; box-sizing: border-box; border: 2px solid #1D3A5F; border-radius: 10px 10px 4px 4px; background: #5FC3CB; transition: transform .35s cubic-bezier(.3, 1.6, .5, 1), background .2s; }
+.hall__map button.is-on { transform: translateY(-3px) scale(1.15); background: #FF7A59; }
+.hall__map button.is-buy { background: #E6DCCB; display: grid; place-items: center; font: 800 13px/1 system-ui; color: #1D3A5F; }
+.hall__map button:focus-visible { outline: 3px solid #F5B82E; outline-offset: 2px; }
+.hall__track { position: relative; z-index: 1; flex: 1; display: flex; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; overscroll-behavior-x: contain; }
+.hall__track::-webkit-scrollbar { display: none; }
+.hall__room { position: relative; flex: 0 0 100%; scroll-snap-align: center; display: grid; place-items: center; align-content: center; gap: 26px; padding: 18px 0 84px; box-sizing: border-box; }
+.hall__win {
+  position: relative; width: min(78%, 760px); aspect-ratio: 16 / 8.4; max-height: 56svh; padding: 0; cursor: zoom-in;
+  border: 4px solid #1D3A5F; border-radius: 180px 180px 22px 22px; overflow: hidden;
+  background: linear-gradient(#C9F3F4, #7FD6DB 40%, #3EA3B0);
+  box-shadow: 0 0 0 10px #F3EDE2, 0 0 0 14px #1D3A5F, 0 0 60px 18px rgba(95, 195, 203, .22);
+  container-type: inline-size;
+  transition: transform .45s cubic-bezier(.3, 1.6, .5, 1);
+}
+.hall__win:hover { transform: scale(1.025); }
+.hall__win:focus-visible { outline: 4px solid #F5B82E; outline-offset: 16px; }
+.hall__win[data-deco="kuroshio"] { background: linear-gradient(#BFE3F5, #4F8FD0 42%, #1E4E8C); }
+.hall__win[data-deco="sango"]    { background: linear-gradient(#DDFCF4, #6AD8CB 40%, #1F9AA8); }
+.hall__win[data-deco="shinkai"]  { background: linear-gradient(#35598A, #1B3359 45%, #0B1730); }
+.hall__win[data-deco="ryugu"]    { background: linear-gradient(#D6F6EC, #49BFA9 42%, #1D6E68); }
+.hall__sand { position: absolute; left: -2%; right: -2%; bottom: -8%; height: 26%; border-radius: 50% 50% 0 0 / 40% 40% 0 0; background: #E3CE9E; border-top: 3px solid rgba(29, 58, 95, .5); }
+.hall__win[data-deco="sango"] .hall__sand { background: #F2D5BC; }
+.hall__win[data-deco="shinkai"] .hall__sand { background: #2D4466; }
+.hall__win[data-deco="ryugu"] .hall__sand { background: #E6D39C; }
+.hall__shine { position: absolute; left: 12%; top: 8%; width: 40%; height: 20%; border-top: 6px solid rgba(255, 255, 255, .4); border-radius: 50%; transform: rotate(-8deg); pointer-events: none; }
+.hall__fish { position: absolute; left: 0; top: var(--y); width: var(--w); animation: hall-swim var(--d) ease-in-out var(--delay) infinite alternate; }
+.hall__fish > span { display: block; animation: hall-turn var(--d) steps(1) var(--delay) infinite alternate; }
+.hall__fish svg { display: block; width: 100%; height: auto; }
+.hall__win[data-deco="shinkai"] .hall__fish svg { filter: brightness(.8); }
+@keyframes hall-swim { from { transform: translateX(var(--x0)); } to { transform: translateX(var(--x1)); } }
+@keyframes hall-turn { 0% { transform: scaleX(-1); } 50% { transform: scaleX(1); } }
+.hall__empty { position: absolute; inset: 0; display: grid; place-items: center; color: rgba(255, 255, 255, .85); font-weight: 700; font-size: 14px; text-shadow: 0 1px 2px rgba(0, 0, 0, .3); }
+.hall__plate { position: relative; display: flex; align-items: center; gap: 10px; padding: 5px 8px 6px 14px; border: 2px solid #1D3A5F; border-radius: 8px; background: #F3EDE2; color: #1D3A5F; box-shadow: 0 4px 0 #1D3A5F; font-size: 13px; white-space: nowrap; }
+.hall__plate b { font-family: var(--serif); letter-spacing: .08em; }
+.hall__plate .hall__count { font-weight: 700; opacity: .75; }
+.hall__plate .hall__set { color: #E0A21A; font-weight: 800; }
+.hall__plate .hall__hungry { padding: 1px 7px; border-radius: 9px; background: #FF7A59; color: #fff; font-size: 11px; font-weight: 800; }
+.hall__paint { all: unset; cursor: pointer; display: grid; place-items: center; width: 26px; height: 26px; border: 2px solid #1D3A5F; border-radius: 50%; background: var(--c, #5BC7CD); transition: transform .35s cubic-bezier(.3, 1.8, .5, 1); }
+.hall__paint:hover { transform: rotate(-20deg) scale(1.12); }
+.hall__paint svg { width: 14px; height: 14px; }
+.hall__lock { display: grid; place-items: center; cursor: default; background: repeating-linear-gradient(45deg, #2B4866 0 12px, #24405C 12px 24px) !important; }
+.hall__buy { all: unset; cursor: pointer; display: grid; justify-items: center; gap: 4px; padding: 12px 22px; border: 3px solid #1D3A5F; border-radius: 20px 20px 20px 5px; background: #F5B82E; color: #1D3A5F; font-weight: 800; box-shadow: 0 5px 0 #1D3A5F; transition: transform .4s cubic-bezier(.3, 1.7, .5, 1); }
+.hall__buy b { font-size: 22px; }
+.hall__buy:hover:not([aria-disabled="true"]) { transform: scale(1.07) rotate(-2deg); }
+.hall__buy[aria-disabled="true"] { cursor: not-allowed; background: #D8CFC0; }
+.hall__buy small { font-size: 11px; font-weight: 700; }
+.hall__floor { position: absolute; left: 0; right: 0; bottom: 0; height: 70px; z-index: 0; background: linear-gradient(#3A5A7A, #2B4866); border-top: 3px solid #1D3A5F; }
+@media (max-width: 760px) {
+  .hall__head h2 { font-size: 16px; }
+  .hall__win { width: 88%; aspect-ratio: 4 / 3.4; border-radius: 120px 120px 18px 18px; }
+  .hall__room { gap: 22px; padding-bottom: 70px; }
+  .hall__floor { height: 56px; }
+}
+@media (prefers-reduced-motion: reduce) { .hall__fish, .hall__fish > span { animation: none; } }
+/* 水槽の中のボタン（z-index 2000）が廊下の上に出ないように */
+.aqua__tank { isolation: isolate; }
+.hall__head .modal__close { background: #F3EDE2; color: #1D3A5F; border: 2px solid #1D3A5F; }
+/* 廊下の窓も、水槽と同じ昼・夕方・夜 */
+.hall { --night: 0; --dusk: 0; }
+.hall__win:not(.hall__lock)::before, .hall__win:not(.hall__lock)::after { content: ""; position: absolute; inset: 0; pointer-events: none; z-index: 1; }
+.hall__win:not(.hall__lock)::before { opacity: var(--dusk); background: linear-gradient(rgba(255, 150, 90, .5), rgba(255, 120, 140, .18) 45%, transparent 75%); mix-blend-mode: soft-light; }
+.hall__win:not(.hall__lock)::after {
+  opacity: var(--night);
+  background:
+    radial-gradient(1.5px 1.5px at 18% 22%, rgba(220, 245, 255, .9), transparent),
+    radial-gradient(1.5px 1.5px at 62% 14%, rgba(220, 245, 255, .8), transparent),
+    radial-gradient(1.5px 1.5px at 80% 40%, rgba(220, 245, 255, .7), transparent),
+    radial-gradient(1.5px 1.5px at 36% 52%, rgba(220, 245, 255, .7), transparent),
+    radial-gradient(ellipse 30% 70% at 70% -10%, rgba(200, 230, 255, .25), transparent 70%),
+    linear-gradient(rgba(14, 30, 78, .8), rgba(10, 22, 60, .82) 55%, rgba(16, 24, 56, .66));
+}
+.hall__fish svg { filter: brightness(calc(1 - .45 * var(--night))) saturate(calc(1 - .3 * var(--night))); }
+.hall__win[data-deco="shinkai"] .hall__fish svg { filter: brightness(calc(.8 - .3 * var(--night))); }
+.hall__shine, .hall__empty { z-index: 2; }
+.hall__fish { z-index: 2; }
+
+/* ---- 廊下のお客さん ---- */
+.hall__visitors { position: absolute; left: 0; right: 0; bottom: 4px; height: 100px; z-index: 3; pointer-events: none; overflow: visible; }
+.hall__vis { position: absolute; left: -31px; bottom: 0; width: 62px; height: 100px; will-change: transform; }
+.hall__vis .v-back { opacity: 0; transition: opacity .25s; }
+.hall__vis.is-look .v-back { opacity: 1; } /* ガラスを見るときは うしろ姿 */
+.hall__vis svg { display: block; width: 100%; height: 100%; overflow: visible; filter: brightness(calc(1 - .35 * var(--night))); }
+.hall__vis.is-walk svg { animation: vis-bob .42s ease-in-out infinite alternate; }
+.hall__vis.is-walk .v-l { animation: vis-leg .42s ease-in-out infinite alternate; transform-box: fill-box; transform-origin: 50% 0; }
+.hall__vis.is-walk .v-r { animation: vis-leg .42s ease-in-out infinite alternate-reverse; transform-box: fill-box; transform-origin: 50% 0; }
+.hall__vis.is-look svg { animation: vis-look 1.6s ease-in-out infinite; }
+@keyframes vis-bob { to { transform: translateY(-2px); } }
+@keyframes vis-leg { from { transform: rotate(16deg); } to { transform: rotate(-16deg); } }
+@keyframes vis-look { 0%, 100% { transform: none; } 50% { transform: translateY(-1.5px) rotate(-2deg); } }
+.hall__say { position: absolute; left: 50%; top: -4px; transform: translateX(-50%) scale(0); display: grid; place-items: center; min-width: 22px; height: 22px; padding: 0 4px; box-sizing: border-box; border: 2px solid #1D3A5F; border-radius: 11px 11px 11px 3px; background: #fff; color: #FF7A59; font: 900 13px/1 system-ui; font-style: normal; opacity: 0; }
+.hall__say:empty { display: none; }
+.hall__say.is-on { animation: vis-say .5s cubic-bezier(.3, 1.8, .5, 1) forwards; }
+@keyframes vis-say { to { opacity: 1; transform: translateX(-50%) scale(1); } }
+/* 向きを変えても 吹き出しの字は 裏返さない */
+.hall__vis[style*="scaleX(-1)"] .hall__say { transform: translateX(-50%) scaleX(-1) scale(0); }
+.hall__vis[style*="scaleX(-1)"] .hall__say.is-on { animation-name: vis-say-r; }
+@keyframes vis-say-r { to { opacity: 1; transform: translateX(-50%) scaleX(-1) scale(1); } }
+@media (max-width: 760px) { .hall__vis { width: 42px; height: 68px; left: -21px; } .hall__visitors { height: 68px; } }
+@media (prefers-reduced-motion: reduce) { .hall__vis svg, .hall__vis .v-l, .hall__vis .v-r { animation: none !important; } }
+
+/* ---- メダル ---- */
+.medals { list-style: none; margin: 8px 0 0; padding: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 11px; }
+.medal { display: grid; grid-template-columns: 46px 1fr; gap: 9px; align-items: start; padding: 10px 9px; border: 2px dashed rgba(29, 58, 95, .25); border-radius: 12px; min-width: 0; }
+.medal.is-on { border-style: solid; border-color: #1D3A5F; background: rgba(245, 184, 46, .12); }
+.medal > div { min-width: 0; }
+.medal__art { width: 46px; height: auto; display: block; }
+.medal:not(.is-on) .medal__art { opacity: .75; }
+.medal b { display: block; font-size: 13.5px; line-height: 1.3; color: #1D3A5F; }
+.medal small { display: block; font-size: 11px; color: var(--gris); line-height: 1.3; }
+.medal em { display: block; font-style: normal; font-size: 11px; font-weight: 700; color: #1D3A5F; opacity: .7; }
+.medal__bar { display: block; height: 6px; margin: 3px 0 1px; border: 1.5px solid #1D3A5F; border-radius: 4px; background: #F3EDE2; overflow: hidden; }
+.medal__bar span { display: block; height: 100%; }
+.medal-toast { all: unset; cursor: pointer; position: fixed; top: 18px; right: 18px; z-index: 6000; display: flex; align-items: center; gap: 10px; padding: 8px 16px 8px 10px; border: 3px solid #1D3A5F; border-radius: 22px 22px 22px 6px; background: #F3EDE2; color: #1D3A5F; box-shadow: 0 5px 0 #1D3A5F; animation: medal-in .7s cubic-bezier(.3, 1.6, .5, 1) both; }
+.medal-toast .medal__art { width: 46px; animation: medal-spin .9s .25s cubic-bezier(.3, 1.6, .5, 1) both; }
+.medal-toast small { display: block; font-size: 11px; font-weight: 800; color: #FF7A59; }
+.medal-toast b { display: block; font-family: var(--serif); font-size: 16px; letter-spacing: .06em; }
+.medal-toast.is-out { animation: medal-out .45s cubic-bezier(.6, 0, .8, .4) both; }
+@keyframes medal-in { from { transform: translateX(130%) rotate(8deg); } }
+@keyframes medal-out { to { transform: translateX(130%) rotate(8deg); } }
+@keyframes medal-spin { from { transform: rotateY(180deg) scale(.6); } }
+@media (max-width: 760px) { .medal-toast { top: 10px; right: 10px; left: 10px; } }
+@media (prefers-reduced-motion: reduce) { .medal-toast, .medal-toast .medal__art { animation: none; } }
+@media (max-width: 760px) {
+  .medals { grid-template-columns: 1fr; gap: 4px; margin-top: 4px; }
+  .medal { grid-template-columns: 26px 1fr; gap: 5px; padding: 4px 5px; border-radius: 9px; }
+  .medal__art { width: 26px; }
+  .medal b { font-size: 10.5px; }
+  .medal small { display: none; }
+  .medal em { font-size: 9px; }
+  .medal__bar { height: 4px; margin: 2px 0 0; }
+}
