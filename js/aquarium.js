@@ -226,6 +226,10 @@ const Aquarium = (() => {
   function itemsOf(t = cur) { return stats.aquaItems.filter((it) => tOf(it) === t); }
   function gravesOf(t = cur) { return stats.graves.filter((g) => tOf(g) === t); }
   function decoOf(t = cur) { return (stats.tankDeco || [])[t] || "port"; }
+  // 水槽の名前：札をタップして変えられる（空なら「水槽1」など）
+  function nameOf(t = cur) { const n = (stats.tankNames || [])[t]; return n && n.trim() ? n.trim() : `水槽${t + 1}`; }
+  const escH = (v) => String(v).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+  const nameW = (v) => `${Math.max(2.4, [...v].reduce((w, c) => w + (c.charCodeAt(0) > 255 ? 1.08 : 0.62), 0) + 0.4)}em`;
   const inCur = (id, s) => fishOf().filter((a) => a.id === id && (s == null || a.s === s)).length;
   // 記録には、1つめの水槽なら t を書かない（前の記録と同じ形のまま）
   const withT = (o) => { if (cur) o.t = cur; else delete o.t; return o; };
@@ -1141,7 +1145,7 @@ const Aquarium = (() => {
     const v = Math.floor(stats.gate);
     if (v >= 1) msg.push(`入館料が ${yen(v)} たまっています。`);
     const hung = tankIds().filter((t) => fishOf(t).length && fullness(Date.now(), t) < 0.25);
-    if (hung.length) msg.push(tankCount() > 1 ? `${hung.map((t) => `水槽${t + 1}`).join("・")}の魚たちがおなかをすかせています。えさをあげよう！` : "魚たちがおなかをすかせています。えさをあげよう！");
+    if (hung.length) msg.push(tankCount() > 1 ? `${hung.map((t) => nameOf(t)).join("・")}の魚たちがおなかをすかせています。えさをあげよう！` : "魚たちがおなかをすかせています。えさをあげよう！");
     if (msg.length) showNotice(msg.join(""));
   }
 
@@ -1353,12 +1357,12 @@ const Aquarium = (() => {
   function plateOf(t) {
     const hungry = fishOf(t).length && fullness(Date.now(), t) < 0.25;
     const sets = setsDone(t).length;
-    return `<div class="hall__plate"><b>水槽${t + 1}</b><span class="hall__count">${fishOf(t).length} / ${aquaMax(t)}</span>${sets ? `<span class="hall__set" title="セット完成：この水槽の入館料 +${sets * 25}%">${"★".repeat(sets)}</span>` : ""}${hungry ? `<span class="hall__hungry">おなかすいた</span>` : ""}<button type="button" class="hall__paint" data-paint="${t}" style="--c:${seaOf(decoOf(t)).color}" aria-label="水槽${t + 1}の飾りつけを変える（いま：${seaOf(decoOf(t)).name}）" title="飾りつけ：${seaOf(decoOf(t)).name}">${PAINT}</button></div>`;
+    return `<div class="hall__plate"><input class="hall__name" data-name="${t}" value="${escH(nameOf(t))}" maxlength="10" spellcheck="false" autocomplete="off" enterkeyhint="done" style="width:${nameW(nameOf(t))}" aria-label="${escH(nameOf(t))}の名前を変える" title="タップして名前を変える"><span class="hall__count">${fishOf(t).length} / ${aquaMax(t)}</span>${sets ? `<span class="hall__set" title="セット完成：この水槽の入館料 +${sets * 25}%">${"★".repeat(sets)}</span>` : ""}${hungry ? `<span class="hall__hungry">おなかすいた</span>` : ""}<button type="button" class="hall__paint" data-paint="${t}" style="--c:${seaOf(decoOf(t)).color}" aria-label="${escH(nameOf(t))}の飾りつけを変える（いま：${seaOf(decoOf(t)).name}）" title="飾りつけ：${seaOf(decoOf(t)).name}">${PAINT}</button></div>`;
   }
   function renderHall() {
     const n = tankCount();
     const rooms = tankIds().map((t) => `<section class="hall__room" data-room="${t}">
-      <button type="button" class="hall__win" data-tank="${t}" data-deco="${decoOf(t)}" aria-label="水槽${t + 1}を大きく見る（${fishOf(t).length}匹）">
+      <button type="button" class="hall__win" data-tank="${t}" data-deco="${decoOf(t)}" aria-label="${escH(nameOf(t))}を大きく見る（${fishOf(t).length}匹）">
         <i class="hall__sand"></i>${fishOf(t).length ? miniFish(t) : `<span class="hall__empty">まだ魚がいません</span>`}<i class="hall__shine"></i>
       </button>${plateOf(t)}</section>`);
     if (n < TANK_MAX) {
@@ -1369,7 +1373,7 @@ const Aquarium = (() => {
     }
     hallTrack.innerHTML = rooms.join("");
     buildVisitors();
-    hallMap.innerHTML = tankIds().map((t) => `<button type="button" data-go="${t}" aria-label="水槽${t + 1}"></button>`).join("")
+    hallMap.innerHTML = tankIds().map((t) => `<button type="button" data-go="${t}" aria-label="${escH(nameOf(t))}"></button>`).join("")
       + (n < TANK_MAX ? `<button type="button" class="is-buy" data-go="${n}" aria-label="新しい水槽">+</button>` : "");
     mapOn();
   }
@@ -1383,7 +1387,8 @@ const Aquarium = (() => {
   function hallTick() {
     hallTrack.querySelectorAll(".hall__room[data-room]").forEach((r) => {
       const t = +r.dataset.room;
-      if (t < tankCount()) r.querySelector(".hall__plate").outerHTML = plateOf(t);
+      const pl = r.querySelector(".hall__plate");
+      if (t < tankCount() && !pl.contains(document.activeElement)) pl.outerHTML = plateOf(t);
     });
   }
 
@@ -1394,7 +1399,47 @@ const Aquarium = (() => {
   const VI = 'stroke="#1D3A5F" stroke-width="1.6" stroke-linejoin="round"';
   let visitors = [], visSeed = 0;
   const vr = () => { visSeed = (visSeed * 9301 + 49297) % 233280; return visSeed / 233280; };
+  // おもしろいお客さん：4人に1人くらい。体（s）・顔（fr）・うしろ姿（bk）
+  const vEyes = (y = 14, a = 17, b = 23) => `<circle cx="${a}" cy="${y}" r="1.3" fill="#1D3A5F"/><circle cx="${b}" cy="${y}" r="1.3" fill="#1D3A5F"/>`;
+  const vLegs = (c = "#36506E") => `<g class="v-legs"><rect class="v-l" x="13" y="44" width="6" height="13" rx="3" fill="${c}" ${VI}/><rect class="v-r" x="21" y="44" width="6" height="13" rx="3" fill="${c}" ${VI}/></g>`;
+  const vBody = (c) => `<rect x="9" y="22" width="22" height="25" rx="9" fill="${c}" ${VI}/>`;
+  const OCTO = `<g class="v-ten"><path d="M10 9 Q8 14 6 17 M14 10 Q13 15 11 18 M26 10 Q27 15 29 18 M30 9 Q32 14 34 17" fill="none" stroke="#E2504A" stroke-width="2.6" stroke-linecap="round"/></g><path d="M9 10 Q9 -3 20 -3 Q31 -3 31 10 Q20 13 9 10Z" fill="#FF5C57" ${VI}/>`;
+  const ALIEN = `<path d="M14 4 Q10 -2 8 -4 M26 4 Q30 -2 32 -4" fill="none" stroke="#1D3A5F" stroke-width="1.6"/><circle cx="8" cy="-4" r="2.2" fill="#F5B82E" ${VI}/><circle cx="32" cy="-4" r="2.2" fill="#F5B82E" ${VI}/>`;
+  const ANT = `<path d="M20 4 V-2" stroke="#1D3A5F" stroke-width="1.6"/><circle class="v-ant" cx="20" cy="-3" r="2.4" fill="#FF7A59" ${VI}/>`;
+  const FISHHEAD = (c) => `<path d="M6 14 Q12 0 26 4 Q34 7 34 14 Q34 21 26 24 Q12 28 6 14Z" fill="${c}" ${VI}/>`;
+  const SHARKHOOD = (c) => `<path d="M20 -6 L25 4 L15 4Z" fill="${c}" ${VI}/><path d="M8 18 Q6 3 20 3 Q34 3 32 18 Q32 25 20 25 Q8 25 8 18Z" fill="${c}" ${VI}/>`;
+  const V_FUNNY = [
+    { s: vLegs() + vBody("#2BA3AA"), // 魚かぶり
+      fr: FISHHEAD("#FF8A4C") + `<path d="M6 14 L0 8 L1 20Z" fill="#FF8A4C" ${VI}/><circle cx="26" cy="11" r="3.6" fill="#fff" ${VI}/><circle cx="27" cy="11" r="1.5" fill="#1D3A5F"/><path d="M31 17 Q28 19 26 17" fill="none" ${VI}/><path d="M15 6 Q18 14 15 22" fill="none" stroke="#1D3A5F" stroke-width="1.2"/>`,
+      bk: FISHHEAD("#E8733A") + `<path d="M14 4 Q20 -3 27 4" fill="#FF8A4C" ${VI}/>` },
+    { s: vLegs("#5B6B7A") + vBody("#8A97A3"), // 潜水士
+      fr: `<circle cx="20" cy="13" r="12" fill="#E0A21A" ${VI}/><circle cx="20" cy="13" r="7" fill="#BFE6EE" ${VI}/><circle cx="20" cy="13" r="5" fill="#F2D2B0"/>${vEyes(12.5, 18, 22)}<path d="M18 15.5 Q20 17 22 15.5" fill="none" stroke="#1D3A5F" stroke-width="1"/><circle cx="9.5" cy="13" r="1.3" fill="#1D3A5F"/><circle cx="30.5" cy="13" r="1.3" fill="#1D3A5F"/><circle cx="20" cy="2.5" r="1.3" fill="#1D3A5F"/>`,
+      bk: `<circle cx="20" cy="13" r="12" fill="#C98A12" ${VI}/><circle cx="20" cy="13" r="4" fill="#E0A21A" ${VI}/><path d="M20 25 Q30 30 28 40" fill="none" stroke="#1D3A5F" stroke-width="2"/>` },
+    { s: vLegs() + vBody("#F5B82E"), // タコぼうし
+      fr: `<circle cx="20" cy="15" r="8.5" fill="#E0B48C" ${VI}/>${vEyes(16)}<path d="M18 19 Q20 20.5 22 19" fill="none" stroke="#1D3A5F" stroke-width="1"/>${OCTO}<circle cx="16" cy="4" r="2" fill="#fff" ${VI}/><circle cx="24" cy="4" r="2" fill="#fff" ${VI}/><circle cx="16.5" cy="4.3" r=".9" fill="#1D3A5F"/><circle cx="24.5" cy="4.3" r=".9" fill="#1D3A5F"/>`,
+      bk: `<circle cx="20" cy="15" r="8.5" fill="#4A3428" ${VI}/>${OCTO}` },
+    { s: vLegs() + vBody("#9A8BE0"), // アフロ
+      fr: `<circle cx="20" cy="9" r="15" fill="#FF6F9E" ${VI}/><circle cx="8" cy="6" r="2" fill="#E0507F"/><circle cx="30" cy="3" r="2.4" fill="#E0507F"/><circle cx="22" cy="-2" r="1.8" fill="#E0507F"/><circle cx="20" cy="15" r="7.5" fill="#C8956B" ${VI}/>${vEyes(15)}<path d="M17 18 Q20 20.5 23 18" fill="none" stroke="#1D3A5F" stroke-width="1"/>`,
+      bk: `<circle cx="20" cy="9" r="15" fill="#FF6F9E" ${VI}/><circle cx="12" cy="12" r="2.4" fill="#E0507F"/><circle cx="27" cy="6" r="2" fill="#E0507F"/><circle cx="18" cy="2" r="1.8" fill="#E0507F"/>` },
+    { s: vLegs("#7C8C9C") + vBody("#B9C6D2"), // ロボット
+      fr: `${ANT}<rect x="9" y="4" width="22" height="17" rx="4" fill="#D7E1EA" ${VI}/><rect x="12" y="8" width="16" height="7" rx="2" fill="#1D3A5F"/><circle cx="16" cy="11.5" r="1.8" fill="#7EF0E0"/><circle cx="24" cy="11.5" r="1.8" fill="#7EF0E0"/><path d="M15 18 H25" stroke="#1D3A5F" stroke-width="1.4" stroke-dasharray="2 1.5"/>`,
+      bk: `${ANT}<rect x="9" y="4" width="22" height="17" rx="4" fill="#B9C6D2" ${VI}/><circle cx="14" cy="9" r="1.2" fill="#1D3A5F"/><circle cx="26" cy="9" r="1.2" fill="#1D3A5F"/><rect x="15" y="12" width="10" height="5" rx="1.5" fill="#D7E1EA" ${VI}/>` },
+    { s: vLegs("#4E8A5C") + vBody("#7ED6A7"), // うちゅうじん
+      fr: `${ALIEN}<ellipse cx="20" cy="12" rx="12" ry="11" fill="#8BE08F" ${VI}/><ellipse cx="15" cy="13" rx="3.6" ry="4.6" fill="#1D3A5F" transform="rotate(-18 15 13)"/><ellipse cx="25" cy="13" rx="3.6" ry="4.6" fill="#1D3A5F" transform="rotate(18 25 13)"/><circle cx="14" cy="11.5" r="1" fill="#fff"/><circle cx="24" cy="11.5" r="1" fill="#fff"/><path d="M18.5 19.5 Q20 20.5 21.5 19.5" fill="none" stroke="#1D3A5F" stroke-width="1"/>`,
+      bk: `${ALIEN}<ellipse cx="20" cy="12" rx="12" ry="11" fill="#74C97A" ${VI}/>` },
+    { s: vLegs() + vBody("#6C8FA8"), // サメのフード
+      fr: SHARKHOOD("#6C8FA8") + `<circle cx="20" cy="15" r="7" fill="#F2D2B0" ${VI}/><path d="M13 10 L15 12 L17 10 L19 12 L21 10 L23 12 L25 10 L27 12" fill="#fff" ${VI}/>${vEyes(15.5)}<circle cx="20" cy="19" r="1.3" fill="#1D3A5F"/>`,
+      bk: SHARKHOOD("#5A7C94") + `<path d="M20 4 V24" stroke="#1D3A5F" stroke-width="1"/>` },
+    { s: vLegs("#F5B82E") + `<rect x="8" y="20" width="24" height="28" rx="11" fill="#2B3A4F" ${VI}/><ellipse cx="20" cy="35" rx="7.5" ry="11" fill="#F3EDE2"/><path d="M8 26 Q2 33 6 39" fill="#2B3A4F" ${VI}/><path d="M32 26 Q38 33 34 39" fill="#2B3A4F" ${VI}/>`, // ペンギン
+      fr: `<circle cx="20" cy="12" r="10.5" fill="#2B3A4F" ${VI}/><ellipse cx="20" cy="15" rx="6.5" ry="6" fill="#F2D2B0" ${VI}/>${vEyes(14)}<path d="M18 18 L22 18 L20 21Z" fill="#F5B82E" ${VI}/>`,
+      bk: `<circle cx="20" cy="12" r="10.5" fill="#2B3A4F" ${VI}/><path d="M14 4 Q20 1 26 4" fill="none" stroke="#45597A" stroke-width="1.4"/>` },
+  ];
+  const isFunny = (k) => (k * 7 + 3) % 4 === 0;
   function personSVG(k, kid) {
+    if (isFunny(k)) {
+      const f = V_FUNNY[(k * 5 + Math.floor(k / 4)) % V_FUNNY.length];
+      return `<svg viewBox="0 0 40 64" aria-hidden="true"><g transform="translate(0 ${kid ? 22 : 8}) scale(${kid ? .72 : 1}) translate(${kid ? 7.8 : 0} 0)">${f.s}<g>${f.fr}</g><g class="v-back">${f.bk}</g></g></svg>`;
+    }
     const c = V_COLS[k % V_COLS.length], sk = V_SKIN[k % 3], hr = V_HAIR[k % 4];
     const leg = kid ? 9 : 13, top = kid ? 22 : 8;
     return `<svg viewBox="0 0 40 64" aria-hidden="true"><g transform="translate(0 ${top}) scale(${kid ? .72 : 1}) translate(${kid ? 7.8 : 0} 0)">
@@ -1453,6 +1498,16 @@ const Aquarium = (() => {
     b.classList.remove("is-on");
     void b.offsetWidth;
     if (txt) b.classList.add("is-on");
+  }
+  // さわると びくっ と跳ねる
+  function jump(el) {
+    const p = visitors.find((v) => v.el === el);
+    if (p) say(p, "！");
+    el.classList.remove("is-jump");
+    void el.offsetWidth;
+    el.classList.add("is-jump");
+    clearTimeout(el._jt);
+    el._jt = setTimeout(() => el.classList.remove("is-jump"), 560);
   }
   function walk(dt) {
     if (calm.matches || !visitors.length) return;
@@ -1568,9 +1623,26 @@ const Aquarium = (() => {
     const go = e.target.closest("[data-go]");
     const pt = e.target.closest("[data-paint]");
     if (pt) return paint(+pt.dataset.paint);
+    const vis = e.target.closest(".hall__vis");
+    if (vis) return jump(vis);
     if (e.target.closest("[data-buytank]")) return buyTank();
     if (go) return hallTrack.scrollTo({ left: +go.dataset.go * hallTrack.clientWidth, behavior: "smooth" });
     if (win) enterTank(+win.dataset.tank);
+  });
+  // 名前を変える：入力中は幅を合わせ、Enter か外をタップで決定
+  hall.addEventListener("input", (e) => { const n = e.target.closest(".hall__name"); if (n) n.style.width = nameW(n.value || " "); });
+  hall.addEventListener("keydown", (e) => { const n = e.target.closest(".hall__name"); if (!n) return; if (e.key === "Enter") n.blur(); if (e.key === "Escape") { n.value = nameOf(+n.dataset.name); n.blur(); } e.stopPropagation(); });
+  hall.addEventListener("focusin", (e) => { const n = e.target.closest(".hall__name"); if (n) n.select(); });
+  hall.addEventListener("focusout", (e) => {
+    const n = e.target.closest(".hall__name");
+    if (!n) return;
+    const t = +n.dataset.name, v = n.value.replace(/\s+/g, " ").trim().slice(0, 10);
+    if (!Array.isArray(stats.tankNames)) stats.tankNames = [];
+    const old = nameOf(t);
+    stats.tankNames[t] = v && v !== `水槽${t + 1}` ? v : "";
+    if (nameOf(t) !== old) save();
+    hallMap.querySelector(`[data-go="${t}"]`)?.setAttribute("aria-label", nameOf(t));
+    setTimeout(hallTick, 0);
   });
   $("aquaBack").addEventListener("click", toHall);
   $("aquaFold").addEventListener("click", () => {
