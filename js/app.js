@@ -147,7 +147,7 @@ function fish(perfects = 0, rareBonus = 0) {
   }
 
   // 獲得数をふやす（はじめてなら 1）
-  const had = bagOf(caught.id).map((b) => b[0]); // 釣る前に持っていた数（サイズごと）
+  const had = bagOf(caught.id).map((b) => Math.max(0, b[0])); // 釣る前に持っていた数（サイズごと）
   if (catches[caught.id]) {
     catches[caught.id] = catches[caught.id] + 1;
   } else {
@@ -168,6 +168,7 @@ function fish(perfects = 0, rareBonus = 0) {
   stats.catchCut += value - pay;
   stats.landed++;
   const b = bagOf(caught.id)[s];
+  if (!(b[0] > 0)) { b[0] = 0; b[1] = 0; }
   b[0] += 1;
   b[1] += value;
   if (!stats.best[caught.id] || size > stats.best[caught.id]) stats.best[caught.id] = size;
@@ -330,6 +331,11 @@ function migrate() {
       bagOf(f.id)[1] = [n, n * f.value]; // 「中」として持っていたことにする
     }
   });
+  // 2台の端末のセーブを合わせると、匹数がマイナスになることがある → 0 にもどす
+  Object.values(stats.bag).forEach((sizes) => sizes.forEach((b) => {
+    if (!(b[0] > 0)) { b[0] = 0; b[1] = 0; }
+    if (!(b[1] >= 0)) b[1] = 0;
+  }));
   stats.aquaFish = stats.aquaFish
     .map((x) => (typeof x === "string" ? { id: x, s: 1 } : x))
     .filter((x) => x && fishData.some((f) => f.id === x.id));
