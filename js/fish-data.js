@@ -677,9 +677,9 @@ fishData.forEach((f) => {
   const q = encodeURIComponent(f.latin);
   const [genus, species] = f.latin.split(" ");
   f.links = [
-    { label: "iNaturalist（写真）", url: `https://www.inaturalist.org/taxa/search?q=${q}` },
-    { label: "Wikimedia Commons（写真）", url: `https://commons.wikimedia.org/w/index.php?search=${q}` },
-    { label: "FishBase（生態）", url: `https://www.fishbase.se/summary/SpeciesSummary.php?genusname=${genus}&speciesname=${species}` },
+    { label: "iNaturalist" + _t("（写真）"), url: `https://www.inaturalist.org/taxa/search?q=${q}` },
+    { label: "Wikimedia Commons" + _t("（写真）"), url: `https://commons.wikimedia.org/w/index.php?search=${q}` },
+    { label: "FishBase" + _t("（生態）"), url: `https://www.fishbase.se/summary/SpeciesSummary.php?genusname=${genus}&speciesname=${species}` },
   ];
 });
 

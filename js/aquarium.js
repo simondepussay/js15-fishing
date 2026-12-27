@@ -9,18 +9,18 @@ const TANK_MAX = TANK_PRICES.length;
 
 // 値段は 300 × 3^n（2けたに丸める）
 const SHOP_ITEMS = [
-  { id: "mizukusa", name: "水草" },
-  { id: "kaigara",  name: "貝がら" },
-  { id: "hitode",   name: "ヒトデ" },
-  { id: "iwa",      name: "岩" },
-  { id: "sango",    name: "サンゴ" },
-  { id: "tsubo",    name: "つぼ" },
-  { id: "takara",   name: "宝箱" },
-  { id: "chinbotsu", name: "沈没船" },
-  { id: "torii",    name: "海の鳥居" },
-  { id: "sensui",   name: "潜水艦" },
-  { id: "moai",     name: "モアイ像" },
-  { id: "kutulu",   name: "クトゥルフの神殿" },
+  { id: "mizukusa", name: _t("水草") },
+  { id: "kaigara",  name: _t("貝がら") },
+  { id: "hitode",   name: _t("ヒトデ") },
+  { id: "iwa",      name: _t("岩") },
+  { id: "sango",    name: _t("サンゴ") },
+  { id: "tsubo",    name: _t("つぼ") },
+  { id: "takara",   name: _t("宝箱") },
+  { id: "chinbotsu", name: _t("沈没船") },
+  { id: "torii",    name: _t("海の鳥居") },
+  { id: "sensui",   name: _t("潜水艦") },
+  { id: "moai",     name: _t("モアイ像") },
+  { id: "kutulu",   name: _t("クトゥルフの神殿") },
 ].map((item, n) => {
   const raw = 300 * Math.pow(3, n);
   const p = Math.pow(10, Math.floor(Math.log10(raw)) - 1);
@@ -119,16 +119,16 @@ const ITEM_BONUS = {
 };
 const BONUS_MAX_SAME = 3;
 const BONUS_TEXT = {
-  cap: (v) => `ためられる入館料 +${v}%`,
-  rate: (v) => `入館料の速さ +${v}%`,
-  live: (v) => `えさなしで生き残る +${v}%`,
-  slow: (v) => `おなかが減りにくい +${v}%`,
-  pellet: (v) => `えさ1つぶ +${v}%`,
-  tank: (v) => `水槽の魚 ${v}匹まで`,
+  cap: (v) => _t("ためられる入館料 +{v}%", { v }),
+  rate: (v) => _t("入館料の速さ +{v}%", { v }),
+  live: (v) => _t("えさなしで生き残る +{v}%", { v }),
+  slow: (v) => _t("おなかが減りにくい +{v}%", { v }),
+  pellet: (v) => _t("えさ1つぶ +{v}%", { v }),
+  tank: (v) => _t("水槽の魚 {v}匹まで", { v }),
 };
 function bonusText(b) {
   return Object.keys(BONUS_TEXT).filter((k) => b[k] && !(k === "tank" && b[k] <= AQUA_MAX))
-    .map((k) => BONUS_TEXT[k](k === "tank" ? b[k] : Math.round(b[k] * 100))).join("・");
+    .map((k) => BONUS_TEXT[k](k === "tank" ? b[k] : Math.round(b[k] * 100))).join(_t("・"));
 }
 
 // 魚が隠れられる飾り
@@ -227,7 +227,7 @@ const Aquarium = (() => {
   function gravesOf(t = cur) { return stats.graves.filter((g) => tOf(g) === t); }
   function decoOf(t = cur) { return (stats.tankDeco || [])[t] || "port"; }
   // 水槽の名前：札をタップして変えられる（空なら「水槽1」など）
-  function nameOf(t = cur) { const n = (stats.tankNames || [])[t]; return n && n.trim() ? n.trim() : `水槽${t + 1}`; }
+  function nameOf(t = cur) { const n = (stats.tankNames || [])[t]; return n && n.trim() ? n.trim() : _t("水槽{n}", { n: t + 1 }); }
   const escH = (v) => String(v).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
   const nameW = (v) => `${Math.max(2.4, [...v].reduce((w, c) => w + (c.charCodeAt(0) > 255 ? 1.08 : 0.62), 0) + 0.4)}em`;
   const inCur = (id, s) => fishOf().filter((a) => a.id === id && (s == null || a.s === s)).length;
@@ -304,7 +304,7 @@ const Aquarium = (() => {
       el.className = "swimmer" + ((HABITS[a.id] || {}).glow ? " is-glow" : "");
       el.innerHTML = fishSVG(f);
       el.style.width = w + "px";
-      el.dataset.label = `${f.name}・${SIZES[a.s].name}・${cm} cm`;
+      el.dataset.label = [f.name, SIZES[a.s].name, cm + " cm"].join(_t("・"));
       fishLayer.appendChild(el);
       const h = HABITS[a.id] || HABIT_DEFAULT;
       const pace = h.pace || 1;
@@ -684,7 +684,7 @@ const Aquarium = (() => {
 
   function sprinkle(x, y) {
     if (money() < FOOD_PRICE) {
-      showNotice(`えさを買うお金がありません（${yen(FOOD_PRICE)}）。`);
+      showNotice(_t("えさを買うお金がありません（{p}）。", { p: yen(FOOD_PRICE) }));
       return;
     }
     stats.spent += FOOD_PRICE;
@@ -776,7 +776,7 @@ const Aquarium = (() => {
     el.type = "button";
     el.className = "deco" + (selected === it.uid ? " is-selected" : "");
     el.dataset.uid = it.uid;
-    el.setAttribute("aria-label", def.name + "（ドラッグで移動）");
+    el.setAttribute("aria-label", def.name + _t("（ドラッグで移動）"));
     el.innerHTML = itemSVG(it.id);
     placeEl(el, it, def);
     return el;
@@ -844,7 +844,7 @@ const Aquarium = (() => {
       const max = calcBonus(cur).tank;
       if (fishOf().length > max) {
         it.placed = true;
-        return showNotice(`しまうと水槽は ${max} 匹までになります。先に魚を ${fishOf().length - max} 匹出してね。`);
+        return showNotice(_t("しまうと水槽は {max} 匹までになります。先に魚を {n} 匹出してね。", { max, n: fishOf().length - max }));
       }
       selected = null;
     }
@@ -866,7 +866,7 @@ const Aquarium = (() => {
   // ボタンで「自動 → 昼 → 夜」を切りかえられる（このブラウザに覚える）
 
   const LIGHT_KEY = "js15-fishing-light";
-  const LIGHT_MODES = { auto: "自動", day: "昼", night: "夜" };
+  const LIGHT_MODES = { auto: _t("自動"), day: _t("昼"), night: _t("夜") };
   let lightMode = LIGHT_MODES[localStorage.getItem(LIGHT_KEY)] ? localStorage.getItem(LIGHT_KEY) : "auto";
   let night = 0, dusk = 0, target = { night: 0, dusk: 0 };
 
@@ -892,7 +892,7 @@ const Aquarium = (() => {
       ? `<circle cx="18" cy="18" r="6.5" fill="#FFC93C"/>${[0, 45, 90, 135, 180, 225, 270, 315].map((a) => `<rect x="16.8" y="3" width="2.4" height="6" rx="1.2" fill="#FFC93C" transform="rotate(${a} 18 18)"/>`).join("")}`
       : `<path d="M18 5 a13 13 0 0 1 0 26 Z" fill="#2E4A7A"/><path d="M18 5 a13 13 0 0 0 0 26 Z" fill="#FFC93C"/><circle cx="18" cy="18" r="13" fill="none" stroke="#fff" stroke-width="2"/>`;
     $("lightBtn").innerHTML = `<svg viewBox="0 0 36 36" aria-hidden="true">${icon}</svg><span>${LIGHT_MODES[lightMode]}</span>`;
-    $("lightBtn").setAttribute("aria-label", `明るさ：${LIGHT_MODES[lightMode]}（クリックで切りかえ）`);
+    $("lightBtn").setAttribute("aria-label", _t("明るさ：{m}（クリックで切りかえ）", { m: LIGHT_MODES[lightMode] }));
   }
   function fadeLight(dt) {
     const k = dt ? Math.min(1, dt * 1.2) : 0;
@@ -912,7 +912,7 @@ const Aquarium = (() => {
     localStorage.setItem(LIGHT_KEY, lightMode);
     setLight(false);
     updateLamp();
-    showNotice(lightMode === "auto" ? "明るさを本当の時刻に合わせます。" : `水族館を${LIGHT_MODES[lightMode]}にしました。`);
+    showNotice(lightMode === "auto" ? _t("明るさを本当の時刻に合わせます。") : _t("水族館を{m}にしました。", { m: LIGHT_MODES[lightMode] }));
   });
 
   // ---------- お墓 ----------
@@ -925,7 +925,7 @@ const Aquarium = (() => {
     el.className = "grave";
     el.dataset.grave = g.uid;
     el.style.left = g.x + "%";
-    el.title = `${f ? f.name : ""}（${SIZES[g.s].name}）のお墓：クリックで片づける`;
+    el.title = _t("{fish}（{s}）のお墓：クリックで片づける", { fish: f ? f.name : "", s: SIZES[g.s].name });
     el.setAttribute("aria-label", el.title);
     el.innerHTML = `<svg viewBox="0 0 40 60" aria-hidden="true">
       <ellipse cx="20" cy="56" rx="16" ry="4" fill="rgba(120,90,40,.35)"/>
@@ -1064,7 +1064,7 @@ const Aquarium = (() => {
     save();
     if (!dead.length) return "";
     const names = dead.map((a) => `${fishData.find((f) => f.id === a.id).name}（${SIZES[a.s].name}）`);
-    const msg = `えさがなくて、${names.join("、")}が死んでしまいました…`;
+    const msg = _t("えさがなくて、{names}が死んでしまいました…", { names: names.join(_t("、")) });
     if (!quiet) showNotice(msg);
     if (!root.hidden) { renderTank(); renderPanel(); }
     return msg;
@@ -1134,7 +1134,7 @@ const Aquarium = (() => {
     save();
     slot();
     renderCollection(catches, openDetail);
-    showNotice(`入館料 ${yen(v)} を受け取りました。`);
+    showNotice(_t("入館料 {p} を受け取りました。", { p: yen(v) }));
     updateLife();
   }
 
@@ -1143,10 +1143,10 @@ const Aquarium = (() => {
     const msg = [starve(true)].filter(Boolean);
     accrue();
     const v = Math.floor(stats.gate);
-    if (v >= 1) msg.push(`入館料が ${yen(v)} たまっています。`);
+    if (v >= 1) msg.push(_t("入館料が {p} たまっています。", { p: yen(v) }));
     const hung = tankIds().filter((t) => fishOf(t).length && fullness(Date.now(), t) < 0.25);
-    if (hung.length) msg.push(tankCount() > 1 ? `${hung.map((t) => nameOf(t)).join("・")}の魚たちがおなかをすかせています。えさをあげよう！` : "魚たちがおなかをすかせています。えさをあげよう！");
-    if (msg.length) showNotice(msg.join(""));
+    if (hung.length) msg.push(tankCount() > 1 ? _t("{tanks}の魚たちがおなかをすかせています。えさをあげよう！", { tanks: hung.map((t) => nameOf(t)).join(_t("・")) }) : _t("魚たちがおなかをすかせています。えさをあげよう！"));
+    if (msg.length) showNotice(msg.join(_t("　")));
   }
 
   // ---------- 入館料（行列と がま口）・おなか ----------
@@ -1248,19 +1248,19 @@ const Aquarium = (() => {
     purse.querySelector(".purse__gold").setAttribute("d", lv > 0 ? waveD(88 - lv * 51, 80, 260) : "M0 0");
     purse.querySelector(".purse__amt").textContent = yen(v);
     purse.disabled = v < 1;
-    purse.title = empty ? "魚を入れると、お客さんが来ます。"
-      : `入館料 ${yen(v)}（1時間 ${yen(Math.round(rate))}）` + (stats.gate >= max * 0.999 ? "　いっぱいです。タップで受け取る" : "　タップで受け取る");
-    purse.setAttribute("aria-label", `入館料 ${yen(v)} を受け取る`);
+    purse.title = empty ? _t("魚を入れると、お客さんが来ます。")
+      : _t("入館料 {p}（1時間 {r}）", { p: yen(v), r: yen(Math.round(rate)) }) + (stats.gate >= max * 0.999 ? _t("　いっぱいです。タップで受け取る") : _t("　タップで受け取る"));
+    purse.setAttribute("aria-label", _t("入館料 {p} を受け取る", { p: yen(v) }));
     bellySVG(tankEmpty ? 1 : f);
     const since = T().fedAt ? (Date.now() - T().fedAt) / HOUR : 0;
-    $("belly").title = tankEmpty ? "" : since >= 18 ? `最後のえさから ${Math.floor(since)} 時間。26時間たつと死んでしまう魚も…`
-      : f >= 0.5 ? "まんぷく" : "おなかがすいています。えさをあげよう";
-    $("belly").setAttribute("aria-label", `おなか ${Math.round(f * 100)}%`);
+    $("belly").title = tankEmpty ? "" : since >= 18 ? _t("最後のえさから {h} 時間。26時間たつと死んでしまう魚も…", { h: Math.floor(since) })
+      : f >= 0.5 ? _t("まんぷく") : _t("おなかがすいています。えさをあげよう");
+    $("belly").setAttribute("aria-label", _t("おなか {n}%", { n: Math.round(f * 100) }));
     runQueue();
   }
 
   function slot() {
-    $("slotLabel").textContent = tab === "fish" ? "水槽" : "所持金";
+    $("slotLabel").textContent = tab === "fish" ? _t("水槽") : _t("所持金");
     $("slotValue").textContent = tab === "fish" ? `${fishOf().length} / ${aquaMax()}` : yen(money());
   }
 
@@ -1357,24 +1357,24 @@ const Aquarium = (() => {
   function plateOf(t) {
     const hungry = fishOf(t).length && fullness(Date.now(), t) < 0.25;
     const sets = setsDone(t).length;
-    return `<div class="hall__plate"><input class="hall__name" data-name="${t}" value="${escH(nameOf(t))}" maxlength="10" spellcheck="false" autocomplete="off" enterkeyhint="done" style="width:${nameW(nameOf(t))}" aria-label="${escH(nameOf(t))}の名前を変える" title="タップして名前を変える"><span class="hall__count">${fishOf(t).length} / ${aquaMax(t)}</span>${sets ? `<span class="hall__set" title="セット完成：この水槽の入館料 +${sets * 25}%">${"★".repeat(sets)}</span>` : ""}${hungry ? `<span class="hall__hungry">おなかすいた</span>` : ""}<button type="button" class="hall__paint" data-paint="${t}" style="--c:${seaOf(decoOf(t)).color}" aria-label="${escH(nameOf(t))}の飾りつけを変える（いま：${seaOf(decoOf(t)).name}）" title="飾りつけ：${seaOf(decoOf(t)).name}">${PAINT}</button></div>`;
+    return `<div class="hall__plate"><input class="hall__name" data-name="${t}" value="${escH(nameOf(t))}" maxlength="10" spellcheck="false" autocomplete="off" enterkeyhint="done" style="width:${nameW(nameOf(t))}" aria-label="${escH(_t("{name}の名前を変える", { name: nameOf(t) }))}" title="${_t("タップして名前を変える")}"><span class="hall__count">${fishOf(t).length} / ${aquaMax(t)}</span>${sets ? `<span class="hall__set" title="${_t("セット完成：この水槽の入館料 +{n}%", { n: sets * 25 })}">${"★".repeat(sets)}</span>` : ""}${hungry ? `<span class="hall__hungry">${_t("おなかすいた")}</span>` : ""}<button type="button" class="hall__paint" data-paint="${t}" style="--c:${seaOf(decoOf(t)).color}" aria-label="${escH(_t("{name}の飾りつけを変える（いま：{sea}）", { name: nameOf(t), sea: seaOf(decoOf(t)).name }))}" title="${_t("飾りつけ：{sea}", { sea: seaOf(decoOf(t)).name })}">${PAINT}</button></div>`;
   }
   function renderHall() {
     const n = tankCount();
     const rooms = tankIds().map((t) => `<section class="hall__room" data-room="${t}">
-      <button type="button" class="hall__win" data-tank="${t}" data-deco="${decoOf(t)}" aria-label="${escH(nameOf(t))}を大きく見る（${fishOf(t).length}匹）">
-        <i class="hall__sand"></i>${fishOf(t).length ? miniFish(t) : `<span class="hall__empty">まだ魚がいません</span>`}<i class="hall__shine"></i>
+      <button type="button" class="hall__win" data-tank="${t}" data-deco="${decoOf(t)}" aria-label="${escH(_t("{name}を大きく見る（{n}匹）", { name: nameOf(t), n: fishOf(t).length }))}">
+        <i class="hall__sand"></i>${fishOf(t).length ? miniFish(t) : `<span class="hall__empty">${_t("まだ魚がいません")}</span>`}<i class="hall__shine"></i>
       </button>${plateOf(t)}</section>`);
     if (n < TANK_MAX) {
       const price = TANK_PRICES[n], can = money() >= price;
       rooms.push(`<section class="hall__room" data-room="${n}"><div class="hall__win hall__lock">
-        <button type="button" class="hall__buy" data-buytank ${can ? "" : 'aria-disabled="true"'}><span>新しい水槽</span><b>${yen(price)}</b>${can ? "" : "<small>お金が足りない</small>"}</button>
-      </div><div class="hall__plate"><b>水槽${n + 1}</b><span class="hall__count">まだない</span></div></section>`);
+        <button type="button" class="hall__buy" data-buytank ${can ? "" : 'aria-disabled="true"'}><span>${_t("新しい水槽")}</span><b>${yen(price)}</b>${can ? "" : `<small>${_t("お金が足りない")}</small>`}</button>
+      </div><div class="hall__plate"><b>${_t("水槽{n}", { n: n + 1 })}</b><span class="hall__count">${_t("まだない")}</span></div></section>`);
     }
     hallTrack.innerHTML = rooms.join("");
     buildVisitors();
     hallMap.innerHTML = tankIds().map((t) => `<button type="button" data-go="${t}" aria-label="${escH(nameOf(t))}"></button>`).join("")
-      + (n < TANK_MAX ? `<button type="button" class="is-buy" data-go="${n}" aria-label="新しい水槽">+</button>` : "");
+      + (n < TANK_MAX ? `<button type="button" class="is-buy" data-go="${n}" aria-label="${_t("新しい水槽")}">+</button>` : "");
     mapOn();
   }
   const roomAt = () => Math.round(hallTrack.scrollLeft / Math.max(1, hallTrack.clientWidth));
@@ -1591,7 +1591,7 @@ const Aquarium = (() => {
   function buyTank() {
     const n = tankCount(), price = TANK_PRICES[n];
     if (n >= TANK_MAX) return;
-    if (money() < price) return showNotice(`新しい水槽には ${yen(price)} いります。`);
+    if (money() < price) return showNotice(_t("新しい水槽には {p} いります。", { p: yen(price) }));
     const now = Date.now();
     accrue(now);
     stats.spent += price;
@@ -1604,7 +1604,7 @@ const Aquarium = (() => {
     hallTrack.scrollTo({ left: n * hallTrack.clientWidth });
     const w = hallTrack.querySelector(`.hall__win[data-tank="${n}"]`);
     if (w) w.animate([{ transform: "scale(.6)", opacity: 0 }, { transform: "scale(1.06)", opacity: 1, offset: .7 }, { transform: "scale(1)" }], { duration: 650, easing: "cubic-bezier(.3,1.4,.5,1)" });
-    showNotice(`水槽${n + 1}ができました（${yen(price)}）。タップして魚を入れよう！`);
+    showNotice(_t("水槽{n}ができました（{p}）。タップして魚を入れよう！", { n: n + 1, p: yen(price) }));
   }
   // 飾りつけ：開いている海を順番に
   function paint(t) {
@@ -1641,7 +1641,7 @@ const Aquarium = (() => {
     const t = +n.dataset.name, v = n.value.replace(/\s+/g, " ").trim().slice(0, 10);
     if (!Array.isArray(stats.tankNames)) stats.tankNames = [];
     const old = nameOf(t);
-    stats.tankNames[t] = v && v !== `水槽${t + 1}` ? v : "";
+    stats.tankNames[t] = v && v !== _t("水槽{n}", { n: t + 1 }) ? v : "";
     if (nameOf(t) !== old) save();
     hallMap.querySelector(`[data-go="${t}"]`)?.setAttribute("aria-label", nameOf(t));
     setTimeout(hallTick, 0);
@@ -1650,7 +1650,7 @@ const Aquarium = (() => {
   $("aquaFold").addEventListener("click", () => {
     const folded = root.classList.toggle("is-folded");
     $("aquaFold").setAttribute("aria-expanded", String(!folded));
-    $("aquaFold").setAttribute("aria-label", folded ? "パネルを出す" : "パネルをたたむ");
+    $("aquaFold").setAttribute("aria-label", folded ? _t("パネルを出す") : _t("パネルをたたむ"));
     select(null);
   });
 
@@ -1663,7 +1663,7 @@ const Aquarium = (() => {
     const n = fs.filter((x) => fishOf().some((a) => a.id === x.id)).length;
     const label = `${sea.name} ${n}/${fs.length}${done ? " ★" : ""}`;
     const w = Math.round(label.length * 12.5 + 44);
-    return `<button type="button" class="seatag${on ? " is-on" : ""}" data-sea="${sea.id}" aria-pressed="${on}" title="${done ? "セット完成：入館料 +25%" : "この海の魚を全種類入れると入館料 +25%"}">
+    return `<button type="button" class="seatag${on ? " is-on" : ""}" data-sea="${sea.id}" aria-pressed="${on}" title="${done ? _t("セット完成：入館料 +25%") : _t("この海の魚を全種類入れると入館料 +25%")}">
       <svg viewBox="0 0 ${w} 34" width="${w}" height="34" aria-hidden="true"><path d="M14 4h${w - 34}q8 13 0 26H14Q2 17 14 4z" fill="${sea.color}"/><path d="M${w - 20} 17l12-10v20z" fill="${sea.color}"/><circle cx="12" cy="13" r="2" fill="#fff"/>
       <text x="${(w - 20) / 2 + 6}" y="21.5" text-anchor="middle">${label}</text></svg></button>`;
   }
@@ -1700,16 +1700,16 @@ const Aquarium = (() => {
 
   function fishPanel() {
     const list = fishData.filter((f) => f.sea === aquaSea && owned(f.id) > 0);
-    if (!list.length) return `<p class="aqua__empty">この海の魚はまだいません。釣ってから来よう！</p>`;
+    if (!list.length) return `<p class="aqua__empty">${_t("この海の魚はまだいません。釣ってから来よう！")}</p>`;
     return list.map((f) => {
       const n = owned(f.id), t = inCur(f.id), open = openId === f.id;
-      const sizes = bagOf(f.id).map((b, k) => (b[0] ? SIZES[k].name : "")).filter(Boolean).join("・");
+      const sizes = bagOf(f.id).map((b, k) => (b[0] ? SIZES[k].name : "")).filter(Boolean).join(_t("・"));
       return `<div class="acard${open ? " is-open" : ""}">
         ${open ? sizeMenu(f) : ""}
         <button type="button" class="acard__main" data-pick="${f.id}" aria-expanded="${open}">
           <span class="acard__art" style="--c:${(SEAS.find((x) => x.id === f.sea) || SEAS[0]).color}">${fishSVG(f)}</span>
-          <span class="acard__name">${f.name}<small>持っている ${n} 匹・${sizes}</small></span>
-          ${t ? `<span class="acard__in" aria-label="水槽 ${t} 匹">${Array.from({ length: Math.min(t, 4) }, (_, k) => `<i style="--s:${11 - k * 2.5}px"></i>`).join("")}</span>` : ""}
+          <span class="acard__name">${f.name}<small>${_t("持っている {n} 匹", { n })}${_t("・")}${sizes}</small></span>
+          ${t ? `<span class="acard__in" aria-label="${_t("水槽 {n} 匹", { n: t })}">${Array.from({ length: Math.min(t, 4) }, (_, k) => `<i style="--s:${11 - k * 2.5}px"></i>`).join("")}</span>` : ""}
         </button>
       </div>`;
     }).join("");
@@ -1726,10 +1726,10 @@ const Aquarium = (() => {
       if (!b[0]) return "";
       const t = inCur(f.id, s), free = b[0] - inTank(f.id, s);
       return `<div class="abub__row">
-        <span class="abub__size">${SIZES[s].name} ×${b[0]}${t ? `<small>水槽 ${t}</small>` : ""}${free < b[0] - t ? `<small>ほかの水槽 ${b[0] - t - free}</small>` : ""}</span>
-        <button type="button" data-in="${f.id}:${s}" ${free > 0 && !full ? "" : "disabled"}>${ticket("入れる", "ticket--in")}</button>
-        <button type="button" data-out="${f.id}:${s}" ${t ? "" : "disabled"}>${ticket("出す", "ticket--out")}</button>
-        <button type="button" data-sell="${f.id}:${s}" ${free > 0 ? "" : "disabled"}>${ticket(`売る ${yen(sellPrice(f.id, s))}`, "ticket--sell")}</button>
+        <span class="abub__size">${SIZES[s].name} ×${b[0]}${t ? `<small>${_t("水槽 {n}", { n: t })}</small>` : ""}${free < b[0] - t ? `<small>${_t("ほかの水槽 {n}", { n: b[0] - t - free })}</small>` : ""}</span>
+        <button type="button" data-in="${f.id}:${s}" ${free > 0 && !full ? "" : "disabled"}>${ticket(_t("入れる"), "ticket--in")}</button>
+        <button type="button" data-out="${f.id}:${s}" ${t ? "" : "disabled"}>${ticket(_t("出す"), "ticket--out")}</button>
+        <button type="button" data-sell="${f.id}:${s}" ${free > 0 ? "" : "disabled"}>${ticket(_t("売る {p}", { p: yen(sellPrice(f.id, s)) }), "ticket--sell")}</button>
       </div>`;
     }).join("")}</div>`;
   }
@@ -1746,20 +1746,20 @@ const Aquarium = (() => {
       </button>
     </div>`;
     const now = bonusText(bonus());
-    return `${now ? `<p class="aqua__bonus"><b>いまの効果</b>${now}</p>` : ""}
+    return `${now ? `<p class="aqua__bonus"><b>${_t("いまの効果")}</b>${now}</p>` : ""}
       ${stored.map((it) => {
         const d = SHOP_ITEMS.find((x) => x.id === it.id);
-        return card("s" + it.uid, d, { small: "しまってある" },
+        return card("s" + it.uid, d, { small: _t("しまってある") },
           `<div class="abub abub--up"><div class="abub__row"><span class="abub__text">${bonusText(ITEM_BONUS[d.id] || {})}</span>
-          <button type="button" data-place="${it.uid}">${ticket("置く", "ticket--in")}</button></div></div>`);
+          <button type="button" data-place="${it.uid}">${ticket(_t("置く"), "ticket--in")}</button></div></div>`);
       }).join("")}
       ${SHOP_ITEMS.map((d) => {
         const have = stats.aquaItems.filter((it) => it.id === d.id).length;
         const price = itemPrice(d);
         const can = money() >= price;
-        return card("b" + d.id, d, { small: have ? `持っている ${have}` : "", price: ticket(yen(price), can ? "ticket--price" : "ticket--price is-off") },
+        return card("b" + d.id, d, { small: have ? _t("持っている {n}", { n: have }) : "", price: ticket(yen(price), can ? "ticket--price" : "ticket--price is-off") },
           `<div class="abub abub--up"><div class="abub__row"><span class="abub__text">${bonusText(ITEM_BONUS[d.id] || {})}</span>
-          <button type="button" data-buy="${d.id}" ${can ? "" : "disabled"}>${ticket(can ? `買う ${yen(price)}` : "お金が足りない", "ticket--in")}</button></div></div>`);
+          <button type="button" data-buy="${d.id}" ${can ? "" : "disabled"}>${ticket(can ? _t("買う {p}", { p: yen(price) }) : _t("お金が足りない"), "ticket--in")}</button></div></div>`);
       }).join("")}`;
   }
 
@@ -1779,7 +1779,7 @@ const Aquarium = (() => {
       return;
     } else if (put) {
       const k = key(put, "in");
-      if (fishOf().length >= aquaMax()) return showNotice(`水槽はいっぱいです（${aquaMax()} 匹まで）。`);
+      if (fishOf().length >= aquaMax()) return showNotice(_t("水槽はいっぱいです（{n} 匹まで）。", { n: aquaMax() }));
       stats.aquaFish.push(withT(k));
     } else if (out) {
       const k = key(out, "out");
@@ -1790,7 +1790,7 @@ const Aquarium = (() => {
       const price = sellFish(k.id, k.s);
       if (!price) return;
       if (owned(k.id) < 1) openId = null;
-      showNotice(`${f.name}（${SIZES[k.s].name}）を ${yen(price)} で売りました。`);
+      showNotice(_t("{fish}（{s}）を {p} で売りました。", { fish: f.name, s: SIZES[k.s].name, p: yen(price) }));
     } else if (buy) {
       const d = SHOP_ITEMS.find((x) => x.id === buy.dataset.buy);
       const price = itemPrice(d);
@@ -1800,7 +1800,7 @@ const Aquarium = (() => {
       stats.aquaItems.push(it);
       selected = it.uid;
       openId = null;
-      showNotice(`${d.name}を買いました（${yen(price)}）。ドラッグで動かせます。`);
+      showNotice(_t("{item}を買いました（{p}）。ドラッグで動かせます。", { item: d.name, p: yen(price) }));
     } else if (place) {
       const it = stats.aquaItems.find((x) => x.uid === +place.dataset.place);
       it.placed = true;

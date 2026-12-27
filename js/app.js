@@ -50,11 +50,11 @@ function newStats() {
 
 // サイズの段階：小・中・大・特大・ヌシ（ヌシはとても大きく、とてもまれ）
 const SIZES = [
-  { name: "小",   p: 0.30,  from: 0,    to: 0.25, mult: 0.7, tank: 0.75 },
-  { name: "中",   p: 0.40,  from: 0.25, to: 0.55, mult: 1,   tank: 0.9 },
-  { name: "大",   p: 0.22,  from: 0.55, to: 0.85, mult: 1.5, tank: 1.05 },
-  { name: "特大", p: 0.075, from: 0.85, to: 1,    mult: 2.5, tank: 1.25 },
-  { name: "ヌシ", p: 0.005, from: 1.6,  to: 2.2,  mult: 10,  tank: 1.8 }, // 最大サイズの 1.6〜2.2 倍
+  { name: _t("小"),   p: 0.30,  from: 0,    to: 0.25, mult: 0.7, tank: 0.75 },
+  { name: _t("中"),   p: 0.40,  from: 0.25, to: 0.55, mult: 1,   tank: 0.9 },
+  { name: _t("大"),   p: 0.22,  from: 0.55, to: 0.85, mult: 1.5, tank: 1.05 },
+  { name: _t("特大"), p: 0.075, from: 0.85, to: 1,    mult: 2.5, tank: 1.25 },
+  { name: _t("ヌシ"), p: 0.005, from: 1.6,  to: 2.2,  mult: 10,  tank: 1.8 }, // 最大サイズの 1.6〜2.2 倍
 ];
 
 function rollSize() {
@@ -178,7 +178,7 @@ function fish(perfects = 0, rareBonus = 0) {
   const toAqua = firstEver || stats.onboard === "aqua";
   renderResult(caught, catches[caught.id], { size, value, perfects, sizeClass: s, had, firstEver, toAqua });
   renderCollection(catches, openDetail);
-  showNotice(`${s === 4 ? "ヌシだ！ " : ""}${caught.name}（${size} cm・${k.name}）が釣れた！ +${yen(pay)}`);
+  showNotice((s === 4 ? _t("ヌシだ！ ") : "") + _t("{fish}（{size} cm・{s}）が釣れた！ +{p}", { fish: caught.name, size, s: k.name, p: yen(pay) }));
   if (typeof Onboard !== "undefined") Onboard.caught(firstEver);
   save();
   return caught;
@@ -193,7 +193,7 @@ function fishJunk(perfects = 0) {
 
   renderResult(junk, stats.junk[junk.id], { junk: true, value: junk.value, perfects });
   renderCollection(catches, openDetail);
-  showNotice(`魚に逃げられた……。${junk.name}が釣れた。`);
+  showNotice(_t("魚に逃げられた……。{junk}が釣れた。", { junk: junk.name }));
   save();
 }
 
@@ -209,7 +209,7 @@ function reset() {
   stats = Object.assign(newStats(), id);
   renderResult(null);
   setSea("port");
-  showNotice("釣果と図鑑をリセットしました。");
+  showNotice(_t("釣果と図鑑をリセットしました。"));
   save();
 }
 
@@ -239,7 +239,7 @@ async function pickSea(id) {
     if (stats.sea === id) return;
     setSea(id);
     renderResult(null);
-    showNotice(`${sea.name}へ移動しました。`);
+    showNotice(_t("{sea}へ移動しました。", { sea: sea.name }));
     save();
     return;
   }
@@ -249,7 +249,7 @@ async function pickSea(id) {
   stats.seas.push(id);
   setSea(id);
   renderResult(null);
-  showNotice(`${sea.name}を開放しました！ 新しい魚が待っています。`);
+  showNotice(_t("{sea}を開放しました！ 新しい魚が待っています。", { sea: sea.name }));
   save();
 }
 
@@ -368,12 +368,12 @@ function startFishing() {
     },
     onEscape() {
       document.body.classList.remove("is-playing");
-      showNotice("海坊主に見つかって、魚が逃げてしまった……。何も釣れなかった。");
+      showNotice(_t("海坊主に見つかって、魚が逃げてしまった……。何も釣れなかった。"));
       save();
     },
     onCancel() {
       document.body.classList.remove("is-playing");
-      showNotice("釣りをやめました。");
+      showNotice(_t("釣りをやめました。"));
     },
   });
 }
@@ -403,7 +403,7 @@ document.getElementById("result").addEventListener("click", (e) => {
     const price = sellFish(id, +s);
     if (!price) return;
     sell.disabled = true;
-    sell.textContent = `${yen(price)} で売った`;
+    sell.textContent = _t("{p} で売った", { p: yen(price) });
     renderCollection(catches, openDetail); // ボタンに「売った」と出るので、お知らせは出さない
     save();
   }
@@ -435,4 +435,4 @@ document.getElementById("result").addEventListener("click", (e) => {
 })();
 
 load();
-showNotice("「釣りをする」を押してはじめよう。遊び方は「チュートリアル」へ。");
+showNotice(_t("「釣りをする」を押してはじめよう。遊び方は「チュートリアル」へ。"));
