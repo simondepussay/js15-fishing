@@ -54,6 +54,7 @@ const Game = (() => {
   addEventListener("pointerdown", (e) => { mouse.x = e.clientX; mouse.y = e.clientY; }); // スマホ：指を置いた場所
 
   function start(callbacks) {
+    Sound.sfx("lancer");
     s = {
       cb: callbacks,
       phase: "follow",
@@ -161,6 +162,7 @@ const Game = (() => {
     combo.hidden = false;
     updateCombo();
     popup(_t("アタリ！"), s.x, s.y - s.r - 20, "bite");
+    Sound.sfx("mord");
     setHint(touch ? _t("中の円がいっぱいになった瞬間に、円をタップ！") : _t("中の円がいっぱいになった瞬間に、円をクリック！"));
     Gimmick.bite();
   }
@@ -221,11 +223,14 @@ const Game = (() => {
         s.streak = 0;
       }
       popup(grade.name, x, y - 30, grade.cls, ms);
+      Sound.sfx(grade.cls);
+      if (grade.name !== "GOOD") Sound.sfx("moulinet", 0.6);
       burst(grade.cls);
     } else {
       s.gauge += MISS;
       s.streak = 0;
       popup("MISS", x, y - 30, "miss", missText + (ms ? " " + ms : ""));
+      Sound.sfx("miss");
       world.classList.remove("jolt"); void world.offsetWidth; world.classList.add("jolt");
     }
     s.gauge = Math.max(s.first ? 0.05 : 0, Math.min(Gimmick.cap(), s.gauge));
@@ -265,6 +270,7 @@ const Game = (() => {
     world.classList.remove("tension", "jolt");
     world.classList.add(win ? "landed" : "lost");
     popup(win ? _t("釣れた！") : escape ? _t("見つかった…") : _t("逃げられた…"), done.x, done.y, win ? "win" : "lose");
+    Sound.sfx(win ? "attrape" : "fuite");
     setHint("");
     stats.perfects += done.perfects;
     stats.bestPerfects = Math.max(stats.bestPerfects, done.perfects);
@@ -393,6 +399,7 @@ const Game = (() => {
         const dx = s.x - w.cx, dy = s.y - w.cy, d = Math.hypot(dx, dy);
         if (!w.hit && R >= d - s.r * 0.3) {
           w.hit = true;
+          Sound.sfx("vague");
           const side = Math.abs(dx) < 1 ? (Math.random() < 0.5 ? -1 : 1) : Math.sign(dx);
           s.vx += side * Math.max(560, W * 0.72) * Math.max(0.65, Math.abs(dx) / (d || 1));
           target.classList.remove("is-pushed"); void target.offsetWidth; target.classList.add("is-pushed");
@@ -456,6 +463,7 @@ const Game = (() => {
       g.shadows = g.shadows.filter((o) => o !== h);
       h.node.classList.add("is-pop");
       setTimeout(() => h.node.remove(), 450);
+      Sound.sfx("bulle");
       popup(_t("ぱちん！"), x, y - 26, "pop", g.shadows.length ? _t("あと {n}", { n: g.shadows.length }) : _t("ゲージの上限が もどった！"));
       if (!g.shadows.length) {
         document.getElementById("gauge").classList.remove("is-capped");
@@ -498,6 +506,7 @@ const Game = (() => {
         m.wait -= dt;
         if (m.wait > 0) return;
         m.node = el("umibozu", UMI_SVG);
+        Sound.sfx("umibozu");
         m.eyes = m.node.querySelectorAll(".umibozu__eye");
         m.k = 0; m.rest = 1.2; m.closes = 0; m.up = 0;
         setHint(_t("海坊主だ！ 目が開ききる前に、目をタップ！"));
@@ -528,6 +537,7 @@ const Game = (() => {
       m.k = 0; m.rest = 0.9; m.closes++;
       m.node.style.setProperty("--eye", 0);
       m.node.classList.remove("is-wide");
+      Sound.sfx("pishat");
       popup(_t("ぴしゃっ"), x, y - 24, "pop", m.closes >= UMI_CLOSES ? _t("海坊主は しずんでいった") : _t("目を閉じた"));
       m.node.classList.remove("is-shut"); void m.node.offsetWidth; m.node.classList.add("is-shut");
       if (m.closes >= UMI_CLOSES) {

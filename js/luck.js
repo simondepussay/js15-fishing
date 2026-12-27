@@ -102,6 +102,7 @@ const Luck = (() => {
     stats.spent += price;
     stats.luck = Math.round(((stats.luck || 0) + k.pts / 100) * 100) / 100;
     b.classList.add("is-popped"); // このひとまわりの間は消えたまま
+    Sound.sfx("bulle");
     flash(b, k.color);
     priceDrop(price);
     showNotice(_t("泡を割った！ 次の1匹はレア以上 +{n}", { n: Math.round(stats.luck * 100) }));

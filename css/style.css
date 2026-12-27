@@ -3026,3 +3026,12 @@ html:not([lang="ja"]) .book__tabs button { letter-spacing: .04em; font-size: 13p
 @keyframes case-shine { 0% { left: -60px; } 40%, 100% { left: 110%; } }
 @media (prefers-reduced-motion: reduce) { .case__m.is-on i, .case__shine { animation: none; } }
 @media (max-width: 760px) { .case__m { width: 30px; height: 38px; } .case__m i { width: 27px; height: 27px; } .case__m.is-on i { font-size: 13px; } }
+
+/* ---------- 音の設定（プロフィールのメニュー） ---------- */
+.snd { display: flex; gap: 8px; margin-bottom: 10px; }
+.snd__b { flex: 1; display: flex; align-items: center; justify-content: center; gap: 6px; font: inherit; font-weight: 700; font-size: 13px; color: #8696A8; padding: 8px 10px; border-radius: 12px; border: 2px solid #E3E8EE; background: #F5F7FA; cursor: pointer; }
+.snd__b svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.snd__b.is-on { color: #1E3A5F; border-color: #CDEDEF; background: #F2FBFB; }
+.snd__b.is-on svg { stroke: #2BA3AA; }
+.snd__b:not(.is-on) span { text-decoration: line-through; }
+.snd__b:focus-visible { outline: 3px solid #2BA3AA; outline-offset: 2px; }

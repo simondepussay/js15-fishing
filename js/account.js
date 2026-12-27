@@ -112,7 +112,7 @@ const Account = (() => {
           <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4.5 4.5-6.5 8-6.5s7 2 8 6.5"/></svg>
           <span>${esc(short(label))}</span>
         </summary>
-        <div class="login__menu">${menu}<hr>${langPart()}</div>
+        <div class="login__menu">${menu}<hr>${Sound.menuPart()}${langPart()}</div>
       </details>`;
     if (editing) box.querySelector("[data-nick-input]")?.focus();
   }
