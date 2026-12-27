@@ -213,6 +213,7 @@ const Account = (() => {
       }).then((yes) => {
         if (!yes) return;
         whole = true; // リセットは「差」ではなく、まるごと置きかえる
+        resetting = true; // サーバーで epoch を新しくする（ほかの端末の古い変化を断る）
         reset();
       });
     }
@@ -262,6 +263,8 @@ const Account = (() => {
   let flushing = false, again = false, needPull = false;
   let resend = null;    // 届いたかわからない送信 { id, ops }：同じ id で送りなおす（二重に足さない）
   let whole = false;    // 次はまるごと置きかえる（リセットのあと）
+  let resetting = false; // 次の PUT は「やり直し」
+  let epoch = "";       // サーバーの記録の「やり直しの番号」。ちがう番号の base の差は送らない
 
   const snapshot = () => Sync.clone({ catches, stats });
   const core = (d) => ({ catches: d.catches || {}, stats: d.stats || {} });
@@ -271,13 +274,15 @@ const Account = (() => {
   function saveBase() {
     const st = Object.assign({}, base.stats);
     IDENTITY.forEach((k) => delete st[k]); // ブラウザにはニックネームを残さない
-    localStorage.setItem(BASE_KEY, JSON.stringify({ user: me.homeAccountId, rev, data: { catches: base.catches, stats: st } }));
+    localStorage.setItem(BASE_KEY, JSON.stringify({ user: me.homeAccountId, rev, epoch, data: { catches: base.catches, stats: st } }));
   }
 
-  function storedBase() {
+  // cloudEpoch：サーバーの記録の番号。やり直しのあとなら、前の base は使わない
+  function storedBase(cloudEpoch) {
     try {
       const b = JSON.parse(localStorage.getItem(BASE_KEY) || "null");
       if (!b || b.user !== me.homeAccountId) return null;
+      if ((b.epoch || "") !== cloudEpoch) return null;
       IDENTITY.forEach((k) => { b.data.stats[k] = stats[k]; }); // ニックネームは差に入れない
       return b.data;
     } catch (e) {
@@ -287,6 +292,12 @@ const Account = (() => {
 
   // サーバーの記録に、まだ送っていない手もとの変化をのせて、ゲームに反映する
   function adopt(server, pend) {
+    // ほかの端末でやり直していた：手もとの変化は捨てて、サーバーの記録だけにする
+    if ((server.epoch || "") !== epoch) {
+      if (epoch || pend.length) showNotice(_t("ほかの端末で最初からやり直した記録を読み込みました。"));
+      pend = [];
+      epoch = server.epoch || "";
+    }
     const merged = Sync.apply(Sync.clone(core(server)), pend);
     base = Sync.clone(core(server)); // copie : la partie ne doit pas modifier la base
     rev = server.rev;
@@ -313,17 +324,20 @@ const Account = (() => {
     if (r.status === 200) {
       const cloud = await r.json();
       id = identityOf(cloud.stats);
-      const old = storedBase();
+      const old = storedBase(cloud.epoch || "");
       if (mine && old) {
         // このブラウザで前に同期していた：そのあとの変化だけをアカウントの記録にのせる
         const pend = Sync.diff(old, snapshot());
         IDENTITY.forEach((k) => { stats[k] = id[k] || ""; });
         sync = "ok";
         localStorage.setItem(LINK_KEY, me.homeAccountId);
+        epoch = cloud.epoch || "";
         adopt(cloud, pend);
         return render();
       }
-      if (mine && local && (local.savedAt || 0) > (cloud.savedAt || 0)) {
+      epoch = cloud.epoch || "";
+      // やり直したことのある記録（epoch あり）は、ブラウザの古い記録でまるごと上書きしない
+      if (mine && local && !cloud.epoch && (local.savedAt || 0) > (cloud.savedAt || 0)) {
         // 古い版の記録：このブラウザのほうが新しければ、まるごと送る
         whole = true;
         send = true;
@@ -341,6 +355,7 @@ const Account = (() => {
       send = true;
       base = { catches: {}, stats: {} };
       rev = 0;
+      epoch = "";
     }
     // アカウントにまだニックネームがなければ、このブラウザの古いニックネームを引きつぐ
     if (!id.nickname && legacy.nickname && (!linked || mine)) {
@@ -357,7 +372,7 @@ const Account = (() => {
 
   // ほかの端末で遊んだぶんを取りこむ（タブにもどったとき。釣り・水族館のあとは次にもどったとき）
   async function refreshFromServer() {
-    if (!me || sync !== "ok" || !base || flushing) return;
+    if (!me || sync !== "ok" || !base || flushing || whole) return; // まるごと送る前（リセット直後）は、古い記録を読まない
     if (busy()) { needPull = true; return; }
     needPull = false;
     let r;
@@ -384,8 +399,12 @@ const Account = (() => {
     flushing = true;
     try {
       if (whole) {
-        r = await api("PUT", { catches: sent.catches, stats: sent.stats });
+        const fresh = resetting;
+        r = await api("PUT", { catches: sent.catches, stats: sent.stats, ...(fresh ? { reset: true } : {}) });
         if (!r.ok) throw new Error(r.status);
+        const res = r.status === 200 ? await r.json().catch(() => ({})) : {};
+        if (typeof res.epoch === "string") epoch = res.epoch;
+        if (fresh) resetting = false;
         whole = false;
         base = sent;
         rev = -1; // 次に読んだときに番号をそろえる
@@ -394,8 +413,15 @@ const Account = (() => {
         const retry = !!resend;
         const ops = retry ? resend.ops : Sync.diff(base, sent);
         if (!ops.length) return;
-        resend = resend || { id: Date.now().toString(36) + Math.random().toString(36).slice(2), ops };
+        resend = resend || { id: Date.now().toString(36) + Math.random().toString(36).slice(2), ops, epoch };
         r = await api("POST", resend);
+        if (r.status === 409) {
+          // ほかの端末で最初からやり直していた：この変化は捨てて、サーバーの記録にそろえる
+          resend = null;
+          if (busy()) { needPull = true; return; } // 釣りの最中はさしかえない（あとで読む）
+          adopt(await r.json(), []);
+          return;
+        }
         if (!r.ok) throw new Error(r.status);
         const server = await r.json();
         resend = null;

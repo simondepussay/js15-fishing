@@ -1,6 +1,7 @@
 // GET  /api/save : ログイン中のユーザーの記録を返す（rev = 何回目の記録か）
 // POST /api/save : { id, ops } 前回からの変化（操作）を記録に足す。2台で同時に遊んでも消しあわない
-// PUT  /api/save : 記録をまるごと置きかえる（古いページ用）
+// PUT  /api/save : 記録をまるごと置きかえる（reset: true なら「やり直し」：epoch が新しくなる）
+// epoch = やり直しの番号。やり直す前の記録をもとにした POST は 409 で断る（古い端末が消えた記録をもどさないように）
 const { TableClient } = require("@azure/data-tables");
 
 const table = TableClient.fromConnectionString(process.env.STORAGE_CONNECTION, "saves");
@@ -58,7 +59,8 @@ async function read(userId) {
   }
 }
 
-const json = (body) => ({ headers: { "Content-Type": "application/json" }, body });
+const json = (body, status = 200) => ({ status, headers: { "Content-Type": "application/json" }, body });
+const newEpoch = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
 
 module.exports = async function (context, req) {
   const u = await user(req);
@@ -67,13 +69,14 @@ module.exports = async function (context, req) {
   if (req.method === "GET") {
     const e = await read(u.userId);
     if (!e) return (context.res = { status: 204 });
-    context.res = json({ ...JSON.parse(e.data), rev: e.rev || 0 });
+    context.res = json({ ...JSON.parse(e.data), rev: e.rev || 0, epoch: e.epoch || "" });
     return;
   }
 
   if (req.method === "POST") {
     const body = req.body || {};
-    if (typeof body.id !== "string" || body.id.length > 64 || !Array.isArray(body.ops) || body.ops.length > 2000) {
+    if (typeof body.id !== "string" || body.id.length > 64 || !Array.isArray(body.ops) || body.ops.length > 2000
+      || (body.epoch != null && (typeof body.epoch !== "string" || body.epoch.length > 32))) {
       return (context.res = { status: 400, body: { error: "bad ops" } });
     }
     // ほかの端末と同時に書いたら（etag がちがったら）読みなおして、もう一度足す
@@ -82,17 +85,20 @@ module.exports = async function (context, req) {
       const data = e ? JSON.parse(e.data) : { catches: {}, stats: {} };
       const ids = e && e.ids ? JSON.parse(e.ids) : [];
       let rev = (e && e.rev) || 0;
-      if (ids.includes(body.id)) return (context.res = json({ ...data, rev })); // 送りなおし：もう足してある
+      const epoch = (e && e.epoch) || "";
+      if (ids.includes(body.id)) return (context.res = json({ ...data, rev, epoch })); // 送りなおし：もう足してある
+      // やり直す前の記録をもとにした変化：足さずに、いまの記録を返す
+      if ((body.epoch || "") !== epoch) return (context.res = json({ ...data, rev, epoch, error: "reset" }, 409));
       Sync.apply(data, body.ops);
       data.savedAt = Date.now();
       rev++;
       const text = JSON.stringify(data);
       if (text.length > MAX) return (context.res = { status: 413, body: { error: "too large" } });
-      const entity = { partitionKey: "save", rowKey: u.userId, data: text, name: u.name, rev, ids: JSON.stringify([body.id, ...ids].slice(0, 30)) };
+      const entity = { partitionKey: "save", rowKey: u.userId, data: text, name: u.name, rev, epoch, ids: JSON.stringify([body.id, ...ids].slice(0, 30)) };
       try {
         if (e) await table.updateEntity(entity, "Replace", { etag: e.etag });
         else await table.createEntity(entity);
-        return (context.res = json({ ...data, rev }));
+        return (context.res = json({ ...data, rev, epoch }));
       } catch (err) {
         if (err.statusCode === 412 || err.statusCode === 409) continue;
         throw err;
@@ -109,9 +115,11 @@ module.exports = async function (context, req) {
   if (data.length > MAX) return (context.res = { status: 413, body: { error: "too large" } });
 
   const old = await read(u.userId);
+  const epoch = body.reset === true ? newEpoch() : (old && old.epoch) || "";
+  const rev = ((old && old.rev) || 0) + 1;
   await table.upsertEntity(
-    { partitionKey: "save", rowKey: u.userId, data, name: u.name, rev: ((old && old.rev) || 0) + 1, ids: (old && old.ids) || "[]" },
+    { partitionKey: "save", rowKey: u.userId, data, name: u.name, rev, epoch, ids: (old && old.ids) || "[]" },
     "Replace"
   );
-  context.res = { status: 204 };
+  context.res = json({ rev, epoch });
 };

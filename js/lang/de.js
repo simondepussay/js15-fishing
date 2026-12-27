@@ -169,6 +169,7 @@ LANG_DATA["de"] = {
     "このブラウザの記録をアカウントに保存しました。": "Der Spielstand dieses Browsers wurde im Konto gespeichert.",
     "ほかの端末で遊んだ記録を取りこみました。": "Spielstand eines anderen Geräts übernommen.",
     "アカウントに保存できませんでした。ブラウザには保存されています。": "Speichern im Konto fehlgeschlagen. Der Spielstand bleibt in diesem Browser.",
+    "ほかの端末で最初からやり直した記録を読み込みました。": "Der auf einem anderen Gerät neu gestartete Spielstand wurde geladen.",
     "水草": "Seegras",
     "貝がら": "Muschel",
     "ヒトデ": "Seestern",

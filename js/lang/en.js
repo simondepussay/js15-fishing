@@ -169,6 +169,7 @@ LANG_DATA["en"] = {
     "このブラウザの記録をアカウントに保存しました。": "This browser's progress was saved to your account.",
     "ほかの端末で遊んだ記録を取りこみました。": "Progress from another device was brought in.",
     "アカウントに保存できませんでした。ブラウザには保存されています。": "Couldn't save to your account. Progress is kept in this browser.",
+    "ほかの端末で最初からやり直した記録を読み込みました。": "Loaded the save that was restarted on another device.",
     "水草": "Seaweed",
     "貝がら": "Seashell",
     "ヒトデ": "Starfish",
