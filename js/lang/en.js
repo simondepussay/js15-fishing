@@ -351,7 +351,7 @@ LANG_DATA["en"] = {
     "はじめての一匹": "First fish",
     "魚を1匹釣る": "Catch a fish",
     "釣り名人": "Master angler",
-    "魚を100匹釣る": "Catch 100 fish",
+    "魚を1000匹釣る": "Catch 1000 fish",
     "PERFECT の達人": "PERFECT pro",
     "1回の勝負で PERFECT を10回": "10 PERFECTs in a single fight",
     "{sea}の図鑑": "{sea} encyclopedia",
