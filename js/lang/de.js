@@ -122,7 +122,7 @@ LANG_DATA["de"] = {
     "引き波": "Bugwelle",
     "ときどき船が通り、波の輪が円を横に押す。": "Manchmal fährt ein Boot vorbei und seine Wellen schieben den Kreis zur Seite.",
     "潮流": "Strömung",
-    "ときどき潮流が起き、その回は最後まで円がとても速くなる。そのかわりレア以上 +20%。": "Manchmal kommt eine Strömung auf: Der Kreis rast bis zum Ende. Dafür selten oder besser +20 %.",
+    "ときどき潮流が起き、その回は最後まで円がとても速くなる。": "Manchmal kommt eine Strömung auf: Der Kreis dreht sich bis zum Ende sehr schnell.",
     "影の泡": "Schattenblasen",
     "アタリのあと、影の泡が円のまわりを回る。全部クリックするまでゲージは 50% まで。": "Nach dem Biss kreisen Schattenblasen herum. Bis du alle angeklickt hast, steigt die Anzeige nur bis 50 %.",
     "まっくら": "Stockdunkel",

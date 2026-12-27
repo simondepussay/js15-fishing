@@ -122,7 +122,7 @@ LANG_DATA["es"] = {
     "引き波": "Estela",
     "ときどき船が通り、波の輪が円を横に押す。": "A veces pasa un barco y sus olas empujan el círculo hacia un lado.",
     "潮流": "Corriente",
-    "ときどき潮流が起き、その回は最後まで円がとても速くなる。そのかわりレア以上 +20%。": "A veces se levanta una corriente: el círculo corre hasta el final. A cambio, raro o mejor +20 %.",
+    "ときどき潮流が起き、その回は最後まで円がとても速くなる。": "A veces se levanta una corriente: el círculo va muy rápido hasta el final.",
     "影の泡": "Burbujas de sombra",
     "アタリのあと、影の泡が円のまわりを回る。全部クリックするまでゲージは 50% まで。": "Tras la picada, burbujas de sombra giran alrededor. Hasta que hagas clic en todas, el indicador se queda en 50 %.",
     "まっくら": "Oscuridad total",

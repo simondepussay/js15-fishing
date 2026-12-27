@@ -76,7 +76,7 @@ LANG_DATA["fr"] = {
     "光のとどかない海の底へ。だれも見たことのない、ふしぎな魚たちが眠っている…": "Au fond des mers, là où la lumière n'arrive pas, dorment des poissons que personne n'a jamais vus…",
     "昔話に出てくる、竜宮城の海へ。伝説の生きものたちと、ずっと会いたかっただれかが待っている。": "Vers la mer du palais du Dragon des contes. Des créatures légendaires vous y attendent… et quelqu'un que vous cherchez depuis longtemps.",
     "引き波": "Sillage", "ときどき船が通り、波の輪が円を横に押す。": "Parfois un bateau passe et ses vagues poussent le cercle sur le côté.",
-    "潮流": "Courant", "ときどき潮流が起き、その回は最後まで円がとても速くなる。そのかわりレア以上 +20%。": "Parfois un courant se lève : le cercle file très vite jusqu'au bout. En échange, rare ou mieux +20 %.",
+    "潮流": "Courant", "ときどき潮流が起き、その回は最後まで円がとても速くなる。": "Parfois un courant se lève : le cercle file très vite jusqu'au bout.",
     "影の泡": "Bulles d'ombre", "アタリのあと、影の泡が円のまわりを回る。全部クリックするまでゲージは 50% まで。": "Après la touche, des bulles d'ombre tournent autour du cercle. Tant qu'elles ne sont pas toutes éclatées, la jauge reste à 50 %.",
     "まっくら": "Nuit noire", "見えるのはカーソルのまわりだけ。アンコウの光にまどわされないで。": "On ne voit qu'autour du curseur. Ne vous laissez pas tromper par la lumière de la baudroie.",
     "海坊主": "Umibōzu", "ほかの海のしかけが出ることも。海坊主が目を開ききる前に、目をタップ！見つかると魚が逃げる。": "Les pièges des autres mers peuvent revenir. Touchez les yeux de l'umibōzu avant qu'ils ne s'ouvrent : s'il vous voit, le poisson s'enfuit.",
