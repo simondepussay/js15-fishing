@@ -688,6 +688,7 @@ const Aquarium = (() => {
       return;
     }
     stats.spent += FOOD_PRICE;
+    Sound.sfx("nourriture");
     save();
     slot();
     renderCollection(catches, openDetail);
@@ -1131,6 +1132,7 @@ const Aquarium = (() => {
     if (v < 1) return;
     stats.gate -= v;
     stats.gateEarned += v;
+    Sound.sfx("piece");
     save();
     slot();
     renderCollection(catches, openDetail);
@@ -1524,6 +1526,7 @@ const Aquarium = (() => {
   function jump(el) {
     const p = visitors.find((v) => v.el === el);
     if (p) say(p, "！");
+    Sound.sfx("sursaut");
     el.classList.remove("is-jump");
     void el.offsetWidth;
     el.classList.add("is-jump");
@@ -1628,6 +1631,7 @@ const Aquarium = (() => {
     const now = Date.now();
     accrue(now);
     stats.spent += price;
+    Sound.sfx("achat");
     stats.tanks.push({ full: 0.6, fullAt: now, fedAt: now, starved: 0, emptyAt: now, emptyRule: 1 });
     if (!Array.isArray(stats.tankDeco)) stats.tankDeco = ["port"];
     stats.tankDeco[n] = stats.sea || "port";
@@ -1825,6 +1829,7 @@ const Aquarium = (() => {
       const f = fishData.find((x) => x.id === k.id);
       const price = sellFish(k.id, k.s);
       if (!price) return;
+      Sound.sfx("piece");
       if (owned(k.id) < 1) openId = null;
       showNotice(_t("{fish}（{s}）を {p} で売りました。", { fish: f.name, s: SIZES[k.s].name, p: yen(price) }));
     } else if (buy) {
@@ -1832,6 +1837,7 @@ const Aquarium = (() => {
       const price = itemPrice(d);
       if (money() < price) return;
       stats.spent += price;
+      Sound.sfx("achat");
       const it = withT({ uid: uid++, id: d.id, x: 30 + Math.random() * 40, y: 80 + Math.random() * 12, flip: false, placed: true });
       stats.aquaItems.push(it);
       selected = it.uid;

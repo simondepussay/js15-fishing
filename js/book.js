@@ -394,6 +394,7 @@ const Book = (() => {
     if (fwd) right.innerHTML = page(n * 2 + 1);
     else left.innerHTML = page(n * 2);
     spreadEl.appendChild(leaf);
+    Sound.sfx("page");
     busy = true;
     requestAnimationFrame(() => requestAnimationFrame(() => leaf.classList.add("is-turned")));
     leaf.addEventListener("transitionend", () => {

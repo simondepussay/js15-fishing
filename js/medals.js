@@ -105,6 +105,7 @@ const Medals = (() => {
     save();
     busy = false;
     if (!first) fresh.forEach(toast);
+    if (!first && fresh.length) Sound.sfx("medaille");
   }
 
   const MEDAL_PAGE = 8;

@@ -249,6 +249,7 @@ async function pickSea(id) {
   // 紹介のパネル（お金が足りないときは「あと いくら」だけ）
   if (!(await seaAsk(sea, money())) || money() < sea.price || seaMissing(sea).length || stats.seas.includes(id)) return;
   stats.spent += sea.price;
+  Sound.sfx("achat");
   stats.seas.push(id);
   setSea(id);
   renderResult(null);
@@ -412,6 +413,7 @@ document.getElementById("result").addEventListener("click", (e) => {
     const [id, s] = sell.dataset.sellNow.split(":");
     const price = sellFish(id, +s);
     if (!price) return;
+    Sound.sfx("piece");
     sell.disabled = true;
     sell.textContent = _t("{p} で売った", { p: yen(price) });
     renderCollection(catches, openDetail); // ボタンに「売った」と出るので、お知らせは出さない

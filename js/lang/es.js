@@ -1,6 +1,8 @@
 // Español
 LANG_DATA["es"] = {
   ui: {
+    "音楽": "Música",
+    "効果音": "Efectos de sonido",
     "メダル {n} / {all}": "Medallas {n} / {all}",
     "まだもらっていない": "Aún no conseguida",
     "動画を見て レア以上 +10%": "Mira un vídeo: raro o más +10 %",
