@@ -271,7 +271,7 @@ LANG_DATA["en"] = {
     "<span>+</span>水族館とショップ": "<span>+</span>Aquarium and shop",
     "釣った魚を20匹まで水槽に入れられます。水族館の「ショップ」で買った飾りは、ドラッグで自由に置けます。水槽をクリックすると、ガラスをたたけます（魚がびっくりして、飾りのかげに隠れる魚も）。": "Put up to 20 fish in a tank. Decorations from the \"Shop\" can be dragged anywhere. Click a tank to tap the glass (the fish jump, and some hide behind the decor).",
     "魚を展示すると、お客さんの入館料がたまります（12時間分まで）。魚のおなかがすくと入館料が減り、26時間えさがないと死んでしまう魚も。1つの海の魚を全種類そろえると、入館料が +25%。水槽に置いた飾りにも、それぞれ効果があります（高い飾りほど強い）。モアイ像を置くと魚を30匹、クトゥルフの神殿なら40匹まで入れられます。": "Fish on show earn admissions (up to 12 hours' worth). Hungry fish earn less, and after 26 hours without food some may die. Every species of one sea together: admissions +25%. Each decoration has its own effect (pricier ones are stronger). A moai lets a tank hold 30 fish; the Temple of Cthulhu, 40.",
-    "魚の大きさは「小・中・大・特大」の4つ。ごくまれに、とても大きな「ヌシ」が釣れます。釣ったときにもらえるのは魚の値打ちの10%だけ。水族館で売ると、値打ちがまるごともらえます。": "Fish come in 4 sizes: S, M, L and XL. Very rarely, you catch a huge \"giant\". When you catch a fish you only get 10% of its value; sell it at the aquarium to get the full value.",
+    "魚の大きさは「小・中・大・特大」の4つ。ごくまれに、とても大きな「ヌシ」が釣れます。釣ったときにもらえるのは魚の値打ちの10%だけ。水族館で売ると、値打ちの90%ほどがもらえます。": "Fish come in 4 sizes: S, M, L and XL. Very rarely, you catch a huge \"giant\". When you catch a fish you only get 10% of its value; sell it at the aquarium to get about 90% of its value.",
     "上のバーでニックネームを決めると、「釣り免許証」が作られます。": "Choose a nickname in the menu to get your \"fishing license\".",
     "遊び方 <small>2 / 3</small>": "How to play <small>2 / 3</small>",
     "<span>3</span>テンション": "<span>3</span>Tension",

@@ -271,7 +271,7 @@ LANG_DATA["es"] = {
     "<span>+</span>水族館とショップ": "<span>+</span>Acuario y tienda",
     "釣った魚を20匹まで水槽に入れられます。水族館の「ショップ」で買った飾りは、ドラッグで自由に置けます。水槽をクリックすると、ガラスをたたけます（魚がびっくりして、飾りのかげに隠れる魚も）。": "Pon hasta 20 peces en una pecera. Las decoraciones de la «Tienda» se arrastran a donde quieras. Haz clic en una pecera para golpear el cristal (los peces se asustan y algunos se esconden tras la decoración).",
     "魚を展示すると、お客さんの入館料がたまります（12時間分まで）。魚のおなかがすくと入館料が減り、26時間えさがないと死んでしまう魚も。1つの海の魚を全種類そろえると、入館料が +25%。水槽に置いた飾りにも、それぞれ効果があります（高い飾りほど強い）。モアイ像を置くと魚を30匹、クトゥルフの神殿なら40匹まで入れられます。": "Los peces expuestos generan entradas (hasta 12 horas). Con hambre generan menos, y tras 26 horas sin comida algunos pueden morir. Todas las especies de un mar juntas: entradas +25 %. Cada decoración tiene su efecto (las más caras son más fuertes). Con un moái caben 30 peces en una pecera; con el Templo de Cthulhu, 40.",
-    "魚の大きさは「小・中・大・特大」の4つ。ごくまれに、とても大きな「ヌシ」が釣れます。釣ったときにもらえるのは魚の値打ちの10%だけ。水族館で売ると、値打ちがまるごともらえます。": "Hay 4 tallas: P, M, G y XG. Muy rara vez pescas un enorme «gigante». Al pescar solo recibes el 10 % de su valor; véndelo en el acuario para recibirlo entero.",
+    "魚の大きさは「小・中・大・特大」の4つ。ごくまれに、とても大きな「ヌシ」が釣れます。釣ったときにもらえるのは魚の値打ちの10%だけ。水族館で売ると、値打ちの90%ほどがもらえます。": "Hay 4 tallas: P, M, G y XG. Muy rara vez pescas un enorme «gigante». Al pescar solo recibes el 10 % de su valor; véndelo en el acuario para recibir cerca del 90 %.",
     "上のバーでニックネームを決めると、「釣り免許証」が作られます。": "Elige un apodo en el menú para obtener tu «licencia de pesca».",
     "遊び方 <small>2 / 3</small>": "Cómo jugar <small>2 / 3</small>",
     "<span>3</span>テンション": "<span>3</span>Tensión",

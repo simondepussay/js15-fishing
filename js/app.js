@@ -78,19 +78,22 @@ function owned(id) {
 function inTank(id, s) {
   return stats.aquaFish.filter((f) => f.id === id && (s == null || f.s === s)).length;
 }
-// 釣ったときにもらえるのは値打ちの 10%。売ると値打ち（その段階の平均）がまるごともらえる
+// 釣ったときにもらえるのは値打ちの 10%。売ると値打ち（その段階の平均）の 87〜92% がもらえる
 const CATCH_PAY = 0.1;
+// 売り値の割合：売るたびに引きなおす（ボタンに出る値段と、もらえる値段がいつも同じ）
+let sellRate = 0.87 + Math.random() * 0.05;
 function sellPrice(id, s) {
   const [n, sum] = bagOf(id)[s];
-  return n ? Math.max(1, Math.round(sum / n)) : 0;
+  return n ? Math.max(1, Math.round((sum / n) * sellRate)) : 0;
 }
 function sellFish(id, s) {
   if (id === "ojiichan") return 0; // おじいちゃんは売れない
   const b = bagOf(id)[s];
   if (b[0] - inTank(id, s) <= 0) return 0;
   const price = sellPrice(id, s);
-  b[1] -= price;
+  b[1] -= b[1] / b[0]; // 平均の値打ちは変えない
   b[0] -= 1;
+  sellRate = 0.87 + Math.random() * 0.05;
   if (b[0] === 0) b[1] = 0;
   stats.sold += price;
   return price;
