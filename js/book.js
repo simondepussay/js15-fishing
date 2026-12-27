@@ -208,8 +208,7 @@ const Book = (() => {
       <circle cx="150" cy="40" r="17" fill="rgba(91,199,205,.15)" stroke="#5BC7CD" stroke-width="2.5"/><path d="M118 40 h-14 M122 34 l-8 -5 M122 46 l-8 5" stroke="#5BC7CD" stroke-width="2.5" stroke-linecap="round"/></svg>`,
     kuroshio: `<svg viewBox="0 0 200 70" aria-hidden="true">
       <g stroke="#2354A5" stroke-width="2.5" stroke-linecap="round" opacity=".55"><path d="M10 16 h60"/><path d="M30 32 h80"/><path d="M6 50 h50"/><path d="M60 60 h40"/></g>
-      <circle cx="150" cy="36" r="17" fill="rgba(35,84,165,.12)" stroke="#2354A5" stroke-width="2.5"/><path d="M114 30 l10 6 -10 6 M104 30 l10 6 -10 6" fill="none" stroke="#2354A5" stroke-width="2.5" stroke-linejoin="round"/>
-      <text x="178" y="16" font-size="13" font-weight="bold" fill="#C2185B" text-anchor="end">+20%</text></svg>`,
+      <circle cx="150" cy="36" r="17" fill="rgba(35,84,165,.12)" stroke="#2354A5" stroke-width="2.5"/><path d="M114 30 l10 6 -10 6 M104 30 l10 6 -10 6" fill="none" stroke="#2354A5" stroke-width="2.5" stroke-linejoin="round"/></svg>`,
     sango: `<svg viewBox="0 0 200 70" aria-hidden="true">
       <circle cx="100" cy="36" r="17" fill="rgba(226,68,62,.2)" stroke="#E2443E" stroke-width="3"/>
       <g fill="rgba(255,255,255,.6)" stroke="#FF7A59" stroke-width="2"><circle cx="58" cy="30" r="11"/><circle cx="140" cy="22" r="11"/><circle cx="128" cy="58" r="9"/></g>

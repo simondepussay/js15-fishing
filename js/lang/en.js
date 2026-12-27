@@ -122,7 +122,7 @@ LANG_DATA["en"] = {
     "引き波": "Wake",
     "ときどき船が通り、波の輪が円を横に押す。": "Sometimes a boat passes and its waves push the circle sideways.",
     "潮流": "Current",
-    "ときどき潮流が起き、その回は最後まで円がとても速くなる。そのかわりレア以上 +20%。": "Sometimes a current rises: the circle races until the end. In return, rare or better +20%.",
+    "ときどき潮流が起き、その回は最後まで円がとても速くなる。": "Sometimes a current rises: the circle spins very fast until the end of the cast.",
     "影の泡": "Shadow bubbles",
     "アタリのあと、影の泡が円のまわりを回る。全部クリックするまでゲージは 50% まで。": "After the bite, shadow bubbles circle around. Until you click them all, the gauge stops at 50%.",
     "まっくら": "Pitch dark",
