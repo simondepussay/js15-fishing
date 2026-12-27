@@ -11,6 +11,7 @@ function newStats() {
   return {
     totalValue: 0,  // 総額
     luck: 0,        // 幸運の泡でためた「レア以上」のポイント（0.05 = +5）。1匹釣ると使い切る
+    adBoosts: 0,    // そのうち動画で足した回数（3回まで）
     catchCut: 0,    // 釣ったときにもらわなかった分（値打ちの90%）。売ればもらえる
     fights: 0,      // 挑戦した回数
     landed: 0,      // 魚が釣れた回数
@@ -180,6 +181,7 @@ function fish(perfects = 0, rareBonus = 0) {
   renderCollection(catches, openDetail);
   showNotice((s === 4 ? _t("ヌシだ！ ") : "") + _t("{fish}（{size} cm・{s}）が釣れた！ +{p}", { fish: caught.name, size, s: k.name, p: yen(pay) }));
   if (typeof Onboard !== "undefined") Onboard.caught(firstEver);
+  if (typeof Ads !== "undefined") Ads.afterCatch(caught);
   save();
   return caught;
 }
@@ -194,6 +196,7 @@ function fishJunk(perfects = 0) {
   renderResult(junk, stats.junk[junk.id], { junk: true, value: junk.value, perfects });
   renderCollection(catches, openDetail);
   showNotice(_t("魚に逃げられた……。{junk}が釣れた。", { junk: junk.name }));
+  if (typeof Ads !== "undefined") Ads.afterCatch(null);
   save();
 }
 
@@ -349,6 +352,13 @@ function migrate() {
 // ---------- ボタン ----------
 
 function startFishing() {
+  if (Game.playing || startFishing.waiting) return;
+  if (typeof Ads === "undefined") return beginFishing();
+  startFishing.waiting = true;
+  Ads.beforeCast(() => { startFishing.waiting = false; beginFishing(); });
+}
+
+function beginFishing() {
   if (Game.playing) return;
   renderResult(null);
   stats.fights++;

@@ -1,6 +1,9 @@
 // Español
 LANG_DATA["es"] = {
   ui: {
+    "動画を見て レア以上 +10%": "Mira un vídeo: raro o más +10 %",
+    "つぎの一匹：いま +{v}%": "Próximo pez: ahora +{v} %",
+    "つぎの一匹だけ・あと {adBoostsLeft} 回": "Solo el próximo pez · quedan {adBoostsLeft}",
     "フィッシュシー": "Fish Sea",
     "円を追いかけ、リズムよくクリックして魚を釣るゲーム。図鑑つき。": "Sigue el círculo, haz clic al ritmo y pesca peces. Con enciclopedia.",
     "合計": "Total",
