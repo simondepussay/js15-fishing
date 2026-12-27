@@ -43,6 +43,14 @@ body {
   background: #fff;
   -webkit-font-smoothing: antialiased;
 }
+/* 遊ぶ画面：指でたたいても文字が選ばれない（スマホの長押しメニューも出さない） */
+body {
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+  -webkit-tap-highlight-color: transparent;
+}
+input, textarea, [contenteditable="true"] { user-select: text; -webkit-user-select: text; -webkit-touch-callout: default; }
 
 button { font: inherit; color: inherit; }
 
