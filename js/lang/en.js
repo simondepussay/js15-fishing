@@ -1,6 +1,8 @@
 // English
 LANG_DATA["en"] = {
   ui: {
+    "メダル {n} / {all}": "Medals {n} / {all}",
+    "まだもらっていない": "Not earned yet",
     "動画を見て レア以上 +10%": "Watch a video: Rare+ +10%",
     "つぎの一匹：いま +{v}%": "Next fish: now +{v}%",
     "つぎの一匹だけ・あと {adBoostsLeft} 回": "Next fish only · {adBoostsLeft} left",
