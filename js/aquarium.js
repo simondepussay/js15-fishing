@@ -91,7 +91,7 @@ const HABIT_DEFAULT = { zone: [0.15, 0.75], die: 0.1 };
 // 水族館のくらし：おなか・入館料・セット
 const HOUR = 3600 * 1000;
 const HUNGER_TIME = 24 * HOUR; // おなかいっぱいから、からっぽになるまで
-const GATE_RATE = 0.04;        // 入館料：1時間に、展示している魚の値打ちの 4%
+const GATE_RATE = 0.06;        // 入館料：1時間に、展示している魚の値打ちの 6%
 const GATE_MAX = 12 * HOUR;    // 入館料がたまるのは12時間分まで
 const SET_BONUS = 0.25;        // セット（1つの海の魚を全種類）1つにつき +25%
 // えさ1つぶで増えるおなか = PELLET_REF ÷ 水槽の魚の食べる量の合計
