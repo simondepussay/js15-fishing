@@ -351,7 +351,7 @@ LANG_DATA["es"] = {
     "はじめての一匹": "El primer pez",
     "魚を1匹釣る": "Pescar un pez",
     "釣り名人": "Maestro pescador",
-    "魚を100匹釣る": "Pescar 100 peces",
+    "魚を1000匹釣る": "Pescar 1000 peces",
     "PERFECT の達人": "As del PERFECT",
     "1回の勝負で PERFECT を10回": "10 PERFECT en una sola pelea",
     "{sea}の図鑑": "Enciclopedia: {sea}",

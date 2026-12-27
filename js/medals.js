@@ -13,7 +13,7 @@ const Medals = (() => {
 
   const LIST = [
     { id: "first", k: "釣", name: _t("はじめての一匹"), desc: _t("魚を1匹釣る"), goal: 1, c: "#2BA3AA", cur: () => stats.landed },
-    { id: "angler", k: "竿", name: _t("釣り名人"), desc: _t("魚を100匹釣る"), goal: 100, c: "#2BA3AA", cur: () => stats.landed },
+    { id: "angler", k: "竿", name: _t("釣り名人"), desc: _t("魚を1000匹釣る"), goal: 1000, c: "#2BA3AA", cur: () => stats.landed },
     { id: "perfect", k: "妙", name: _t("PERFECT の達人"), desc: _t("1回の勝負で PERFECT を10回"), goal: 10, c: "#FF7A59", cur: () => stats.bestPerfects },
     ...SEAS.map((sea) => ({
       id: "sea-" + sea.id, k: "海", name: _t("{sea}の図鑑", { sea: sea.name }), desc: _t("{sea}の魚を全部釣る", { sea: sea.name }), goal: seaFish(sea.id).length, c: sea.color,
