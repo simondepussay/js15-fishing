@@ -1,6 +1,12 @@
 // English
 LANG_DATA["en"] = {
   ui: {
+    "やったね！ はじめての一匹": "Nice! Your first fish",
+    "下の「水族館」ボタンで 魚をかざってみよう": "Tap “Aquarium” below to put it on display",
+    "ここが きみの水族館！": "This is your aquarium!",
+    "水槽の 中だよ": "You're inside the tank",
+    "えさをあげると 魚が元気に。たまった入館料は がま口をタップして 受け取ろう": "Feed your fish to keep them happy. Tap the coin purse to collect the entry fees",
+    "わかった": "Got it",
     "音楽": "Music",
     "効果音": "Sound effects",
     "メダル {n} / {all}": "Medals {n} / {all}",
