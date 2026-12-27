@@ -2,9 +2,9 @@
 // rarity: COMMON / UNCOMMON / RARE / LEGENDARY（ゲーム内の分類）
 
 const RARITY = {
-  COMMON:    { label: "COMMON",    ja: "よく釣れる",   stars: 1, weight: 8, color: "#5BC7CD" },
-  UNCOMMON:  { label: "UNCOMMON",  ja: "ときどき",     stars: 2, weight: 4, color: "#2F9E6E" },
-  RARE:      { label: "RARE",      ja: "めずらしい",   stars: 3, weight: 2, color: "#2354A5" },
+  COMMON:    { label: "COMMON",    ja: "よく釣れる",   stars: 1, weight: 24, color: "#5BC7CD" },
+  UNCOMMON:  { label: "UNCOMMON",  ja: "ときどき",     stars: 2, weight: 12, color: "#2F9E6E" },
+  RARE:      { label: "RARE",      ja: "めずらしい",   stars: 3, weight: 6,  color: "#2354A5" },
   LEGENDARY: { label: "LEGENDARY", ja: "まぼろし",     stars: 4, weight: 1, color: "#C2185B" },
 };
 
