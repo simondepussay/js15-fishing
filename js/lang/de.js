@@ -270,7 +270,7 @@ LANG_DATA["de"] = {
     "<span>+</span>水族館とショップ": "<span>+</span>Aquarium und Laden",
     "釣った魚を20匹まで水槽に入れられます。水族館の「ショップ」で買った飾りは、ドラッグで自由に置けます。水槽をクリックすると、ガラスをたたけます（魚がびっくりして、飾りのかげに隠れる魚も）。": "Setz bis zu 20 Fische in ein Becken. Deko aus dem „Laden“ kannst du frei hinziehen. Klick auf ein Becken klopft an die Scheibe (die Fische erschrecken, manche verstecken sich hinter der Deko).",
     "魚を展示すると、お客さんの入館料がたまります（12時間分まで）。魚のおなかがすくと入館料が減り、26時間えさがないと死んでしまう魚も。1つの海の魚を全種類そろえると、入館料が +25%。水槽に置いた飾りにも、それぞれ効果があります（高い飾りほど強い）。モアイ像を置くと魚を30匹、クトゥルフの神殿なら40匹まで入れられます。": "Ausgestellte Fische bringen Eintritt (bis zu 12 Stunden). Hungrige Fische bringen weniger, und nach 26 Stunden ohne Futter können manche sterben. Alle Arten eines Meeres zusammen: Eintritt +25 %. Jede Deko hat eine eigene Wirkung (teurere sind stärker). Mit einer Moai fasst ein Becken 30 Fische, mit dem Tempel des Cthulhu 40.",
-    "魚の大きさは「小・中・大・特大」の4つ。ごくまれに、とても大きな「ヌシ」が釣れます。釣ったときにもらえるのは魚の値打ちの10%だけ。水族館で売ると、値打ちがまるごともらえます。": "Fische gibt es in 4 Größen: S, M, L und XL. Ganz selten fängst du einen riesigen „Riesen“. Beim Fang bekommst du nur 10 % des Werts; verkaufst du ihn im Aquarium, bekommst du den vollen Wert.",
+    "魚の大きさは「小・中・大・特大」の4つ。ごくまれに、とても大きな「ヌシ」が釣れます。釣ったときにもらえるのは魚の値打ちの10%だけ。水族館で売ると、値打ちの90%ほどがもらえます。": "Fische gibt es in 4 Größen: S, M, L und XL. Ganz selten fängst du einen riesigen „Riesen“. Beim Fang bekommst du nur 10 % des Werts; verkaufst du ihn im Aquarium, bekommst du etwa 90 % des Werts.",
     "上のバーでニックネームを決めると、「釣り免許証」が作られます。": "Wähle im Menü einen Spitznamen, um deinen „Angelschein“ zu bekommen.",
     "遊び方 <small>2 / 3</small>": "So wird gespielt <small>2 / 3</small>",
     "<span>3</span>テンション": "<span>3</span>Spannung",
