@@ -169,6 +169,7 @@ LANG_DATA["es"] = {
     "このブラウザの記録をアカウントに保存しました。": "El progreso de este navegador se guardó en tu cuenta.",
     "ほかの端末で遊んだ記録を取りこみました。": "Se ha traído el progreso de otro dispositivo.",
     "アカウントに保存できませんでした。ブラウザには保存されています。": "No se pudo guardar en tu cuenta. El progreso sigue en este navegador.",
+    "ほかの端末で最初からやり直した記録を読み込みました。": "Se cargó la partida reiniciada en otro dispositivo.",
     "水草": "Algas",
     "貝がら": "Concha",
     "ヒトデ": "Estrella de mar",
