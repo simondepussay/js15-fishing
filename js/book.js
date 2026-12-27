@@ -586,6 +586,21 @@ const Book = (() => {
     show("zukan", STORY_FIRST);
   }
 
+  // 新しく読めるようになったおはなしのページ：本をそのページで開いて見せる
+  // （海を開放した・亀やおじいちゃんを釣った…）。釣りのあいだは、終わるまで待つ
+  const storyIds = () => STORY.filter((p) => storyOpen(p, stats.seas, catches)).map((p) => p.id);
+  setInterval(() => {
+    const now = storyIds();
+    if (!Array.isArray(stats.storySeen)) { stats.storySeen = now; return; } // いままで読めたページは、もう見たことに
+    const fresh = now.filter((id) => !stats.storySeen.includes(id));
+    if (!fresh.length) return;
+    if (open || Game.playing || !book.hidden || document.querySelector(".ask")) return;
+    if (stats.onboard && stats.onboard !== "done") return; // はじめての案内のあいだは見せない
+    stats.storySeen = now;
+    save();
+    show("zukan", STORY_FIRST + STORY.findIndex((p) => p.id === fresh[0]));
+  }, 900);
+
   return { show, hide, refresh, openDetail: openDetailFor, startPrologue, get isOpen() { return open; } };
 })();
 
