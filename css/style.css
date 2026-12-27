@@ -2997,3 +2997,32 @@ body:has(#result:not([hidden])) .goal { display: none; }
 /* ほかのことば：見出しが長いので、詳細の左の列と しおりを少し変える */
 html:not([lang="ja"]) .detail__list div { grid-template-columns: 118px 1fr; }
 html:not([lang="ja"]) .book__tabs button { letter-spacing: .04em; font-size: 13px; }
+
+/* ---------- メダルのショーケース（廊下のいちばん手前） ---------- */
+.hall__map button.is-case { width: 19px; border-radius: 50%; background: #F5B82E; display: grid; place-items: center; font: 900 10px/1 system-ui; color: #1D3A5F; }
+.hall__map button.is-case.is-on { background: #F5B82E; }
+.hall__case { gap: 14px; }
+.case__tip { min-height: 46px; display: grid; place-items: center; text-align: center; color: #1D3A5F; opacity: 0; transform: scale(.85); transition: opacity .2s, transform .3s cubic-bezier(.3, 1.6, .5, 1); }
+.case__tip.is-on { opacity: 1; transform: none; background: #FFF8EC; border: 2px solid #1D3A5F; border-radius: 10px; padding: 7px 12px; }
+.case__tip b { display: block; font-size: 14px; }
+.case__tip span { font-size: 11px; opacity: .75; font-weight: 700; }
+.case__plate { background: #C9735C; color: #FFF3E6; border: 2px solid #1D3A5F; border-radius: 8px; padding: 6px 18px; font: 800 14px/1.2 "Hiragino Mincho ProN", "Yu Mincho", serif; letter-spacing: .15em; }
+.case__glass { position: relative; width: min(86vw, 440px); box-sizing: border-box; padding: 6px 8px 0; border: 3px solid #1D3A5F; border-radius: 12px 12px 4px 4px; overflow: hidden;
+  background: radial-gradient(ellipse at top, rgba(255, 236, 180, .35), transparent 65%), linear-gradient(160deg, rgba(255, 255, 255, .22), rgba(190, 230, 240, .10) 40%, rgba(255, 255, 255, .05));
+  box-shadow: 0 0 40px rgba(255, 220, 150, .16); }
+.case__row { display: flex; justify-content: space-around; padding: 22px 4px 0; }
+.case__shelf { display: block; height: 7px; margin: 10px 0 0; background: #9A7658; border: 2px solid #1D3A5F; border-radius: 3px; }
+.case__base { display: block; width: min(86vw, 440px); height: 18px; box-sizing: border-box; background: #6E513E; border: 3px solid #1D3A5F; border-top: none; border-radius: 0 0 8px 8px; margin-top: -14px; }
+.case__m { all: unset; cursor: pointer; position: relative; width: 36px; height: 44px; display: grid; justify-items: center; }
+.case__m::after { content: ""; position: absolute; bottom: 0; width: 15px; height: 5px; border-radius: 2px; background: #1D3A5F; }
+.case__m i { width: 32px; height: 32px; box-sizing: border-box; border-radius: 50%; display: grid; place-items: center; font: normal 700 11px/1 system-ui; color: rgba(255, 255, 255, .3); border: 2px dashed rgba(255, 255, 255, .28); }
+.case__m.is-on i { background: var(--c); border: 3px solid #F2C14E; color: #fff; font: 900 15px/1 "Hiragino Mincho ProN", "Yu Mincho", serif; box-shadow: 0 2px 0 #1D3A5F, 0 0 8px rgba(255, 220, 120, .5); animation: case-bob 3s ease-in-out infinite; }
+.case__m.is-new i { animation: case-drop .9s cubic-bezier(.3, 1.6, .5, 1) .35s both; }
+.case__m.is-sel i { outline: 3px solid #FFF8EC; outline-offset: 2px; }
+.case__m:focus-visible i { outline: 3px solid #F5B82E; outline-offset: 2px; }
+@keyframes case-bob { 50% { transform: translateY(-2px); } }
+@keyframes case-drop { from { transform: translateY(-160px) scale(.6); opacity: 0; } to { transform: none; opacity: 1; } }
+.case__shine { position: absolute; top: -20%; left: -60px; width: 44px; height: 140%; background: linear-gradient(90deg, transparent, rgba(255, 255, 255, .26), transparent); transform: rotate(18deg); animation: case-shine 6s ease-in-out infinite; pointer-events: none; }
+@keyframes case-shine { 0% { left: -60px; } 40%, 100% { left: 110%; } }
+@media (prefers-reduced-motion: reduce) { .case__m.is-on i, .case__shine { animation: none; } }
+@media (max-width: 760px) { .case__m { width: 30px; height: 38px; } .case__m i { width: 27px; height: 27px; } .case__m.is-on i { font-size: 13px; } }

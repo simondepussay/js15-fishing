@@ -1359,6 +1359,26 @@ const Aquarium = (() => {
     const sets = setsDone(t).length;
     return `<div class="hall__plate"><input class="hall__name" data-name="${t}" value="${escH(nameOf(t))}" maxlength="10" spellcheck="false" autocomplete="off" enterkeyhint="done" style="width:${nameW(nameOf(t))}" aria-label="${escH(_t("{name}の名前を変える", { name: nameOf(t) }))}" title="${_t("タップして名前を変える")}"><span class="hall__count">${fishOf(t).length} / ${aquaMax(t)}</span>${sets ? `<span class="hall__set" title="${_t("セット完成：この水槽の入館料 +{n}%", { n: sets * 25 })}">${"★".repeat(sets)}</span>` : ""}${hungry ? `<span class="hall__hungry">${_t("おなかすいた")}</span>` : ""}<button type="button" class="hall__paint" data-paint="${t}" style="--c:${seaOf(decoOf(t)).color}" aria-label="${escH(_t("{name}の飾りつけを変える（いま：{sea}）", { name: nameOf(t), sea: seaOf(decoOf(t)).name }))}" title="${_t("飾りつけ：{sea}", { sea: seaOf(decoOf(t)).name })}">${PAINT}</button></div>`;
   }
+  // メダルのショーケース：廊下のいちばん手前（部屋番号 -1）。もらったメダルが2段の棚にならぶ
+  const SEEN_KEY = "tsuri-medals-seen";
+  function showcaseRoom() {
+    const list = typeof Medals !== "undefined" ? Medals.LIST : [];
+    const has = (m) => !!(stats.medals && stats.medals[m.id]);
+    const seen = localStorage.getItem(SEEN_KEY);
+    const seenSet = new Set((seen || "").split(","));
+    const mine = list.filter(has).map((m) => m.id);
+    localStorage.setItem(SEEN_KEY, ["_", ...mine].join(","));
+    const disc = (m) => {
+      const on = has(m), drop = on && seen !== null && !seenSet.has(m.id);
+      return `<button type="button" class="case__m${on ? " is-on" : ""}${drop ? " is-new" : ""}" data-medal="${m.id}" aria-label="${escH(on ? m.name : _t("まだもらっていない"))}"><i style="--c:${m.c}">${on ? m.k : "?"}</i></button>`;
+    };
+    const row = (a) => `<div class="case__row">${a.map(disc).join("")}</div><i class="case__shelf"></i>`;
+    return `<section class="hall__room hall__case" data-room="-1">
+      <div class="case__tip" id="caseTip" aria-live="polite"></div>
+      <b class="case__plate">${_t("メダル {n} / {all}", { n: mine.length, all: list.length })}</b>
+      <div class="case__glass">${row(list.slice(0, 8))}${row(list.slice(8))}<i class="case__shine"></i></div><i class="case__base"></i>
+    </section>`;
+  }
   function renderHall() {
     const n = tankCount();
     const rooms = tankIds().map((t) => `<section class="hall__room" data-room="${t}">
@@ -1371,13 +1391,14 @@ const Aquarium = (() => {
         <button type="button" class="hall__buy" data-buytank ${can ? "" : 'aria-disabled="true"'}><span>${_t("新しい水槽")}</span><b>${yen(price)}</b>${can ? "" : `<small>${_t("お金が足りない")}</small>`}</button>
       </div><div class="hall__plate"><b>${_t("水槽{n}", { n: n + 1 })}</b><span class="hall__count">${_t("まだない")}</span></div></section>`);
     }
-    hallTrack.innerHTML = rooms.join("");
+    hallTrack.innerHTML = showcaseRoom() + rooms.join("");
     buildVisitors();
-    hallMap.innerHTML = tankIds().map((t) => `<button type="button" data-go="${t}" aria-label="${escH(nameOf(t))}"></button>`).join("")
+    hallMap.innerHTML = `<button type="button" class="is-case" data-go="-1" aria-label="${_t("メダル")}">★</button>` + tankIds().map((t) => `<button type="button" data-go="${t}" aria-label="${escH(nameOf(t))}"></button>`).join("")
       + (n < TANK_MAX ? `<button type="button" class="is-buy" data-go="${n}" aria-label="${_t("新しい水槽")}">+</button>` : "");
     mapOn();
   }
-  const roomAt = () => Math.round(hallTrack.scrollLeft / Math.max(1, hallTrack.clientWidth));
+  const roomAt = () => Math.round(hallTrack.scrollLeft / Math.max(1, hallTrack.clientWidth)) - 1;   // 0 番目はショーケース（-1）
+  const leftOf = (t) => (t + 1) * hallTrack.clientWidth;
   function mapOn() {
     const k = roomAt();
     hallMap.querySelectorAll("[data-go]").forEach((b) => b.classList.toggle("is-on", +b.dataset.go === k));
@@ -1388,7 +1409,7 @@ const Aquarium = (() => {
     hallTrack.querySelectorAll(".hall__room[data-room]").forEach((r) => {
       const t = +r.dataset.room;
       const pl = r.querySelector(".hall__plate");
-      if (t < tankCount() && !pl.contains(document.activeElement)) pl.outerHTML = plateOf(t);
+      if (t >= 0 && t < tankCount() && !pl.contains(document.activeElement)) pl.outerHTML = plateOf(t);
     });
   }
 
@@ -1469,21 +1490,21 @@ const Aquarium = (() => {
     hallTrack.querySelectorAll(".hall__room[data-room]").forEach((room) => {
       const t = +room.dataset.room;
       if (t >= tankCount()) return;
-      const n = fishOf(t).length ? Math.min(5, 1 + Math.floor(fishOf(t).length / 4)) : 0;
+      const n = t < 0 ? 2 : fishOf(t).length ? Math.min(5, 1 + Math.floor(fishOf(t).length / 4)) : 0;
       if (!n) return;
       const lane = document.createElement("div");
       lane.className = "hall__visitors";
       lane.setAttribute("aria-hidden", "true");
       room.appendChild(lane);
-      const rare = rareOf(t);
+      const rare = t < 0 ? 2 : rareOf(t);
       for (let i = 0; i < n; i++) {
-        const k = t * 3 + i, kid = (k % 3) === 1;
+        const k = (t + 8) * 3 + i, kid = (k % 3) === 1;
         const el = document.createElement("span");
         el.className = "hall__vis" + (kid ? " is-kid" : "");
         el.innerHTML = `<i class="hall__say"></i>${personSVG(k, kid)}`;
         el.style.zIndex = String(2 + (i % 3));
         lane.appendChild(el);
-        visitors.push({ el, lane, rare, x: vr(), dir: vr() < .5 ? -1 : 1, v: (kid ? .07 : .05) + vr() * .03, stop: 0, done: false, wait: 0 });
+        visitors.push({ el, lane, rare, show: t < 0, x: vr(), dir: vr() < .5 ? -1 : 1, v: (kid ? .07 : .05) + vr() * .03, stop: 0, done: false, wait: 0 });
       }
     });
     visitors.forEach((p) => place(p));
@@ -1531,7 +1552,7 @@ const Aquarium = (() => {
           p.el.classList.remove("is-walk");
           p.el.classList.add("is-look");
           say(p, p.rare === 3 ? "♥" : p.rare === 2 ? "！" : "");
-          if (p.rare >= 2) { stats.looks = (stats.looks || 0) + 1; if (stats.looks % 5 === 0) save(); }
+          if (p.rare >= 2 && !p.show) { stats.looks = (stats.looks || 0) + 1; if (stats.looks % 5 === 0) save(); }
         }
       }
       if (p.x < -.08 || p.x > 1.08) { p.dir = p.x < 0 ? 1 : -1; p.wait = 1 + Math.random() * 4; p.el.classList.remove("is-walk"); }
@@ -1550,6 +1571,18 @@ const Aquarium = (() => {
   }
   const EASE = "cubic-bezier(.6, 0, .2, 1)";
 
+  function medalTip(btn) {
+    const tip = $("caseTip");
+    if (!tip) return;
+    hallTrack.querySelectorAll(".case__m.is-sel").forEach((b) => b.classList.remove("is-sel"));
+    if (!btn || tip.dataset.id === btn.dataset.medal) { tip.classList.remove("is-on"); tip.dataset.id = ""; return; }
+    const m = Medals.LIST.find((x) => x.id === btn.dataset.medal);
+    const on = btn.classList.contains("is-on");
+    btn.classList.add("is-sel");
+    tip.dataset.id = m.id;
+    tip.innerHTML = `<b>${escH(on ? m.name : "???")}</b><span>${escH(on ? m.desc : _t("まだもらっていない"))}</span>`;
+    tip.classList.remove("is-on"); void tip.offsetWidth; tip.classList.add("is-on");
+  }
   function showHall(anim) {
     inHall = true;
     root.classList.add("in-hall");
@@ -1558,7 +1591,7 @@ const Aquarium = (() => {
     hall.hidden = false;
     hall.classList.remove("is-leaving");
     hall.classList.toggle("is-coming", !!anim);
-    hallTrack.scrollLeft = cur * hallTrack.clientWidth;
+    hallTrack.scrollLeft = leftOf(cur);
     mapOn();
   }
   function enterTank(t) {
@@ -1601,7 +1634,7 @@ const Aquarium = (() => {
     save();
     renderCollection(catches, openDetail);
     renderHall();
-    hallTrack.scrollTo({ left: n * hallTrack.clientWidth });
+    hallTrack.scrollTo({ left: leftOf(n) });
     const w = hallTrack.querySelector(`.hall__win[data-tank="${n}"]`);
     if (w) w.animate([{ transform: "scale(.6)", opacity: 0 }, { transform: "scale(1.06)", opacity: 1, offset: .7 }, { transform: "scale(1)" }], { duration: 650, easing: "cubic-bezier(.3,1.4,.5,1)" });
     showNotice(_t("水槽{n}ができました（{p}）。タップして魚を入れよう！", { n: n + 1, p: yen(price) }));
@@ -1626,7 +1659,10 @@ const Aquarium = (() => {
     const vis = e.target.closest(".hall__vis");
     if (vis) return jump(vis);
     if (e.target.closest("[data-buytank]")) return buyTank();
-    if (go) return hallTrack.scrollTo({ left: +go.dataset.go * hallTrack.clientWidth, behavior: "smooth" });
+    const md = e.target.closest("[data-medal]");
+    if (md) return medalTip(md);
+    if (e.target.closest(".hall__case")) return medalTip(null);
+    if (go) return hallTrack.scrollTo({ left: leftOf(+go.dataset.go), behavior: "smooth" });
     if (win) enterTank(+win.dataset.tank);
   });
   // 名前を変える：入力中は幅を合わせ、Enter か外をタップで決定

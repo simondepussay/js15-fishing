@@ -108,5 +108,5 @@ const Medals = (() => {
   }
 
   const MEDAL_PAGE = 8;
-  return { check, page, PAGES: Math.ceil(LIST.length / PER), MEDAL_PAGE };
+  return { check, page, PAGES: Math.ceil(LIST.length / PER), MEDAL_PAGE, LIST, got };
 })();

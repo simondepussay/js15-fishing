@@ -1,6 +1,8 @@
 // Español
 LANG_DATA["es"] = {
   ui: {
+    "メダル {n} / {all}": "Medallas {n} / {all}",
+    "まだもらっていない": "Aún no conseguida",
     "動画を見て レア以上 +10%": "Mira un vídeo: raro o más +10 %",
     "つぎの一匹：いま +{v}%": "Próximo pez: ahora +{v} %",
     "つぎの一匹だけ・あと {adBoostsLeft} 回": "Solo el próximo pez · quedan {adBoostsLeft}",
