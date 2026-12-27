@@ -47,7 +47,7 @@ const Account = (() => {
       const r = await app.handleRedirectPromise();
       if (r && r.account) app.setActiveAccount(r.account);
     } catch (e) {
-      showNotice("ログインできませんでした。もう一度お試しください。");
+      showNotice(_t("ログインできませんでした。もう一度お試しください。"));
     }
     me = app.getActiveAccount() || app.getAllAccounts()[0] || null;
     if (me) app.setActiveAccount(me);
@@ -85,21 +85,25 @@ const Account = (() => {
     return true;
   }
 
+  box.addEventListener("change", (e) => {
+    if (e.target.matches("[data-lang]")) I18N.set(e.target.value);
+  });
+
   function render() {
     // 開いているメニューは、作りなおしても開いたままにする
     const wasOpen = !!box.querySelector("details[open]");
     const nick = me && sync === "ok" ? stats.nickname : "";
-    const who = me ? me.name || me.username || "プレイヤー" : "";
-    const label = nick || (me ? short(who) : "ログイン");
+    const who = me ? me.name || me.username || _t("プレイヤー") : "";
+    const label = nick || (me ? short(who) : _t("ログイン"));
     let menu;
     if (!authOk) {
-      menu = `<p class="login__hint">ニックネームと釣り免許証は、ログインすると作れます（このサーバーではログインできません）。</p>`;
+      menu = `<p class="login__hint">${_t("ニックネームと釣り免許証は、ログインすると作れます（このサーバーではログインできません）。")}</p>`;
     } else if (!me) {
       menu = authPart(who);
     } else {
       const top = sync === "ok" ? nickPart(nick)
-        : sync === "error" ? `<p class="login__hint">アカウントの記録を読み込めませんでした。ページを読みこみ直してください。</p>`
-        : `<p class="login__hint">アカウントを読み込み中…</p>`;
+        : sync === "error" ? `<p class="login__hint">${_t("アカウントの記録を読み込めませんでした。ページを読みこみ直してください。")}</p>`
+        : `<p class="login__hint">${_t("アカウントを読み込み中…")}</p>`;
       menu = `${top}<hr>${authPart(who)}`;
     }
     box.innerHTML = `
@@ -108,55 +112,62 @@ const Account = (() => {
           <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4.5 4.5-6.5 8-6.5s7 2 8 6.5"/></svg>
           <span>${esc(short(label))}</span>
         </summary>
-        <div class="login__menu">${menu}</div>
+        <div class="login__menu">${menu}<hr>${langPart()}</div>
       </details>`;
     if (editing) box.querySelector("[data-nick-input]")?.focus();
+  }
+
+  // ことば：えらぶと、そのことばで読みこみ直す
+  function langPart() {
+    const opts = Object.entries(I18N.LANGS).map(([k, v]) => `<option value="${k}"${k === I18N.lang ? " selected" : ""}>${v}</option>`).join("");
+    return `<label class="login__lang"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.6 2.6 3.9 5.6 3.9 9s-1.3 6.4-3.9 9c-2.6-2.6-3.9-5.6-3.9-9S9.4 5.6 12 3Z"/></svg>
+      <select data-lang aria-label="Language">${opts}</select></label>`;
   }
 
   // ニックネーム：決める → 釣り免許証が作られる
   function nickPart(nick) {
     if (nick && !editing) {
       return `
-        <p class="login__nick">釣り人 <b>${esc(nick)}</b></p>
-        <button type="button" class="btn" data-license>釣り免許証を見る</button>
-        <button type="button" class="linkbtn" data-rename>ニックネームを変える</button>`;
+        <p class="login__nick">${_t("釣り人")} <b>${esc(nick)}</b></p>
+        <button type="button" class="btn" data-license>${_t("釣り免許証を見る")}</button>
+        <button type="button" class="linkbtn" data-rename>${_t("ニックネームを変える")}</button>`;
     }
     return `
-      <label class="login__field">ニックネーム（12文字まで）
-        <input type="text" maxlength="12" data-nick-input value="${esc(nick || "")}" placeholder="例：うみのすけ" autocomplete="nickname">
+      <label class="login__field">${_t("ニックネーム（12文字まで）")}
+        <input type="text" maxlength="12" data-nick-input value="${esc(nick || "")}" placeholder="${_t("例：うみのすけ")}" autocomplete="nickname">
       </label>
-      <button type="button" class="btn" data-nick>${nick ? "変更する" : "ニックネームを決める"}</button>
-      ${nick ? `<button type="button" class="linkbtn" data-rename-cancel>やめる</button>` : `<p class="login__hint">決めると「釣り免許証」が作られます。</p>`}`;
+      <button type="button" class="btn" data-nick>${nick ? _t("変更する") : _t("ニックネームを決める")}</button>
+      ${nick ? `<button type="button" class="linkbtn" data-rename-cancel>${_t("やめる")}</button>` : `<p class="login__hint">${_t("決めると「釣り免許証」が作られます。")}</p>`}`;
   }
 
   function authPart(who) {
     const here = encodeURIComponent(location.pathname);
     if (swa && !me) {
       return `
-        <p>ログインすると、ニックネームと釣り免許証が作れます。記録もどのパソコンでも続きから遊べます。</p>
-        <a class="btn btn--ghost" href="/.auth/login/github?post_login_redirect_uri=${here}">GitHub でログイン</a>
-        <a class="btn btn--ghost" href="/.auth/login/aad?post_login_redirect_uri=${here}">Microsoft でログイン</a>`;
+        <p>${_t("ログインすると、ニックネームと釣り免許証が作れます。記録もどのパソコンでも続きから遊べます。")}</p>
+        <a class="btn btn--ghost" href="/.auth/login/github?post_login_redirect_uri=${here}">${_t("GitHub でログイン")}</a>
+        <a class="btn btn--ghost" href="/.auth/login/aad?post_login_redirect_uri=${here}">${_t("Microsoft でログイン")}</a>`;
     }
     if (swa && me) {
       return `
-        <p>${esc(who)}（${me.provider === "aad" ? "Microsoft" : "GitHub"}）<br>記録はアカウントに保存されます。</p>
-        <a class="btn btn--ghost" href="/.auth/logout?post_logout_redirect_uri=${here}" data-swa-logout>ログアウト</a>
+        <p>${esc(who)}（${me.provider === "aad" ? "Microsoft" : "GitHub"}）<br>${_t("記録はアカウントに保存されます。")}</p>
+        <a class="btn btn--ghost" href="/.auth/logout?post_logout_redirect_uri=${here}" data-swa-logout>${_t("ログアウト")}</a>
         ${resetPart()}`;
     }
     if (!me) {
       return `
-        <p>メールアドレスか Google で登録・ログインすると、ニックネームと釣り免許証が作れます。記録もどのパソコンでも続きから遊べます。</p>
-        <button type="button" class="btn btn--ghost" data-login>ログイン / 新規登録</button>`;
+        <p>${_t("メールアドレスか Google で登録・ログインすると、ニックネームと釣り免許証が作れます。記録もどのパソコンでも続きから遊べます。")}</p>
+        <button type="button" class="btn btn--ghost" data-login>${_t("ログイン / 新規登録")}</button>`;
     }
     return `
-      <p>${esc(who)}${me.username && me.username !== who ? `<br><small>${esc(me.username)}</small>` : ""}<br>記録はアカウントに保存されます。</p>
-      <button type="button" class="btn btn--ghost" data-logout>ログアウト</button>
+      <p>${esc(who)}${me.username && me.username !== who ? `<br><small>${esc(me.username)}</small>` : ""}<br>${_t("記録はアカウントに保存されます。")}</p>
+      <button type="button" class="btn btn--ghost" data-logout>${_t("ログアウト")}</button>
       ${resetPart()}`;
   }
 
   // リセットはログイン中だけ、ログアウトの下に置く
   function resetPart() {
-    return `<button type="button" class="linkbtn login__reset" data-reset>リセット</button>`;
+    return `<button type="button" class="linkbtn login__reset" data-reset>${_t("リセット")}</button>`;
   }
 
   function setNick() {
@@ -174,10 +185,10 @@ const Account = (() => {
     save();
     render();
     if (first) {
-      showNotice(`よろしく、${v}さん！ 釣り免許証ができました。`);
+      showNotice(_t("よろしく、{name}さん！ 釣り免許証ができました。", { name: v }));
       License.open();
     } else {
-      showNotice(`ニックネームを「${v}」にしました。`);
+      showNotice(_t("ニックネームを「{name}」にしました。", { name: v }));
     }
   }
 
@@ -193,11 +204,11 @@ const Account = (() => {
     if (e.target.closest("[data-reset]")) {
       box.querySelector("details").removeAttribute("open");
       ask({
-        kicker: "リセット",
-        title: "最初からやり直しますか？",
-        text: "釣った魚・図鑑・記録・水族館がすべて消えます。ニックネームと釣り免許証は残ります。",
-        ok: "リセットする",
-        cancel: "やめる",
+        kicker: _t("リセット"),
+        title: _t("最初からやり直しますか？"),
+        text: _t("釣った魚・図鑑・記録・水族館がすべて消えます。ニックネームと釣り免許証は残ります。"),
+        ok: _t("リセットする"),
+        cancel: _t("やめる"),
         danger: true,
       }).then((yes) => {
         if (!yes) return;
@@ -319,13 +330,13 @@ const Account = (() => {
       } else {
         load(cloud);
         storeLocal(cloud);
-        showNotice("アカウントの記録を読み込みました。");
+        showNotice(_t("アカウントの記録を読み込みました。"));
       }
       base = Sync.clone(core(cloud));
       rev = cloud.rev || 0;
     } else {
       // はじめてのログイン：このブラウザの記録をアカウントへ
-      if (local) showNotice("このブラウザの記録をアカウントに保存しました。");
+      if (local) showNotice(_t("このブラウザの記録をアカウントに保存しました。"));
       whole = true;
       send = true;
       base = { catches: {}, stats: {} };
@@ -355,7 +366,7 @@ const Account = (() => {
     const server = await r.json();
     if (server.rev === rev || busy() || flushing) return;
     adopt(server, Sync.diff(base, snapshot()));
-    showNotice("ほかの端末で遊んだ記録を取りこみました。");
+    showNotice(_t("ほかの端末で遊んだ記録を取りこみました。"));
   }
 
   // 記録を送る（続けて釣ったときは1.5秒まとめる）
@@ -406,7 +417,7 @@ const Account = (() => {
         }
       }
     } catch (e) {
-      showNotice("アカウントに保存できませんでした。ブラウザには保存されています。");
+      showNotice(_t("アカウントに保存できませんでした。ブラウザには保存されています。"));
     } finally {
       flushing = false;
       if (again) { again = false; push(); }

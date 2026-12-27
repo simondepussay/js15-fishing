@@ -33,21 +33,21 @@ const Book = (() => {
     tuto: {
       spreads: [0, Math.floor((FISH_FIRST - 1) / 2)],
       tabs: [
-        { label: "遊び方", page: 1, color: "var(--turquoise)" },
-        { label: "海のしかけ", page: 4, color: "#2354A5" },
-        { label: "記録", page: 6, color: "#2F9E6E" },
-        { label: "メダル", page: MEDAL_FIRST, color: "#E0A21A" },
+        { label: _t("遊び方"), page: 1, color: "var(--turquoise)" },
+        { label: _t("海のしかけ"), page: 4, color: "#2354A5" },
+        { label: _t("記録"), page: 6, color: "#2F9E6E" },
+        { label: _t("メダル"), page: MEDAL_FIRST, color: "#E0A21A" },
       ],
-      cover: { kicker: "FISHING NOTE", title: "釣り手帳", sub: "遊び方・記録", cls: "" },
+      cover: { kicker: "FISHING NOTE", title: _t("釣り手帳"), sub: _t("遊び方・記録"), cls: "" },
     },
     zukan: {
       spreads: [Math.floor(FISH_FIRST / 2), SPREADS - 1],
       tabs: [
-        ...SEAS.map((sea) => ({ label: sea.name, page: seaFirstPage(sea.id), color: sea.color })),
-        { label: "がらくた", page: JUNK_FIRST, color: "#8A7A5C" },
-        { label: "おはなし", page: STORY_TITLE, color: "#FF7A59" },
+        ...SEAS.map((sea) => ({ label: sea.tab || sea.name, page: seaFirstPage(sea.id), color: sea.color })),
+        { label: _t("がらくた"), page: JUNK_FIRST, color: "#8A7A5C" },
+        { label: _t("おはなし"), page: STORY_TITLE, color: "#FF7A59" },
       ],
-      cover: { kicker: "FISH ENCYCLOPEDIA", title: "魚図鑑", sub: "海ごとの魚・がらくた・おはなし", cls: " cover--zukan" },
+      cover: { kicker: "FISH ENCYCLOPEDIA", title: _t("魚図鑑"), sub: _t("海ごとの魚・がらくた・おはなし"), cls: " cover--zukan" },
     },
   };
   let mode = "tuto";
@@ -93,63 +93,63 @@ const Book = (() => {
 
   function menuPage() {
     return `
-      <h2 class="ptitle">目次</h2>
+      <h2 class="ptitle">${_t("目次")}</h2>
       <ol class="toc">
         ${BOOKS.tuto.tabs.map((s) => `<li><button type="button" data-goto="${s.page}"><span>${s.label}</span><i></i><b>${s.page}</b></button></li>`).join("")}
       </ol>
-      <p class="pnote">魚の図鑑は、下の「図鑑」ボタンから。</p>
-      <p class="pnote">ページの端をクリック、左右にドラッグ（スマホはスワイプ）、または ← → キーでめくれます。<br>Esc で本を閉じます。</p>
-      <div class="stamp">釣り<br>手帳</div>`;
+      <p class="pnote">${_t("魚の図鑑は、下の「図鑑」ボタンから。")}</p>
+      <p class="pnote">${_t("ページの端をクリック、左右にドラッグ（スマホはスワイプ）、または ← → キーでめくれます。<br>Esc で本を閉じます。")}</p>
+      <div class="stamp">${_t("釣り<br>手帳")}</div>`;
   }
 
   function tuto1() {
     return `
-      <h2 class="ptitle">遊び方 <small>1 / 3</small></h2>
+      <h2 class="ptitle">${_t("遊び方 <small>1 / 3</small>")}</h2>
       <section class="step">
-        <h3><span>1</span>キャスト</h3>
-        <p>「釣りをする」を押すと、仕掛けが海に落ちます。</p>
+        <h3>${_t("<span>1</span>キャスト")}</h3>
+        <p>${_t("「釣りをする」を押すと、仕掛けが海に落ちます。")}</p>
       </section>
       <section class="step">
-        <h3><span>2</span>追いかける</h3>
+        <h3>${_t("<span>2</span>追いかける")}</h3>
         <div class="demo demo--follow"><i class="demo__circle"></i><i class="demo__cursor"></i></div>
-        <p>円は右へ泳ぎ、大きさも変わります。カーソルを<strong>円の中</strong>に入れておくと、まわりの線がたまります。外に出ると減ります。</p>
-        <p>線が一周すると<strong>アタリ</strong>！</p>
+        <p>${_t("円は右へ泳ぎ、大きさも変わります。カーソルを<strong>円の中</strong>に入れておくと、まわりの線がたまります。外に出ると減ります。")}</p>
+        <p>${_t("線が一周すると<strong>アタリ</strong>！")}</p>
       </section>
       <section class="step">
-        <h3><span>+</span>海を開放する</h3>
-        <p>上のバーで海をえらべます。ひとつ前の海の魚を全種類（12種類）釣ったら、釣ったお金（所持金）で新しい海を開放できます。もっとあざやかな魚に出会えます。先の海ほど、値段も魚の価値もずっと高くなります。</p>
+        <h3>${_t("<span>+</span>海を開放する")}</h3>
+        <p>${_t("上のバーで海をえらべます。ひとつ前の海の魚を全種類（12種類）釣ったら、釣ったお金（所持金）で新しい海を開放できます。もっとあざやかな魚に出会えます。先の海ほど、値段も魚の価値もずっと高くなります。")}</p>
       </section>
       <section class="step">
-        <h3><span>+</span>水族館とショップ</h3>
-        <p>釣った魚を20匹まで水槽に入れられます。水族館の「ショップ」で買った飾りは、ドラッグで自由に置けます。水槽をクリックすると、ガラスをたたけます（魚がびっくりして、飾りのかげに隠れる魚も）。</p>
-        <p>魚を展示すると、お客さんの入館料がたまります（12時間分まで）。魚のおなかがすくと入館料が減り、26時間えさがないと死んでしまう魚も。1つの海の魚を全種類そろえると、入館料が +25%。水槽に置いた飾りにも、それぞれ効果があります（高い飾りほど強い）。モアイ像を置くと魚を30匹、クトゥルフの神殿なら40匹まで入れられます。</p>
-        <p>魚の大きさは「小・中・大・特大」の4つ。ごくまれに、とても大きな「ヌシ」が釣れます。釣ったときにもらえるのは魚の値打ちの10%だけ。水族館で売ると、値打ちがまるごともらえます。</p>
-        <p>上のバーでニックネームを決めると、「釣り免許証」が作られます。</p>
+        <h3>${_t("<span>+</span>水族館とショップ")}</h3>
+        <p>${_t("釣った魚を20匹まで水槽に入れられます。水族館の「ショップ」で買った飾りは、ドラッグで自由に置けます。水槽をクリックすると、ガラスをたたけます（魚がびっくりして、飾りのかげに隠れる魚も）。")}</p>
+        <p>${_t("魚を展示すると、お客さんの入館料がたまります（12時間分まで）。魚のおなかがすくと入館料が減り、26時間えさがないと死んでしまう魚も。1つの海の魚を全種類そろえると、入館料が +25%。水槽に置いた飾りにも、それぞれ効果があります（高い飾りほど強い）。モアイ像を置くと魚を30匹、クトゥルフの神殿なら40匹まで入れられます。")}</p>
+        <p>${_t("魚の大きさは「小・中・大・特大」の4つ。ごくまれに、とても大きな「ヌシ」が釣れます。釣ったときにもらえるのは魚の値打ちの10%だけ。水族館で売ると、値打ちがまるごともらえます。")}</p>
+        <p>${_t("上のバーでニックネームを決めると、「釣り免許証」が作られます。")}</p>
       </section>
       ${folio(1)}`;
   }
 
   function tuto2() {
     return `
-      <h2 class="ptitle">遊び方 <small>2 / 3</small></h2>
+      <h2 class="ptitle">${_t("遊び方 <small>2 / 3</small>")}</h2>
       <section class="step">
-        <h3><span>3</span>テンション</h3>
-        <p>円が<strong class="red">赤</strong>くなり、画面がゆれます。ここからが勝負。</p>
+        <h3>${_t("<span>3</span>テンション")}</h3>
+        <p>${_t("円が<strong class=\"red\">赤</strong>くなり、画面がゆれます。ここからが勝負。")}</p>
       </section>
       <section class="step">
-        <h3><span>4</span>リズムでクリック</h3>
+        <h3>${_t("<span>4</span>リズムでクリック")}</h3>
         <div class="demo demo--rhythm"><i class="demo__circle"></i><i class="demo__fill"></i></div>
-        <p>中の円がふくらんで<strong>いっぱいになった瞬間</strong>に、赤い円をクリック。</p>
+        <p>${_t("中の円がふくらんで<strong>いっぱいになった瞬間</strong>に、赤い円をクリック。")}</p>
         <table class="grades">
-          <tr><th class="perfect">PERFECT</th><td>±60ms</td><td>大きく上がる</td></tr>
-          <tr><th class="great">GREAT</th><td>±120ms</td><td>上がる</td></tr>
-          <tr><th class="good">GOOD</th><td>±200ms</td><td>少し上がる</td></tr>
-          <tr><th class="miss">MISS</th><td>それ以外</td><td>−7%</td></tr>
+          <tr><th class="perfect">PERFECT</th><td>±60ms</td><td>${_t("大きく上がる")}</td></tr>
+          <tr><th class="great">GREAT</th><td>±120ms</td><td>${_t("上がる")}</td></tr>
+          <tr><th class="good">GOOD</th><td>±200ms</td><td>${_t("少し上がる")}</td></tr>
+          <tr><th class="miss">MISS</th><td>${_t("それ以外")}</td><td>−7%</td></tr>
         </table>
       </section>
       <section class="step">
-        <h3><span>+</span>幸運の泡</h3>
-        <p>ときどき色つきの泡がのぼってきます。お金を払って割ると、次の1匹が<strong>レア以上</strong>になりやすくなります。いくつでも重ねられます。色で効き目と値段がちがい、海を開放するほど高くなります。</p>
+        <h3>${_t("<span>+</span>幸運の泡")}</h3>
+        <p>${_t("ときどき色つきの泡がのぼってきます。お金を払って割ると、次の1匹が<strong>レア以上</strong>になりやすくなります。いくつでも重ねられます。色で効き目と値段がちがい、海を開放するほど高くなります。")}</p>
         <p class="luck-key">${LUCK_BUBBLES.map((b) => `<span style="--c:${b.color}"><i></i>+${b.pts}</span>`).join("")}</p>
       </section>
       ${folio(2)}`;
@@ -162,19 +162,19 @@ const Book = (() => {
       return `<tr><th style="color:${RARITY[k].color}">${stars(k)}</th><td>${RARITY[k].label}</td><td>${(n / total * 100).toFixed(1)}%</td></tr>`;
     }).join("");
     return `
-      <h2 class="ptitle">遊び方 <small>3 / 3</small></h2>
+      <h2 class="ptitle">${_t("遊び方 <small>3 / 3</small>")}</h2>
       <section class="step">
-        <h3><span>5</span>ゲージ</h3>
-        <p>ゲージは <strong>20%</strong> から。何もしないと下がり、上にいるほど速く下がります。GOOD 以上なら、下がった分より少し多く戻ります。<strong>100%</strong> で釣れます。</p>
+        <h3>${_t("<span>5</span>ゲージ")}</h3>
+        <p>${_t("ゲージは <strong>20%</strong> から。何もしないと下がり、上にいるほど速く下がります。GOOD 以上なら、下がった分より少し多く戻ります。<strong>100%</strong> で釣れます。")}</p>
       </section>
       <section class="step">
-        <h3><span>6</span>PERFECT とレア度</h3>
-        <p>PERFECT 1回ごとにレアな魚が少しだけ出やすくなります（10回まで）。10回でもコモンが半分くらい釣れます。価値も少し上がります。</p>
+        <h3>${_t("<span>6</span>PERFECT とレア度")}</h3>
+        <p>${_t("PERFECT 1回ごとにレアな魚が少しだけ出やすくなります（10回まで）。10回でもコモンが半分くらい釣れます。価値も少し上がります。")}</p>
         <table class="grades grades--rar">${rows}</table>
       </section>
       <section class="step">
-        <h3><span>7</span>がらくた</h3>
-        <p>ゲージが <strong>0%</strong> になると、魚に逃げられて長ぐつや自転車が釣れます。</p>
+        <h3>${_t("<span>7</span>がらくた")}</h3>
+        <p>${_t("ゲージが <strong>0%</strong> になると、魚に逃げられて長ぐつや自転車が釣れます。")}</p>
       </section>
       ${folio(3)}`;
   }
@@ -190,12 +190,12 @@ const Book = (() => {
         <div class="rule__art">${RULE_ART[id]}</div>
         <h3>${sea.name}<small>${r.name}</small></h3>
         <p>${r.text}</p>
-        ${open ? "" : `<p class="rule__lock">まだ開放していない海</p>`}
+        ${open ? "" : `<p class="rule__lock">${_t("まだ開放していない海")}</p>`}
       </section>`;
     }).join("");
     return `
-      <h2 class="ptitle">海のしかけ <small>${k} / 2</small></h2>
-      ${k === 1 ? `<p class="pnote">海ごとに、釣りのじゃまが ひとつあります。</p>` : ""}
+      <h2 class="ptitle">${_t("海のしかけ")} <small>${k} / 2</small></h2>
+      ${k === 1 ? `<p class="pnote">${_t("海ごとに、釣りのじゃまが ひとつあります。")}</p>` : ""}
       ${cards}
       ${folio(3 + k)}`;
   }
@@ -234,16 +234,16 @@ const Book = (() => {
     const junk = Object.values(stats.junk).reduce((a, b) => a + b, 0);
     const rate = stats.fights ? Math.round((stats.landed / stats.fights) * 100) + "%" : "—";
     return `
-      <h2 class="ptitle">記録</h2>
-      <p class="bignum"><small>総額</small>${yen(stats.totalValue)}</p>
+      <h2 class="ptitle">${_t("記録")}</h2>
+      <p class="bignum"><small>${_t("総額")}</small>${yen(stats.totalValue)}</p>
       <dl class="statlist">
-        <div><dt>釣れた魚</dt><dd>${total} 匹</dd></div>
-        <div><dt>発見</dt><dd>${found} / ${fishData.length}</dd></div>
-        <div><dt>挑戦</dt><dd>${stats.fights} 回</dd></div>
-        <div><dt>成功率</dt><dd>${rate}</dd></div>
-        <div><dt>がらくた</dt><dd>${junk} 個</dd></div>
-        <div><dt>PERFECT 合計</dt><dd>${stats.perfects}</dd></div>
-        <div><dt>1回の最多 PERFECT</dt><dd>${stats.bestPerfects}</dd></div>
+        <div><dt>${_t("釣れた魚")}</dt><dd>${_t("{n} 匹", { n: total })}</dd></div>
+        <div><dt>${_t("発見")}</dt><dd>${found} / ${fishData.length}</dd></div>
+        <div><dt>${_t("挑戦")}</dt><dd>${_t("{n} 回", { n: stats.fights })}</dd></div>
+        <div><dt>${_t("成功率")}</dt><dd>${rate}</dd></div>
+        <div><dt>${_t("がらくた")}</dt><dd>${_t("{n} 個", { n: junk })}</dd></div>
+        <div><dt>${_t("PERFECT 合計")}</dt><dd>${stats.perfects}</dd></div>
+        <div><dt>${_t("1回の最多 PERFECT")}</dt><dd>${stats.bestPerfects}</dd></div>
       </dl>
       ${folio(6)}`;
   }
@@ -255,14 +255,14 @@ const Book = (() => {
     const max = Math.max(1, ...by.map((b) => b.n));
     const log = stats.log.length
       ? stats.log.map((l) => `<li><span>${l.name}</span><span>${l.size ? l.size + " cm" : "—"}</span><span>${yen(l.value)}</span></li>`).join("")
-      : `<li class="empty">まだ何も釣っていません。</li>`;
+      : `<li class="empty">${_t("まだ何も釣っていません。")}</li>`;
     return `
-      <h2 class="ptitle">レア度べつ</h2>
+      <h2 class="ptitle">${_t("レア度べつ")}</h2>
       <ul class="bars">
         ${by.map((b) => `<li><span style="color:${RARITY[b.k].color}">${stars(b.k)}</span>
           <i><b style="width:${(b.n / max) * 100}%;background:${RARITY[b.k].color}"></b></i><em>${b.n}</em></li>`).join("")}
       </ul>
-      <h2 class="ptitle ptitle--sub">最近の釣果</h2>
+      <h2 class="ptitle ptitle--sub">${_t("最近の釣果")}</h2>
       <ul class="log">${log}</ul>
       ${folio(7)}`;
   }
@@ -270,7 +270,7 @@ const Book = (() => {
   function fishPage(i) {
     const { sea, list, i: k, n } = FISH_LIST[i];
     return `
-      <h2 class="ptitle ptitle--small" style="border-color:${sea.color}">図鑑・<span style="color:${sea.color}">${sea.name}</span> <small>${k + 1} / ${n}</small></h2>
+      <h2 class="ptitle ptitle--small" style="border-color:${sea.color}">${_t("図鑑・")}<span style="color:${sea.color}">${sea.name}</span> <small>${k + 1} / ${n}</small></h2>
       ${list.map(fishCard).join("")}
       ${folio(FISH_FIRST + i)}`;
   }
@@ -285,21 +285,21 @@ const Book = (() => {
           <div class="card__text">
             <p class="card__no">No.${no}　<span style="color:${RARITY[f.rarity].color}">${stars(f.rarity)}</span></p>
             <h3>？？？</h3>
-            <p class="card__hint">${stats.seas.includes(f.sea) ? "まだ見つけていない" : "未開放の海にいる"}</p>
+            <p class="card__hint">${stats.seas.includes(f.sea) ? _t("まだ見つけていない") : _t("未開放の海にいる")}</p>
           </div>
         </article>`;
     }
     return `
-      <article class="card is-found" data-fish="${f.id}" tabindex="0" role="button" aria-label="${f.name}の詳細">
+      <article class="card is-found" data-fish="${f.id}" tabindex="0" role="button" aria-label="${_t("{fish}の詳細", { fish: f.name })}">
         <div class="card__art">${fishSVG(f)}</div>
         <div class="card__text">
           <p class="card__no">No.${no}　<span style="color:${RARITY[f.rarity].color}">${stars(f.rarity)}</span></p>
           <h3>${f.name}</h3>
           <dl>
-            <div><dt>獲得</dt><dd>${n} 匹</dd></div>
-            <div><dt>最大</dt><dd>${stats.best[f.id] || "—"} cm</dd></div>
+            <div><dt>${_t("獲得")}</dt><dd>${_t("{n} 匹", { n })}</dd></div>
+            <div><dt>${_t("最大")}</dt><dd>${stats.best[f.id] || "—"} cm</dd></div>
           </dl>
-          <p class="card__hint">クリックで詳細</p>
+          <p class="card__hint">${_t("クリックで詳細")}</p>
         </div>
       </article>`;
   }
@@ -307,7 +307,7 @@ const Book = (() => {
   function junkPage(i) {
     const list = junkData.slice(i * PER_PAGE, i * PER_PAGE + PER_PAGE);
     return `
-      <h2 class="ptitle ptitle--small">がらくた <small>${i + 1} / ${JUNK_PAGES}</small></h2>
+      <h2 class="ptitle ptitle--small">${_t("がらくた")} <small>${i + 1} / ${JUNK_PAGES}</small></h2>
       ${list.map((j) => {
         const n = stats.junk[j.id] || 0;
         return `
@@ -315,7 +315,7 @@ const Book = (() => {
             <div class="card__art ${n ? "" : "silhouette"}">${junkSVG(j.id)}</div>
             <div class="card__text">
               <h3>${n ? j.name : "？？？"}</h3>
-              ${n ? `<p class="card__note">${j.note}</p><dl><div><dt>回収</dt><dd>${n} 個</dd></div><div><dt>価値</dt><dd>${yen(j.value)}</dd></div></dl>` : `<p class="card__hint">ゲージが0になると……</p>`}
+              ${n ? `<p class="card__note">${j.note}</p><dl><div><dt>${_t("回収")}</dt><dd>${_t("{n} 個", { n })}</dd></div><div><dt>${_t("価値")}</dt><dd>${yen(j.value)}</dd></div></dl>` : `<p class="card__hint">${_t("ゲージが0になると……")}</p>`}
             </div>
           </article>`;
       }).join("")}
@@ -325,10 +325,10 @@ const Book = (() => {
   function storyTitle() {
     return `
       <div class="story-title">
-        <p class="story__kicker">おはなし</p>
+        <p class="story__kicker">${_t("おはなし")}</p>
         <div class="story-title__art">${storySVG("end")}</div>
-        <h2>おじいちゃんの水族館</h2>
-        <p>祖父をさがす、海の旅</p>
+        <h2>${_t("おじいちゃんの水族館")}</h2>
+        <p>${_t("祖父をさがす、海の旅")}</p>
       </div>
       ${folio(STORY_TITLE)}`;
   }
@@ -339,7 +339,7 @@ const Book = (() => {
     const ok = storyOpen(p, stats.seas, catches);
     const art = p.img ? `<img src="${p.img}" alt="">` : (ok && storyAnim(p.id)) || storySVG(p.id);
     return `
-      <p class="story__kicker">おはなし <span>${i + 1} / ${STORY.length}</span></p>
+      <p class="story__kicker">${_t("おはなし")} <span>${i + 1} / ${STORY.length}</span></p>
       <figure class="story${ok ? "" : " is-locked"}">
         <div class="story__art">${art}${ok ? "" : `<svg class="story__lock" viewBox="0 0 16 16" aria-hidden="true"><rect x="3" y="7" width="10" height="8" rx="1.5"/><path d="M5 7V5a3 3 0 0 1 6 0v2"/></svg>`}</div>
         <figcaption>${ok ? `<span class="haiku">${p.text.map((t) => `<span>${t}</span>`).join("")}</span>` : `<span class="story__hint">${storyHint(p)}</span>`}</figcaption>
@@ -351,9 +351,9 @@ const Book = (() => {
     const found = fishData.filter((f) => catches[f.id]).length;
     return `
       <div class="endpage">
-        <p class="endpage__big">${found === fishData.length ? "図鑑 完成！" : "つづく……"}</p>
-        <p>${found} / ${fishData.length} 種類を発見</p>
-        <p class="pnote">写真はアプリ内では読み込みません。<br>各魚の詳細から iNaturalist・Wikimedia Commons へ。</p>
+        <p class="endpage__big">${found === fishData.length ? _t("図鑑 完成！") : _t("つづく……")}</p>
+        <p>${_t("{n} / {all} 種類を発見", { n: found, all: fishData.length })}</p>
+        <p class="pnote">${_t("写真はアプリ内では読み込みません。<br>各魚の詳細から iNaturalist・Wikimedia Commons へ。")}</p>
       </div>
       ${folio(LAST)}`;
   }
@@ -371,7 +371,7 @@ const Book = (() => {
     book.querySelector("[data-flip='-1']").disabled = spread <= a;
     book.querySelector("[data-flip='1']").disabled = spread >= z;
     const closeBtn = book.querySelector(".book__nav [data-close]");
-    closeBtn.textContent = prologue ? (spread >= z ? "釣りに出かける →" : "スキップ") : "閉じる";
+    closeBtn.textContent = prologue ? (spread >= z ? _t("釣りに出かける →") : _t("スキップ")) : _t("閉じる");
     closeBtn.classList.toggle("is-go", prologue && spread >= z);
     // 見開きの右ページまでに始まる、いちばん後ろのしおりが「今」
     const tabs = [...book.querySelectorAll(".book__tabs button")];
@@ -493,15 +493,15 @@ const Book = (() => {
         </div>
       </div>
       <dl class="detail__list">
-        <div><dt>体長</dt><dd>${f.size[0]}〜${f.size[1]} cm（ゲーム内の目安）</dd></div>
-        <div><dt>分類</dt><dd>${f.taxonomy}</dd></div>
-        <div><dt>生息環境</dt><dd>${f.habitat}</dd></div>
-        <div><dt>分布</dt><dd>${f.distribution}</dd></div>
-        <div><dt>食性</dt><dd>${f.diet}</dd></div>
-        <div><dt>生態</dt><dd>${f.ecology}</dd></div>
-        <div><dt>収集情報</dt><dd>獲得 ${n} 匹 ／ 最大 ${stats.best[f.id] || "—"} cm ／ 基本価値 ${yen(f.value)}${stats.first[f.id] ? ` ／ 初めて釣った日 ${stats.first[f.id]}` : ""}</dd></div>
+        <div><dt>${_t("体長")}</dt><dd>${_t("{a}〜{b} cm（ゲーム内の目安）", { a: f.size[0], b: f.size[1] })}</dd></div>
+        <div><dt>${_t("分類")}</dt><dd>${f.taxonomy}</dd></div>
+        <div><dt>${_t("生息環境")}</dt><dd>${f.habitat}</dd></div>
+        <div><dt>${_t("分布")}</dt><dd>${f.distribution}</dd></div>
+        <div><dt>${_t("食性")}</dt><dd>${f.diet}</dd></div>
+        <div><dt>${_t("生態")}</dt><dd>${f.ecology}</dd></div>
+        <div><dt>${_t("収集情報")}</dt><dd>${_t("獲得 {n} 匹 ／ 最大 {max} cm ／ 基本価値 {p}", { n, max: stats.best[f.id] || "—", p: yen(f.value) })}${stats.first[f.id] ? _t(" ／ 初めて釣った日 {d}", { d: stats.first[f.id] }) : ""}</dd></div>
       </dl>
-      <p class="detail__refs"><span>参照資料・実写</span>
+      <p class="detail__refs"><span>${_t("参照資料・実写")}</span>
         ${f.links.map((l) => `<a href="${l.url}" target="_blank" rel="noopener noreferrer">${l.label}</a>`).join("")}
       </p>`;
     modal.hidden = false;

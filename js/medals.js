@@ -12,21 +12,21 @@ const Medals = (() => {
   }).length;
 
   const LIST = [
-    { id: "first", k: "釣", name: "はじめての一匹", desc: "魚を1匹釣る", goal: 1, c: "#2BA3AA", cur: () => stats.landed },
-    { id: "angler", k: "竿", name: "釣り名人", desc: "魚を100匹釣る", goal: 100, c: "#2BA3AA", cur: () => stats.landed },
-    { id: "perfect", k: "妙", name: "PERFECT の達人", desc: "1回の勝負で PERFECT を10回", goal: 10, c: "#FF7A59", cur: () => stats.bestPerfects },
+    { id: "first", k: "釣", name: _t("はじめての一匹"), desc: _t("魚を1匹釣る"), goal: 1, c: "#2BA3AA", cur: () => stats.landed },
+    { id: "angler", k: "竿", name: _t("釣り名人"), desc: _t("魚を100匹釣る"), goal: 100, c: "#2BA3AA", cur: () => stats.landed },
+    { id: "perfect", k: "妙", name: _t("PERFECT の達人"), desc: _t("1回の勝負で PERFECT を10回"), goal: 10, c: "#FF7A59", cur: () => stats.bestPerfects },
     ...SEAS.map((sea) => ({
-      id: "sea-" + sea.id, k: "海", name: `${sea.name}の図鑑`, desc: `${sea.name}の魚を全部釣る`, goal: seaFish(sea.id).length, c: sea.color,
+      id: "sea-" + sea.id, k: "海", name: _t("{sea}の図鑑", { sea: sea.name }), desc: _t("{sea}の魚を全部釣る", { sea: sea.name }), goal: seaFish(sea.id).length, c: sea.color,
       cur: () => seaFish(sea.id).filter((f) => catches[f.id]).length,
     })),
-    { id: "junk", k: "拾", name: "がらくた集め", desc: "がらくたを全種類ひろう", goal: junkData.length, c: "#8A7A5C", cur: () => junkData.filter((j) => stats.junk[j.id]).length },
-    { id: "full", k: "満", name: "満員の水槽", desc: "1つの水槽に魚を20匹", goal: 20, c: "#5FC3CB", cur: () => Math.max(...tanks().map((t) => fishIn(t).length)) },
-    { id: "tank2", k: "館", name: "水族館を広げる", desc: "水槽を2つにする", goal: 2, c: "#9A8BE0", cur: tankCount },
-    { id: "tank5", k: "館", name: "大水族館", desc: "水槽を5つにする", goal: 5, c: "#9A8BE0", cur: tankCount },
-    { id: "set", k: "揃", name: "そろった水槽", desc: "1つの水槽に、1つの海の魚を全部いれる", goal: 1, c: "#F5B82E", cur: () => Math.max(...tanks().map(setsIn)) },
-    { id: "looks", k: "見", name: "人気の魚", desc: "お客さんが めずらしい魚の前で30回立ちどまる", goal: 30, c: "#FF6F9E", cur: () => stats.looks || 0 },
-    { id: "gate", k: "円", name: "にぎわう水族館", desc: "入館料を合わせて100万円", goal: 1000000, c: "#2F9E6E", cur: () => stats.gateEarned || 0, yen: true },
-    { id: "oji", k: "祖", name: "おかえり", desc: "おじいちゃんを見つける", goal: 1, c: "#FF7A59", cur: () => catches.ojiichan || 0 },
+    { id: "junk", k: "拾", name: _t("がらくた集め"), desc: _t("がらくたを全種類ひろう"), goal: junkData.length, c: "#8A7A5C", cur: () => junkData.filter((j) => stats.junk[j.id]).length },
+    { id: "full", k: "満", name: _t("満員の水槽"), desc: _t("1つの水槽に魚を20匹"), goal: 20, c: "#5FC3CB", cur: () => Math.max(...tanks().map((t) => fishIn(t).length)) },
+    { id: "tank2", k: "館", name: _t("水族館を広げる"), desc: _t("水槽を2つにする"), goal: 2, c: "#9A8BE0", cur: tankCount },
+    { id: "tank5", k: "館", name: _t("大水族館"), desc: _t("水槽を5つにする"), goal: 5, c: "#9A8BE0", cur: tankCount },
+    { id: "set", k: "揃", name: _t("そろった水槽"), desc: _t("1つの水槽に、1つの海の魚を全部いれる"), goal: 1, c: "#F5B82E", cur: () => Math.max(...tanks().map(setsIn)) },
+    { id: "looks", k: "見", name: _t("人気の魚"), desc: _t("お客さんが めずらしい魚の前で30回立ちどまる"), goal: 30, c: "#FF6F9E", cur: () => stats.looks || 0 },
+    { id: "gate", k: "円", name: _t("にぎわう水族館"), desc: _t("入館料を合わせて100万円"), goal: 1000000, c: "#2F9E6E", cur: () => stats.gateEarned || 0, yen: true },
+    { id: "oji", k: "祖", name: _t("おかえり"), desc: _t("おじいちゃんを見つける"), goal: 1, c: "#FF7A59", cur: () => catches.ojiichan || 0 },
   ];
 
   const got = (m) => !!(stats.medals && stats.medals[m.id]);
@@ -50,10 +50,10 @@ const Medals = (() => {
   function page(i) {
     const list = LIST.slice(i * PER, i * PER + PER);
     const n = LIST.filter(got).length;
-    return `<h2 class="ptitle">メダル <small>${i ? "つづき" : `${n} / ${LIST.length}`}</small></h2>
+    return `<h2 class="ptitle">${_t("メダル")} <small>${i ? _t("つづき") : `${n} / ${LIST.length}`}</small></h2>
       <ul class="medals">${list.map((m) => {
         const on = got(m), p = progress(m);
-        const num = (v) => (m.yen ? (v >= 10000 ? "¥" + Math.floor(v / 10000).toLocaleString("ja-JP") + "万" : yen(v)) : v);
+        const num = (v) => (m.yen ? (v >= 10000 ? yenShort(v) : yen(v)) : v);
         const d = on ? new Date(stats.medals[m.id]) : null;
         return `<li class="medal${on ? " is-on" : ""}">${svg(m, on)}<div><b>${m.name}</b><small>${m.desc}</small>
           ${on ? `<em>${d.getFullYear()}.${d.getMonth() + 1}.${d.getDate()}</em>`
@@ -76,8 +76,8 @@ const Medals = (() => {
     const el = document.createElement("button");
     el.type = "button";
     el.className = "medal-toast";
-    el.setAttribute("aria-label", `メダル「${m.name}」を手に入れた。釣り手帳で見る`);
-    el.innerHTML = `${svg(m, true)}<span><small>メダルを手に入れた！</small><b>${m.name}</b></span>`;
+    el.setAttribute("aria-label", _t("メダル「{m}」を手に入れた。釣り手帳で見る", { m: m.name }));
+    el.innerHTML = `${svg(m, true)}<span><small>${_t("メダルを手に入れた！")}</small><b>${m.name}</b></span>`;
     el.addEventListener("click", () => {
       el.remove();
       if (typeof Book !== "undefined" && !(typeof Game !== "undefined" && Game.playing)) Book.show("tuto", MEDAL_PAGE);

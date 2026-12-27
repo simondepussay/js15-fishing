@@ -2937,6 +2937,7 @@ body.ob-cast #fishBtn, body.ob-aqua #aquaBtn { animation: ob-pulse 1.4s ease-out
 .goal__bar i { display: block; height: 100%; border-radius: 6px; transition: width .6s; }
 .goal__s { font-size: 11px; color: #5B6B7A; }
 body.is-playing .goal, body.aqua-open .goal, body.is-playing .guide, body.aqua-open .guide { display: none; }
+body:has(#result:not([hidden])) .goal { display: none; }
 @media (max-width: 760px) {
   .goal { top: 128px; left: 10px; width: 170px; padding: 7px 10px; }
   .guide { left: 8px; bottom: 112px; }
@@ -2952,3 +2953,13 @@ body.is-playing .goal, body.aqua-open .goal, body.is-playing .guide, body.aqua-o
 .aqua-tip b { display: block; }
 .aqua-tip span { font-size: 12px; color: #36506E; }
 @keyframes tip-in { from { opacity: 0; transform: translate(-50%, -14px) scale(.9); } }
+
+/* ことばの切りかえ（ログインメニューの下） */
+.login__lang { display: flex; align-items: center; gap: 8px; font-weight: 700; color: #1E3A5F; }
+.login__lang svg { width: 20px; height: 20px; fill: none; stroke: #2BA3AA; stroke-width: 1.8; flex: none; }
+.login__lang select { flex: 1; font: inherit; font-weight: 700; color: #1E3A5F; padding: 8px 10px; border-radius: 12px; border: 2px solid #CDEDEF; background: #F2FBFB; cursor: pointer; }
+.login__lang select:focus-visible { outline: 3px solid #2BA3AA; outline-offset: 2px; }
+
+/* ほかのことば：見出しが長いので、詳細の左の列と しおりを少し変える */
+html:not([lang="ja"]) .detail__list div { grid-template-columns: 118px 1fr; }
+html:not([lang="ja"]) .book__tabs button { letter-spacing: .04em; font-size: 13px; }

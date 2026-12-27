@@ -25,7 +25,7 @@ const Game = (() => {
   const easyTag = document.createElement("p");
   easyTag.className = "easy-tag";
   easyTag.hidden = true;
-  easyTag.textContent = "はじめての釣り：やさしいモード";
+  easyTag.textContent = _t("はじめての釣り：やさしいモード");
   document.body.appendChild(easyTag);
   const EASY_CATCHES = 3; // 最初の3匹は、ゲージが高めから始まり、ゆっくり下がる
 
@@ -92,10 +92,10 @@ const Game = (() => {
     target.hidden = false;
     gauge.hidden = true;
     combo.hidden = true;
-    setHint(touch ? "円の中に指を置いて追いかけよう" : "円の中にカーソルを入れて追いかけよう");
+    setHint(touch ? _t("円の中に指を置いて追いかけよう") : _t("円の中にカーソルを入れて追いかけよう"));
     if (s.sea === "ryugu") {
       const r = SEA_RULE[s.mode];
-      popup(r ? r.name : "おだやか", innerWidth / 2, innerHeight * 0.3, "mode", r ? "ほかの海のしかけ" : "しかけなし");
+      popup(r ? r.name : _t("おだやか"), innerWidth / 2, innerHeight * 0.3, "mode", r ? _t("ほかの海のしかけ") : _t("しかけなし"));
     }
     requestAnimationFrame(loop);
   }
@@ -160,8 +160,8 @@ const Game = (() => {
     gauge.hidden = false;
     combo.hidden = false;
     updateCombo();
-    popup("アタリ！", s.x, s.y - s.r - 20, "bite");
-    setHint(touch ? "中の円がいっぱいになった瞬間に、円をタップ！" : "中の円がいっぱいになった瞬間に、円をクリック！");
+    popup(_t("アタリ！"), s.x, s.y - s.r - 20, "bite");
+    setHint(touch ? _t("中の円がいっぱいになった瞬間に、円をタップ！") : _t("中の円がいっぱいになった瞬間に、円をクリック！"));
     Gimmick.bite();
   }
 
@@ -174,7 +174,7 @@ const Game = (() => {
     target.classList.toggle("is-full", f >= 1);
 
     if (s.cycle > T + LATE_WINDOW) {
-      judge(null, "おそい");
+      judge(null, _t("おそい"));
       if (!s) return;
       s.cycle = 0;
     }
@@ -194,11 +194,11 @@ const Game = (() => {
     if (Gimmick.press(e.clientX, e.clientY)) return; // 珊瑚の海：影の泡をクリックした
     const T = s.period * (1 - 0.15 * s.gauge);
     if (!inside(e.clientX, e.clientY)) {
-      judge(null, "はずれ", e.clientX, e.clientY);
+      judge(null, _t("はずれ"), e.clientX, e.clientY);
     } else {
       const err = s.cycle - T; // マイナス：はやい / プラス：おそい
       const grade = GRADES.find((g) => Math.abs(err) <= g.max);
-      judge(grade || null, err < 0 ? "はやい" : "おそい", e.clientX, e.clientY, err);
+      judge(grade || null, err < 0 ? _t("はやい") : _t("おそい"), e.clientX, e.clientY, err);
     }
     if (!s) return;
     s.taps++;
@@ -246,11 +246,11 @@ const Game = (() => {
 
   function updateCombo() {
     combo.querySelector(".combo__count").textContent = s.perfects;
-    combo.querySelector(".combo__streak").textContent = s.streak > 1 ? `${s.streak} 連続` : "";
+    combo.querySelector(".combo__streak").textContent = s.streak > 1 ? _t("{n} 連続", { n: s.streak }) : "";
     const luck = stats.luck || 0;
-    const extra = [s.rareBonus ? "潮流 +20" : "", luck ? `泡 +${Math.round(luck * 100)}` : ""].filter(Boolean).join("・");
+    const extra = [s.rareBonus ? _t("潮流 +20") : "", luck ? _t("泡 +{n}", { n: Math.round(luck * 100) }) : ""].filter(Boolean).join(_t("・"));
     combo.querySelector(".combo__chance").textContent =
-      `レア以上の確率 ${Math.round(Math.min(1, rareChance(s.perfects) + s.rareBonus + luck) * 100)}%${extra ? `（${extra}）` : ""}`;
+      _t("レア以上の確率 {n}%", { n: Math.round(Math.min(1, rareChance(s.perfects) + s.rareBonus + luck) * 100) }) + (extra ? _t("（{x}）", { x: extra }) : "");
   }
 
   function end(result) {
@@ -264,7 +264,7 @@ const Game = (() => {
     target.className = "target";
     world.classList.remove("tension", "jolt");
     world.classList.add(win ? "landed" : "lost");
-    popup(win ? "釣れた！" : escape ? "見つかった…" : "逃げられた…", done.x, done.y, win ? "win" : "lose");
+    popup(win ? _t("釣れた！") : escape ? _t("見つかった…") : _t("逃げられた…"), done.x, done.y, win ? "win" : "lose");
     setHint("");
     stats.perfects += done.perfects;
     stats.bestPerfects = Math.max(stats.bestPerfects, done.perfects);
@@ -432,7 +432,7 @@ const Game = (() => {
         g.shadows.push({ node, a: (i / n) * Math.PI * 2, sp: rand(0.9, 1.5) * (i % 2 ? -1 : 1), d: rand(1.55, 1.95), x: 0, y: 0 });
       }
       document.getElementById("gauge").classList.add("is-capped");
-      setHint("影の泡をクリックして追いはらおう！ それまでゲージは 50% まで");
+      setHint(_t("影の泡をクリックして追いはらおう！ それまでゲージは 50% まで"));
     }
     function sango(dt) {
       g.shadows.forEach((h) => {
@@ -456,10 +456,10 @@ const Game = (() => {
       g.shadows = g.shadows.filter((o) => o !== h);
       h.node.classList.add("is-pop");
       setTimeout(() => h.node.remove(), 450);
-      popup("ぱちん！", x, y - 26, "pop", g.shadows.length ? `あと ${g.shadows.length}` : "ゲージの上限が もどった！");
+      popup(_t("ぱちん！"), x, y - 26, "pop", g.shadows.length ? _t("あと {n}", { n: g.shadows.length }) : _t("ゲージの上限が もどった！"));
       if (!g.shadows.length) {
         document.getElementById("gauge").classList.remove("is-capped");
-        setHint(touch ? "中の円がいっぱいになった瞬間に、円をタップ！" : "中の円がいっぱいになった瞬間に、円をクリック！");
+        setHint(touch ? _t("中の円がいっぱいになった瞬間に、円をタップ！") : _t("中の円がいっぱいになった瞬間に、円をクリック！"));
       }
       return true;
     }
@@ -500,7 +500,7 @@ const Game = (() => {
         m.node = el("umibozu", UMI_SVG);
         m.eyes = m.node.querySelectorAll(".umibozu__eye");
         m.k = 0; m.rest = 1.2; m.closes = 0; m.up = 0;
-        setHint("海坊主だ！ 目が開ききる前に、目をタップ！");
+        setHint(_t("海坊主だ！ 目が開ききる前に、目をタップ！"));
       }
       m.up = Math.min(1, m.up + dt / 1.6);
       m.node.style.setProperty("--up", m.up.toFixed(3));
@@ -528,16 +528,16 @@ const Game = (() => {
       m.k = 0; m.rest = 0.9; m.closes++;
       m.node.style.setProperty("--eye", 0);
       m.node.classList.remove("is-wide");
-      popup("ぴしゃっ", x, y - 24, "pop", m.closes >= UMI_CLOSES ? "海坊主は しずんでいった" : "目を閉じた");
+      popup(_t("ぴしゃっ"), x, y - 24, "pop", m.closes >= UMI_CLOSES ? _t("海坊主は しずんでいった") : _t("目を閉じた"));
       m.node.classList.remove("is-shut"); void m.node.offsetWidth; m.node.classList.add("is-shut");
       if (m.closes >= UMI_CLOSES) {
         m.leave = 0;
         const all = fishData.filter((f) => f.sea === "ryugu" && !f.grandpa).every((f) => catches[f.id]);
         if (all && !catches.ojiichan && Math.random() < GRANDPA_CHANCE) { // おじいちゃんは一度だけ
           fishingPool = fishData.filter((f) => f.grandpa); // 釣れるのはおじいちゃん
-          popup("……！", x, y - 70, "mode", "海坊主のうしろに、だれかいる");
+          popup("……！", x, y - 70, "mode", _t("海坊主のうしろに、だれかいる"));
         }
-        setHint(touch ? "中の円がいっぱいになった瞬間に、円をタップ！" : "中の円がいっぱいになった瞬間に、円をクリック！");
+        setHint(touch ? _t("中の円がいっぱいになった瞬間に、円をタップ！") : _t("中の円がいっぱいになった瞬間に、円をクリック！"));
       }
       return true;
     }

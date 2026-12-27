@@ -263,7 +263,7 @@ const CX = (() => {
       <!--oj-down--><g class="oj-down"><path d="M146 66 q12 12 10 30" stroke="url(#${u}a)" stroke-width="11" stroke-linecap="round" fill="none"/><circle cx="156" cy="98" r="6" fill="url(#${u}b)"/></g><!--/oj-down-->
       <!--oj-up--><g class="oj-up"><g ${A("wave", 146, 66, 0.7)}><path d="M146 66 q16 -6 20 -24" stroke="url(#${u}a)" stroke-width="11" stroke-linecap="round" fill="none"/><circle cx="167" cy="38" r="6.5" fill="url(#${u}b)"/>
         <g class="oj-rod"><path d="M164 42 L214 2" stroke="#8B5A33" stroke-width="3.5" stroke-linecap="round"/><path d="M214 2 q8 40 0 92" stroke="#fff" stroke-width="1.2" fill="none" opacity=".8"/><circle cx="214" cy="96" r="3.5" fill="#E8412E"/></g></g></g><!--/oj-up-->
-      <g class="oj-bag"><path d="M70 84 q-6 -16 6 -18 h10 q12 2 6 18z" fill="#E9D7A0" stroke="#B89A5A" stroke-width="2"/><text x="72" y="82" font-size="8" font-weight="800" fill="#8B5A33">えさ</text></g>
+      <g class="oj-bag"><path d="M70 84 q-6 -16 6 -18 h10 q12 2 6 18z" fill="#E9D7A0" stroke="#B89A5A" stroke-width="2"/><text x="72" y="82" font-size="8" font-weight="800" fill="#8B5A33">${_t("えさ")}</text></g>
       <circle cx="119" cy="38" r="24" fill="url(#${u}b)"/>
       <path d="M95 40 q-5 -10 1 -18 q3 8 6 14z M143 40 q5 -10 -1 -18 q-3 8 -6 14z" fill="#E9EEF2"/>
       <ellipse cx="111" cy="22" rx="8" ry="3.5" fill="#fff" opacity=".45" transform="rotate(-18 111 22)"/>
@@ -618,8 +618,8 @@ function yen(n) {
 // info: { size, value, junk, perfects }（ミニゲームの結果。なくてもよい）
 // 釣る前に持っていた数：「はじめて！」か「中2・大1」
 function hadText(had) {
-  const t = had.map((n, i) => (n ? SIZES[i].name + n : "")).filter(Boolean).join("・");
-  return t || `<span class="result__new">はじめて！</span>`;
+  const t = had.map((n, i) => (n ? _t("{s}{n}", { s: SIZES[i].name, n }) : "")).filter(Boolean).join(_t("・"));
+  return t || `<span class="result__new">${_t("はじめて！")}</span>`;
 }
 
 function renderResult(fish, count, info = {}) {
@@ -634,21 +634,21 @@ function renderResult(fish, count, info = {}) {
   const sc = info.sizeClass;
   box.className = "result" + (junk ? " result--junk" : " result--" + fish.rarity.toLowerCase()) + (sc === 4 ? " result--nushi" : "");
   box.innerHTML = `
-    ${info.firstEver ? `<p class="result__first">はじめての一匹！</p>` : `<p class="result__kicker">${junk ? "…………がらくた" : rar.label + "　" + stars(fish.rarity)}</p>`}
-    ${sc != null ? `<p class="size-tag size-tag--${sc}">${sc === 4 ? "ヌシ！ とても大きい！" : SIZES[sc].name + "サイズ"}</p>` : ""}
-    <div class="result__art">${junk ? junkSVG(fish.id) : fishSVG(fish)}${info.firstEver ? `<span class="result__stamp">図鑑<br>No.${fish.no}</span>` : ""}</div>
+    ${info.firstEver ? `<p class="result__first">${_t("はじめての一匹！")}</p>` : `<p class="result__kicker">${junk ? _t("…………がらくた") : rar.label + "　" + stars(fish.rarity)}</p>`}
+    ${sc != null ? `<p class="size-tag size-tag--${sc}">${sc === 4 ? _t("ヌシ！ とても大きい！") : _t("{s}サイズ", { s: SIZES[sc].name })}</p>` : ""}
+    <div class="result__art">${junk ? junkSVG(fish.id) : fishSVG(fish)}${info.firstEver ? `<span class="result__stamp">${_t("図鑑")}<br>No.${fish.no}</span>` : ""}</div>
     <h2 class="result__name">${fish.name}</h2>
     ${junk ? `<p class="result__note">${fish.note}</p>` : `<p class="result__latin">${fish.latin}</p>`}
     <dl class="result__data">
-      ${info.size ? `<div><dt>サイズ</dt><dd>${info.size} cm${sc != null ? `<small>（${SIZES[sc].name}）</small>` : ""}</dd></div>` : ""}
-      ${info.value != null ? `<div><dt>価値</dt><dd>${yen(info.value)}</dd></div>` : ""}
-      ${info.had ? `<div><dt>持っている</dt><dd>${hadText(info.had)}</dd></div>` : `<div><dt>獲得数</dt><dd>${count} ${junk ? "個" : "匹"}</dd></div>`}
+      ${info.size ? `<div><dt>${_t("サイズ")}</dt><dd>${info.size} cm${sc != null ? `<small>${_t("（{x}）", { x: SIZES[sc].name })}</small>` : ""}</dd></div>` : ""}
+      ${info.value != null ? `<div><dt>${_t("価値")}</dt><dd>${yen(info.value)}</dd></div>` : ""}
+      ${info.had ? `<div><dt>${_t("持っている")}</dt><dd>${hadText(info.had)}</dd></div>` : `<div><dt>${_t("獲得数")}</dt><dd>${junk ? _t("{n} 個", { n: count }) : _t("{n} 匹", { n: count })}</dd></div>`}
       ${info.perfects != null ? `<div><dt>PERFECT</dt><dd>${info.perfects}</dd></div>` : ""}
     </dl>
     <div class="result__btns">
-      ${info.toAqua && !junk ? `<button type="button" class="btn btn--aqua" data-to-aqua="${fish.id}:${sc}">水槽に入れる</button>` : ""}
-      ${info.toAqua && !junk ? "" : `<button type="button" class="btn" data-action="again">もう一度釣る</button>`}
-      ${sc != null && !junk && !fish.grandpa ? `<button type="button" class="btn btn--sell" data-sell-now="${fish.id}:${sc}">売る ${yen(sellPrice(fish.id, sc))}</button>` : ""}
+      ${info.toAqua && !junk ? `<button type="button" class="btn btn--aqua" data-to-aqua="${fish.id}:${sc}">${_t("水槽に入れる")}</button>` : ""}
+      ${info.toAqua && !junk ? "" : `<button type="button" class="btn" data-action="again">${_t("もう一度釣る")}</button>`}
+      ${sc != null && !junk && !fish.grandpa ? `<button type="button" class="btn btn--sell" data-sell-now="${fish.id}:${sc}">${_t("売る {p}", { p: yen(sellPrice(fish.id, sc)) })}</button>` : ""}
     </div>`;
   box.hidden = false;
 }
@@ -827,7 +827,7 @@ function renderSeas(stats) {
     const can = !open && !missing.length && money >= sea.price;
     el.className = `sea${current ? " is-current" : ""}${open ? "" : " is-locked"}${can ? " is-buyable" : ""}`;
     el.setAttribute("aria-pressed", current);
-    el.title = `${sea.name}（${sea.sub}）${open ? "" : missing.length ? `：前の海の魚をあと ${missing.length} 種類` : "：" + yen(sea.price) + "で開放"}`;
+    el.title = sea.name + _t("（{x}）", { x: sea.sub }) + (open ? "" : missing.length ? _t("：前の海の魚をあと {n} 種類", { n: missing.length }) : _t("：{p}で開放", { p: yen(sea.price) }));
     el.innerHTML = `<i></i><span>${sea.name}</span>${current ? `<svg class="sea__chev" viewBox="0 0 16 16" aria-hidden="true"><path d="M6 4l4 4-4 4"/></svg>` : ""}${open ? "" : `<small><svg viewBox="0 0 16 16" aria-hidden="true"><rect x="3" y="7" width="10" height="8" rx="1.5"/><path d="M5 7V5a3 3 0 0 1 6 0v2"/></svg><b class="p-long">${yen(sea.price)}</b><b class="p-short">${yenShort(sea.price)}</b></small>`}`;
   });
   document.getElementById("money").textContent = yen(money);
@@ -845,6 +845,7 @@ document.addEventListener("pointerdown", (e) => {
 
 // 短い値段（スマホの上のバー用）：20000 → ¥2万
 function yenShort(n) {
+  if (I18N.lang !== "ja" && n >= 10000) return "¥" + new Intl.NumberFormat(I18N.lang, { notation: "compact", maximumFractionDigits: 1 }).format(n);
   if (n >= 100000000) return "¥" + (n / 100000000).toLocaleString("ja-JP") + "億";
   return n >= 10000 ? "¥" + (n / 10000).toLocaleString("ja-JP") + "万" : yen(n);
 }
@@ -868,7 +869,7 @@ function ask(o) {
           ${o.text ? `<p class="ask__text">${o.text}</p>` : ""}
           ${o.domes ? `<ul class="ask__domes">${o.domes.map((d, i) => `<li style="--i:${i}"><b>${d.big}</b><span>${d.label}</span></li>`).join("")}</ul>` : ""}
           <div class="ask__btns">
-            <button type="button" class="ask__no" data-ans="0">${o.cancel || (o.ok ? "やめる" : "閉じる")}</button>
+            <button type="button" class="ask__no" data-ans="0">${o.cancel || (o.ok ? _t("やめる") : _t("閉じる"))}</button>
             ${o.ok ? `<button type="button" class="ask__yes" data-ans="1">${o.ok}</button>` : ""}
           </div>
         </div>
@@ -895,19 +896,19 @@ function ask(o) {
 
 // 新しい海の紹介
 const SEA_INTRO = {
-  kuroshio: "あたたかい黒潮が流れる外洋へ。速く泳ぐ回遊魚や、見上げるほどの大物が待っている。",
-  sango: "色とりどりのサンゴ礁へ。南の海の、あざやかな魚たちに出会える。",
-  shinkai: "光のとどかない海の底へ。だれも見たことのない、ふしぎな魚たちが眠っている…",
-  ryugu: "昔話に出てくる、竜宮城の海へ。伝説の生きものたちと、ずっと会いたかっただれかが待っている。",
+  kuroshio: _t("あたたかい黒潮が流れる外洋へ。速く泳ぐ回遊魚や、見上げるほどの大物が待っている。"),
+  sango: _t("色とりどりのサンゴ礁へ。南の海の、あざやかな魚たちに出会える。"),
+  shinkai: _t("光のとどかない海の底へ。だれも見たことのない、ふしぎな魚たちが眠っている…"),
+  ryugu: _t("昔話に出てくる、竜宮城の海へ。伝説の生きものたちと、ずっと会いたかっただれかが待っている。"),
 };
 
 // 海ごとのしかけ（ミニゲーム）。図鑑・遊び方でも使う
 const SEA_RULE = {
-  port: { name: "引き波", text: "ときどき船が通り、波の輪が円を横に押す。" },
-  kuroshio: { name: "潮流", text: "ときどき潮流が起き、その回は最後まで円がとても速くなる。そのかわりレア以上 +20%。" },
-  sango: { name: "影の泡", text: "アタリのあと、影の泡が円のまわりを回る。全部クリックするまでゲージは 50% まで。" },
-  shinkai: { name: "まっくら", text: "見えるのはカーソルのまわりだけ。アンコウの光にまどわされないで。" },
-  ryugu: { name: "海坊主", text: "ほかの海のしかけが出ることも。海坊主が目を開ききる前に、目をタップ！見つかると魚が逃げる。" },
+  port: { name: _t("引き波"), text: _t("ときどき船が通り、波の輪が円を横に押す。") },
+  kuroshio: { name: _t("潮流"), text: _t("ときどき潮流が起き、その回は最後まで円がとても速くなる。そのかわりレア以上 +20%。") },
+  sango: { name: _t("影の泡"), text: _t("アタリのあと、影の泡が円のまわりを回る。全部クリックするまでゲージは 50% まで。") },
+  shinkai: { name: _t("まっくら"), text: _t("見えるのはカーソルのまわりだけ。アンコウの光にまどわされないで。") },
+  ryugu: { name: _t("海坊主"), text: _t("ほかの海のしかけが出ることも。海坊主が目を開ききる前に、目をタップ！見つかると魚が逃げる。") },
 };
 
 function seaAsk(sea, money) {
@@ -923,15 +924,15 @@ function seaAsk(sea, money) {
   return ask({
     art,
     color: sea.color,
-    kicker: "新しい海",
+    kicker: _t("新しい海"),
     title: `${sea.name}<small>${sea.sub}</small>`,
-    text: (SEA_INTRO[sea.id] || "") + (SEA_RULE[sea.id] ? `<span class="ask__rule"><b>この海のしかけ：${SEA_RULE[sea.id].name}</b>${SEA_RULE[sea.id].text}</span>` : ""),
+    text: (SEA_INTRO[sea.id] || "") + (SEA_RULE[sea.id] ? `<span class="ask__rule"><b>${_t("この海のしかけ：{x}", { x: SEA_RULE[sea.id].name })}</b>${SEA_RULE[sea.id].text}</span>` : ""),
     domes: [
-      { big: `${fish.length}<small>種</small>`, label: "まだ見ぬ魚" },
-      { big: `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 15l7-7 7 7"/><path d="M5 21l7-7 7 7" opacity=".55"/></svg>`, label: "魚の値打ち" },
+      { big: `${fish.length}<small>${_t("種")}</small>`, label: _t("まだ見ぬ魚") },
+      { big: `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 15l7-7 7 7"/><path d="M5 21l7-7 7 7" opacity=".55"/></svg>`, label: _t("魚の値打ち") },
     ],
-    ok: short > 0 || missing.length ? null : `${yen(sea.price)} で開放する`,
-    cancel: missing.length ? `${SEAS[SEAS.indexOf(sea) - 1].name}の魚を、あと ${missing.length} 種類釣ろう！`
-      : short > 0 ? `あと ${yen(short)}。もっと釣ろう！` : "あとで",
+    ok: short > 0 || missing.length ? null : _t("{p} で開放する", { p: yen(sea.price) }),
+    cancel: missing.length ? _t("{sea}の魚を、あと {n} 種類釣ろう！", { sea: SEAS[SEAS.indexOf(sea) - 1].name, n: missing.length })
+      : short > 0 ? _t("あと {p}。もっと釣ろう！", { p: yen(short) }) : _t("あとで"),
   });
 }

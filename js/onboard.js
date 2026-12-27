@@ -15,7 +15,7 @@ const Onboard = (() => {
   const turtle = fishData.find((f) => f.id === "otohimegame");
   guide.innerHTML = `
     <div class="guide__turtle">${turtle ? fishSVG(turtle) : ""}</div>
-    <p class="guide__say"><b>おじいちゃんを さがしに行こう！</b><span>まずは 一匹 釣ってみよう</span></p>`;
+    <p class="guide__say"><b>${_t("おじいちゃんを さがしに行こう！")}</b><span>${_t("まずは 一匹 釣ってみよう")}</span></p>`;
   body.appendChild(guide);
 
   // つぎの目標
@@ -75,15 +75,15 @@ const Onboard = (() => {
     if (stats.onboard !== "aqua") return;
     // 1匹目を売ってしまった：水槽はからっぽ。つぎの魚を入れてもらう（案内はつづける）
     if (!(stats.aquaFish || []).length) {
-      if (!emptyTold) { emptyTold = true; setTimeout(() => aquaTip("釣った魚は ここに かざれるよ", "つぎの一匹は「水槽に入れる」をタップしよう"), 900); }
+      if (!emptyTold) { emptyTold = true; setTimeout(() => aquaTip(_t("釣った魚は ここに かざれるよ"), _t("つぎの一匹は「水槽に入れる」をタップしよう")), 900); }
       return;
     }
     stats.onboard = "done";
     paint();
     save();
     // 水族館のなかでは下のお知らせが見えないので、亀の吹き出しで
-    setTimeout(() => aquaTip("お客さんが来たよ！", "魚がいると、入館料がたまっていくよ"), 900);
-    setTimeout(() => aquaTip("水槽をタップして 中をのぞこう", "えさやりと 入館料の がま口は 中にあるよ"), 7500);
+    setTimeout(() => aquaTip(_t("お客さんが来たよ！"), _t("魚がいると、入館料がたまっていくよ")), 900);
+    setTimeout(() => aquaTip(_t("水槽をタップして 中をのぞこう"), _t("えさやりと 入館料の がま口は 中にあるよ")), 7500);
   }
 
   function aquaTip(title, sub) {
@@ -106,13 +106,13 @@ const Onboard = (() => {
     const have = list.filter((f) => catches[f.id]).length;
     const next = SEAS[SEAS.indexOf(sea) + 1];
     if (have < list.length) {
-      return `<p class="goal__k">つぎの目標</p><p class="goal__t">${sea.name}の魚を ${list.length}種 釣ろう</p>
+      return `<p class="goal__k">${_t("つぎの目標")}</p><p class="goal__t">${_t("{sea}の魚を {n}種 釣ろう", { sea: sea.name, n: list.length })}</p>
         <div class="goal__bar"><i style="width:${(have / list.length) * 100}%;background:${sea.color}"></i></div>
         <p class="goal__s">${have} / ${list.length}${next ? `　→ ${next.name}` : ""}</p>`;
     }
     if (next) {
       const m = Math.max(0, money());
-      return `<p class="goal__k">つぎの目標</p><p class="goal__t">${next.name}を開放しよう</p>
+      return `<p class="goal__k">${_t("つぎの目標")}</p><p class="goal__t">${_t("{sea}を開放しよう", { sea: next.name })}</p>
         <div class="goal__bar"><i style="width:${Math.min(100, (m / next.price) * 100)}%;background:${next.color}"></i></div>
         <p class="goal__s">${yen(Math.min(m, next.price))} / ${yen(next.price)}</p>`;
     }

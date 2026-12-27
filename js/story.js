@@ -40,10 +40,10 @@ function storyOpen(p, seas, catches = {}) {
 }
 // まだ読めないページのヒント（おじいちゃんの名前は出さない）
 function storyHint(p) {
-  if (p.need === "fish:otohimegame") return "伝説の亀を釣ると読めます";
-  if (p.need === "fish:ojiichan") return "竜宮の海で、だれかを見つけると読めます";
+  if (p.need === "fish:otohimegame") return _t("伝説の亀を釣ると読めます");
+  if (p.need === "fish:ojiichan") return _t("竜宮の海で、だれかを見つけると読めます");
   const sea = SEAS.find((s) => s.id === p.need);
-  return `${sea ? sea.name : ""}を開放すると読めます`;
+  return _t("{sea}を開放すると読めます", { sea: sea ? sea.name : "" });
 }
 
 // ---------- 仮の絵（400×300） ----------

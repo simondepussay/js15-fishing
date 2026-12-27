@@ -76,7 +76,7 @@ const Luck = (() => {
     const el = document.createElement("div");
     el.className = "luck__tag" + (poor ? " is-poor" : "");
     el.style.setProperty("--c", k.color);
-    el.innerHTML = `${poor ? "お金が足りない" : `レア +${k.pts}`}<b>${yen(luckPrice(k))}</b>`;
+    el.innerHTML = `${poor ? _t("お金が足りない") : _t("レア +{n}", { n: k.pts })}<b>${yen(luckPrice(k))}</b>`;
     document.body.appendChild(el);
     tag = { el, owner: b, raf: 0 };
     const follow = () => {
@@ -97,14 +97,14 @@ const Luck = (() => {
 
   function pop(b, k) {
     const price = luckPrice(k);
-    if (money() < price) { showTag(b, k, true); showNotice(`お金が足りない……（${yen(price)}）`); return; }
+    if (money() < price) { showTag(b, k, true); showNotice(_t("お金が足りない……（{p}）", { p: yen(price) })); return; }
     hideTag();
     stats.spent += price;
     stats.luck = Math.round(((stats.luck || 0) + k.pts / 100) * 100) / 100;
     b.classList.add("is-popped"); // このひとまわりの間は消えたまま
     flash(b, k.color);
     priceDrop(price);
-    showNotice(`泡を割った！ 次の1匹はレア以上 +${Math.round(stats.luck * 100)}`);
+    showNotice(_t("泡を割った！ 次の1匹はレア以上 +{n}", { n: Math.round(stats.luck * 100) }));
     render();
     renderCollection(catches, openDetail);
     save();
@@ -136,10 +136,10 @@ const Luck = (() => {
     const btn = document.getElementById("fishBtn");
     let t = btn.querySelector(".luck-stock");
     const n = Math.round((stats.luck || 0) * 100);
-    if (!n) { t?.remove(); btn.setAttribute("aria-label", "釣りをする"); return; }
+    if (!n) { t?.remove(); btn.setAttribute("aria-label", _t("釣りをする")); return; }
     if (!t) { t = document.createElement("span"); t.className = "luck-stock"; btn.appendChild(t); }
     t.textContent = `+${n}`;
-    btn.setAttribute("aria-label", `釣りをする（レア以上 +${n}）`);
+    btn.setAttribute("aria-label", _t("釣りをする（レア以上 +{n}）", { n }));
   }
 
   document.querySelectorAll("#world > .awa").forEach(build);
