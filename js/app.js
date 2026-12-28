@@ -28,6 +28,7 @@ function newStats() {
     onboard: null,  // はじめての案内："story" → "cast" → "aqua" → "done"（null = まだ決めていない）
     bag: {},        // 持っている魚：id → サイズ段階ごとの [匹数, 釣ったときの値段の合計]
     sold: 0,        // 魚を売って得たお金
+    playSec: 0,     // 遊んだ時間（秒）。画面が見えていて、2分以内にさわったときだけ数える
     bestCatch: null, // いちばんの大物 { id, size, s, value }
     nickname: "",   // ニックネーム（釣り免許証）
     licenseNo: "",
@@ -304,6 +305,19 @@ function storeLocal(data) {
   const st = Object.assign({}, data.stats);
   IDENTITY.forEach((k) => delete st[k]);
   localStorage.setItem(SAVE_KEY, JSON.stringify(Object.assign({}, data, { stats: st })));
+}
+
+// 遊んだ時間：10秒ごとに数える。ほかのタブ・アプリにいるときや、2分さわっていないときは数えない
+let lastTouch = Date.now(), playPending = 0;
+["pointerdown", "keydown", "wheel", "touchstart"].forEach((ev) => addEventListener(ev, () => { lastTouch = Date.now(); }, { passive: true, capture: true }));
+setInterval(() => {
+  if (document.visibilityState !== "visible" || Date.now() - lastTouch > 120000) return;
+  stats.playSec = (stats.playSec || 0) + 10;
+  if ((playPending += 10) >= 60) { playPending = 0; save(); }
+}, 10000);
+function playTimeText(sec) {
+  const m = Math.floor((sec || 0) / 60), h = Math.floor(m / 60);
+  return h ? _t("{h} 時間 {m} 分", { h, m: m % 60 }) : _t("{m} 分", { m });
 }
 
 function save() {

@@ -19,7 +19,7 @@
 // ブラウザ（window.Sync）とサーバー（require）の両方で使う。
 
 (function (root) {
-  const COUNTERS = ["totalValue", "catchCut", "fights", "landed", "perfects", "spent", "sold", "gateEarned", "dead"];
+  const COUNTERS = ["totalValue", "catchCut", "fights", "landed", "perfects", "spent", "sold", "gateEarned", "dead", "playSec"];
   const BAD = ["__proto__", "prototype", "constructor"];
   const BAG_SIZES = 5;
 

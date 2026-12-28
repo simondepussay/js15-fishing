@@ -37,6 +37,7 @@ const License = (() => {
             <div><dt>${_t("免許番号")}</dt><dd>${stats.licenseNo}</dd></div>
             <div><dt>${_t("交付")}</dt><dd>${stats.licenseDate.replace(/-/g, ".")}</dd></div>
             <div><dt>${_t("釣った魚")}</dt><dd>${_t("{n} 匹（図鑑 {f} / {all}）", { n: total, f: found, all: fishData.length })}</dd></div>
+            <div><dt>${_t("遊んだ時間")}</dt><dd>${playTimeText(stats.playSec)}</dd></div>
             <div class="license__money"><dt>${_t("稼いだお金")}</dt><dd>${yen(stats.totalValue + stats.sold + stats.gateEarned)}</dd></div>
             <div class="license__best"><dt>${_t("いちばんの大物")}</dt><dd>${best ? `${best.name} ${b.size} cm${b.s != null ? _t("（{x}）", { x: SIZES[b.s].name }) : ""}<small>${yen(b.value)}</small>` : "—"}</dd></div>
           </dl>
