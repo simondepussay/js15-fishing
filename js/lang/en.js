@@ -1,6 +1,8 @@
 // English
 LANG_DATA["en"] = {
   ui: {
+    "シェア": "Share",
+    "画像をシェア": "Share image",
     "やったね！ はじめての一匹": "Nice! Your first fish",
     "下の「水族館」ボタンで 魚をかざってみよう": "Tap “Aquarium” below to put it on display",
     "ここが きみの水族館！": "This is your aquarium!",

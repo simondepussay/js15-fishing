@@ -3041,3 +3041,54 @@ html:not([lang="ja"]) .book__tabs button { letter-spacing: .04em; font-size: 13p
 .snd__b.is-on svg { stroke: #2BA3AA; }
 .snd__b:not(.is-on) span { text-decoration: line-through; }
 .snd__b:focus-visible { outline: 3px solid #2BA3AA; outline-offset: 2px; }
+
+/* ---------- 引きあげ（釣れた瞬間）とシェア ---------- */
+.rise { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 40; pointer-events: none; touch-action: manipulation; }
+body.is-rising .rise { pointer-events: auto; }
+body.is-rising :is(.hud, .dock, .seas, .goal, .notice, .guide, .gauge, .combo) { opacity: 0 !important; pointer-events: none; transition: opacity .25s; }
+
+.result { position: relative; }
+.result__btns .btn { min-width: 0; white-space: normal; overflow-wrap: anywhere; }
+.result__btns .btn--sell { flex: 0 1 auto; }
+.result__share { position: absolute; top: 12px; right: 12px; width: 40px; height: 40px; padding: 0; border: 0; border-radius: 50%; display: grid; place-items: center; background: var(--b-soft, #EAF5F7); color: #1F6F80; cursor: pointer; }
+.result__share::after { content: ""; position: absolute; inset: -4px; }
+.result__share svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+.result__share:focus-visible { outline: 3px solid #2BA3AA; outline-offset: 2px; }
+
+.share { position: fixed; inset: 0; z-index: 7000; display: grid; place-items: center; padding: 16px; background: rgba(18, 50, 70, .55); }
+.share > div { display: grid; gap: 12px; justify-items: center; }
+.share canvas { height: min(70vh, 560px); max-width: 88vw; object-fit: contain; border-radius: 22px; }
+.share p { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin: 0; }
+.share .btn { padding: 11px 18px; font-size: 16px; }
+
+/* とても小さいスマホ：ボタンまで全部見えるように、カードをつめる */
+@media (max-width: 760px) and (max-height: 620px) {
+  .result { padding: 12px 14px 14px; }
+  .result .result__art svg { max-height: 50px; }
+  .result .result__latin, .result__data small { display: none; }
+  .result .result__name { font-size: 18px; margin-bottom: 5px; }
+  .result .result__data { gap: 6px; margin-bottom: 8px; }
+  .result .result__data div { padding-block: 3px; }
+  .result .btn { padding: 8px 10px; font-size: 14px; }
+}
+@media (max-width: 360px) {
+  .result__share { top: 4px; right: 4px; width: 32px; height: 32px; }
+  .result__share svg { width: 17px; height: 17px; }
+}
+/* 横向きのスマホ：絵を左、文字とボタンを右に */
+@media (max-height: 480px) and (orientation: landscape) {
+  body:has(#result:not([hidden])) :is(#seas, .dock) { opacity: 0; pointer-events: none; }
+  .result:not([hidden]) {
+    position: fixed; z-index: 30; left: 50%; top: 50%; translate: -50% -50%;
+    width: min(600px, 94vw); max-height: calc(100vh - 12px); padding: 14px 18px; box-sizing: border-box; overflow-y: auto;
+    display: grid; grid-template-columns: 38% 1fr; column-gap: 18px; align-content: center; justify-items: center;
+  }
+  .result > * { grid-column: 2; }
+  .result > :is(.result__data, .result__btns, .adoffer) { width: 100%; }
+  .result > .result__art { grid-column: 1; grid-row: 1 / span 9; align-self: center; width: 100%; }
+  .result .result__art svg { max-height: 150px; }
+  .result .result__latin, .result__data small { display: none; }
+  .result .result__data { grid-template-columns: repeat(4, 1fr); gap: 6px; margin: 4px 0 8px; }
+  .result .result__data div { padding: 4px 6px; }
+  .result > .result__share { grid-column: 1; left: 8px; right: auto; top: 8px; }
+}

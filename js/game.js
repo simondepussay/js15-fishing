@@ -268,9 +268,10 @@ const Game = (() => {
     document.getElementById("quitBtn").hidden = true; // 結果の演出中はやめられない
     target.className = "target";
     world.classList.remove("tension", "jolt");
-    world.classList.add(win ? "landed" : "lost");
-    popup(win ? _t("釣れた！") : escape ? _t("見つかった…") : _t("逃げられた…"), done.x, done.y, win ? "win" : "lose");
-    Sound.sfx(win ? "attrape" : "fuite");
+    if (!win) world.classList.add("lost");
+    // 釣れたときの演出は js/catch.js（引きあげ）
+    if (!win) popup(escape ? _t("見つかった…") : _t("逃げられた…"), done.x, done.y, "lose");
+    Sound.sfx(win ? "mord" : "fuite");
     setHint("");
     stats.perfects += done.perfects;
     stats.bestPerfects = Math.max(stats.bestPerfects, done.perfects);
@@ -281,10 +282,10 @@ const Game = (() => {
       world.classList.remove("landed", "lost");
       world.style.setProperty("--danger", 0);
       buildPool(done.sea); // くじで変えた釣りの中身をもとに戻す
-      if (win) done.cb.onLand(done.perfects, done.rareBonus);
+      if (win) done.cb.onLand(done.perfects, done.rareBonus, { x: done.x, y: done.y, r: done.r });
       else if (escape) done.cb.onEscape(done.perfects);
       else done.cb.onLose(done.perfects);
-    }, 1100);
+    }, win ? 60 : 1100);
   }
 
   function cancel() {

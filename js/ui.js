@@ -631,8 +631,7 @@ function renderResult(fish, count, info = {}) {
   }
   const junk = !!info.junk;
   const rar = junk ? null : RARITY[fish.rarity];
-  if (box.hidden && rar && rar.stars >= 3) Sound.sfx("rare");
-  const sc = info.sizeClass;
+    const sc = info.sizeClass;
   box.className = "result" + (junk ? " result--junk" : " result--" + fish.rarity.toLowerCase()) + (sc === 4 ? " result--nushi" : "");
   box.innerHTML = `
     ${info.firstEver ? `<p class="result__first">${_t("はじめての一匹！")}</p>` : `<p class="result__kicker">${junk ? _t("…………がらくた") : rar.label + "　" + stars(fish.rarity)}</p>`}
