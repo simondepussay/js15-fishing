@@ -150,6 +150,8 @@ const webApp = await upsertApp({
   displayName: WEB_NAME,
   signInAudience: "AzureADMyOrg",
   spa: { redirectUris: WEB_ORIGINS.map((o) => `${o}/`) },
+  // l'app iPhone (ASWebAuthenticationSession + PKCE) revient par ce schéma
+  publicClient: { redirectUris: ["msauth.com.simondepussay.tsurigame://auth"] },
   requiredResourceAccess: [
     { resourceAppId: MS_GRAPH_APP_ID, resourceAccess: [{ id: OPENID_SCOPE_ID, type: "Scope" }, { id: OFFLINE_ACCESS_SCOPE_ID, type: "Scope" }] },
     { resourceAppId: apiApp.appId, resourceAccess: [{ id: scopeId, type: "Scope" }] },
