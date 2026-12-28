@@ -277,10 +277,69 @@ const Aquarium = (() => {
     food = [];
   }
 
+  // ---------- 水槽の床：奥の岩・まん中の砂だな・手前の砂。水槽と廊下の窓で同じ絵（％の位置が同じ）----------
+  const FLOOR_MIN = 64;   // 飾りはこれより上に置けない（砂だなの上の線）
+  const FLOOR = {
+    port:     { back: "#9DB4C2", front: "#7893A6", terr: "#DCC796", sand: "#E8D3A2", sand2: "#D4B475" },
+    kuroshio: { back: "#56789B", front: "#3B5B80", terr: "#CBC4A8", sand: "#E0DAC2", sand2: "#BFB698" },
+    sango:    { back: "#E9B3A8", front: "#D9928A", terr: "#F1E3CC", sand: "#FAF1E2", sand2: "#E9D6B8" },
+    shinkai:  { back: "#22324D", front: "#16233A", terr: "#2B3C5A", sand: "#374A6A", sand2: "#25344F" },
+    ryugu:    { back: "#4E9A86", front: "#357A68", terr: "#D9CFA2", sand: "#E8DEB2", sand2: "#CDBE87" },
+  };
+  // x は 0〜1000 で書いて、横長（1600）に広げる
+  const wide = (d) => d.replace(/(-?\d+(?:\.\d+)?),(-?\d+(?:\.\d+)?)/g, (m, x, y) => `${Math.round(x * 1.6)},${y}`);
+  const FLOOR_PATHS = {
+    back: wide("M0,540 Q40,400 120,470 Q180,340 260,450 Q320,400 380,480 Q450,330 540,440 Q620,360 690,460 Q760,390 830,470 Q900,350 1000,450 L1000,780 L0,780 Z"),
+    front: wide("M0,610 Q70,540 150,585 Q220,530 300,590 Q370,560 430,615 L560,615 Q620,550 700,592 Q780,540 860,600 Q930,560 1000,592 L1000,800 L0,800 Z"),
+    terr: wide("M0,662 C200,628 380,672 560,642 C740,615 880,655 1000,636 L1000,1000 L0,1000 Z"),
+    sand: wide("M0,822 C180,790 340,842 520,806 C700,776 850,826 1000,796 L1000,1000 L0,1000 Z"),
+    lines: wide("M60,900 q60,-14 120,-4 M300,915 q80,-16 160,-6 M620,885 q70,-14 140,-2 M820,900 q60,-10 120,0 M180,720 q50,-12 100,-4 M640,690 q60,-10 120,0"),
+  };
+  function floorExtras(deco) {
+    if (deco === "sango") {   // 岩の上の小さなサンゴ
+      return [[150, 585, "#FF8FA3"], [300, 590, "#FFB36B"], [700, 592, "#FF8FA3"], [860, 600, "#B98CF0"], [540, 470, "#FFB36B"]].map(([x, y, c]) =>
+        `<g transform="translate(${x * 1.6} ${y})" fill="none" stroke="${c}" stroke-width="7" stroke-linecap="round"><path d="M0 0 V-34 M0 -18 L-16 -32 M0 -24 L14 -40"/></g>`).join("");
+    }
+    if (deco === "shinkai") {   // 岩に光る小さな点
+      return [[120, 560], [260, 600], [410, 520], [640, 600], [780, 560], [930, 610], [520, 700], [880, 860]].map(([x, y]) =>
+        `<circle cx="${x * 1.6}" cy="${y}" r="5" fill="#8FF0E0" opacity=".85"/>`).join("");
+    }
+    if (deco === "ryugu") {   // 奥の赤い塀（竜宮）
+      return `<g transform="translate(${620 * 1.6} 0)"><rect x="0" y="560" width="300" height="100" fill="#C8453A" stroke="#1D3A5F" stroke-opacity=".45" stroke-width="3"/>
+        <path d="M-18 562 L318 562 L298 528 L2 528 Z" fill="#2F4F6F"/><path d="M50 575 V660 M125 575 V660 M175 575 V660 M250 575 V660" stroke="#9E2F27" stroke-width="7"/></g>`;
+    }
+    if (deco === "kuroshio") {   // 奥にゆれる海藻のかげ
+      return [[90, 520], [470, 470], [930, 500]].map(([x, y]) =>
+        `<path d="M${x * 1.6} 640 q-20 -60 0 -110 q20 -50 0 ${y - 640 + 110}" fill="none" stroke="#2C4C6E" stroke-width="10" stroke-linecap="round" opacity=".7"/>`).join("");
+    }
+    return "";
+  }
+  function floorSVG(deco) {
+    const c = FLOOR[deco] || FLOOR.port, P = FLOOR_PATHS;
+    const edge = `stroke="#1D3A5F" stroke-opacity=".28" stroke-width="2" vector-effect="non-scaling-stroke"`;
+    const id = "fl" + deco;
+    return `<svg viewBox="0 0 1600 1000" preserveAspectRatio="none" aria-hidden="true">
+      <defs><linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${c.sand}"/><stop offset="1" stop-color="${c.sand2}"/></linearGradient></defs>
+      <path d="${P.back}" fill="${c.back}" ${edge}/>
+      <path d="${P.front}" fill="${c.front}" ${edge}/>
+      ${floorExtras(deco)}
+      <path d="${P.terr}" fill="${c.terr}" ${edge}/>
+      <path d="${P.sand}" fill="url(#${id})" ${edge}/>
+      <path d="${P.lines}" fill="none" stroke="rgba(255,255,255,.3)" stroke-width="3" stroke-linecap="round" vector-effect="non-scaling-stroke"/>
+    </svg>`;
+  }
+  const tankFloor = document.getElementById("tankFloor");
+  function setFloor() {
+    if (tankFloor.dataset.deco === decoOf()) return;
+    tankFloor.dataset.deco = decoOf();
+    tankFloor.innerHTML = floorSVG(decoOf());
+  }
+
   // ---------- 水槽 ----------
 
   function renderTank() {
     tank.dataset.deco = decoOf();
+    setFloor();
     syncEmpty();
     syncBonus();
     // 飾り
@@ -784,6 +843,7 @@ const Aquarium = (() => {
   }
 
   function placeEl(el, it, def) {
+    if (it.y < FLOOR_MIN) it.y = FLOOR_MIN;   // 前の版で水の中に置いた飾りは、砂だなの上へ
     const scale = 0.5 + 0.7 * (it.y / 100);
     el.style.left = it.x + "%";
     el.style.top = it.y + "%";
@@ -810,7 +870,7 @@ const Aquarium = (() => {
     const dy = ((e.clientY - drag.sy) / b.height) * 100;
     if (Math.abs(dx) + Math.abs(dy) > 0.5) drag.moved = true;
     drag.it.x = Math.max(2, Math.min(98, drag.x + dx));
-    drag.it.y = Math.max(15, Math.min(99, drag.y + dy));
+    drag.it.y = Math.max(FLOOR_MIN, Math.min(99, drag.y + dy));
     placeEl(drag.el, drag.it, SHOP_ITEMS.find((d) => d.id === drag.it.id));
     showTools();
   });
@@ -1362,8 +1422,9 @@ const Aquarium = (() => {
     return itemsOf(t).filter((it) => it.placed).map((it) => {
       const def = SHOP_ITEMS.find((d) => d.id === it.id);
       if (!def) return "";
-      const w = (def.w * (0.5 + 0.7 * (it.y / 100)) / ref) * 100;
-      return `<span class="hall__deco" style="left:${it.x}%;top:${it.y}%;width:${w.toFixed(2)}cqw;z-index:${Math.round(it.y)};--flip:${it.flip ? -1 : 1}">${itemSVG(it.id)}</span>`;
+      const y = Math.max(FLOOR_MIN, it.y);
+      const w = (def.w * (0.5 + 0.7 * (y / 100)) / ref) * 100;
+      return `<span class="hall__deco" style="left:${it.x}%;top:${y}%;width:${w.toFixed(2)}cqw;z-index:${Math.round(it.y)};--flip:${it.flip ? -1 : 1}">${itemSVG(it.id)}</span>`;
     }).join("");
   }
   function plateOf(t) {
@@ -1395,7 +1456,7 @@ const Aquarium = (() => {
     const n = tankCount();
     const rooms = tankIds().map((t) => `<section class="hall__room" data-room="${t}">
       <button type="button" class="hall__win" data-tank="${t}" data-deco="${decoOf(t)}" aria-label="${escH(_t("{name}を大きく見る（{n}匹）", { name: nameOf(t), n: fishOf(t).length }))}">
-        <i class="hall__sand"></i>${miniDeco(t)}${fishOf(t).length ? miniFish(t) : `<span class="hall__empty">${_t("まだ魚がいません")}</span>`}<i class="hall__shine"></i>
+        <i class="hall__bed">${floorSVG(decoOf(t))}</i>${miniDeco(t)}${fishOf(t).length ? miniFish(t) : `<span class="hall__empty">${_t("まだ魚がいません")}</span>`}<i class="hall__shine"></i>
       </button>${plateOf(t)}</section>`);
     if (n < TANK_MAX) {
       const price = TANK_PRICES[n], can = money() >= price;
@@ -1663,7 +1724,8 @@ const Aquarium = (() => {
     const win = hallTrack.querySelector(`.hall__win[data-tank="${t}"]`);
     if (win) win.dataset.deco = decoOf(t);
     hallTick();
-    if (t === cur) tank.dataset.deco = decoOf(t);
+    if (win) win.querySelector(".hall__bed").innerHTML = floorSVG(decoOf(t));
+    if (t === cur) { tank.dataset.deco = decoOf(t); setFloor(); }
   }
   hall.addEventListener("click", (e) => {
     const win = e.target.closest(".hall__win[data-tank]");

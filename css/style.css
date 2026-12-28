@@ -1084,14 +1084,8 @@ body.aqua-open .hud, body.aqua-open .notice { visibility: hidden; }
   animation: rays 9s ease-in-out infinite alternate;
 }
 @keyframes rays { to { transform: translateX(60px) skewX(-6deg); } }
-.aqua__dunes {
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  width: 100%;
-  height: 48%;
-}
+.aqua__floor, .hall__bed { position: absolute; inset: 0; pointer-events: none; }
+.aqua__floor svg, .hall__bed svg { display: block; width: 100%; height: 100%; }
 .aqua__glass {
   position: absolute;
   inset: 0;
@@ -2735,10 +2729,6 @@ body[data-sea="ryugu"] {
 .aqua__tank[data-deco="sango"]    { background: linear-gradient(#DDFCF4 0%, #6AD8CB 40%, #1F9AA8 100%); }
 .aqua__tank[data-deco="shinkai"]  { background: linear-gradient(#35598A 0%, #1B3359 45%, #0B1730 100%); }
 .aqua__tank[data-deco="ryugu"]    { background: linear-gradient(#D6F6EC 0%, #49BFA9 42%, #1D6E68 100%); }
-.aqua__tank[data-deco="kuroshio"] .aqua__dunes { filter: saturate(.75) brightness(.95); }
-.aqua__tank[data-deco="sango"] .aqua__dunes    { filter: hue-rotate(-18deg) saturate(1.25) brightness(1.04); }
-.aqua__tank[data-deco="shinkai"] .aqua__dunes  { filter: brightness(.42) saturate(.55) hue-rotate(170deg); }
-.aqua__tank[data-deco="ryugu"] .aqua__dunes    { filter: hue-rotate(12deg) saturate(1.1); }
 
 /* もどる（左上）と、たたむ（右のふち） */
 .feed { left: 70px; }
@@ -2807,12 +2797,8 @@ body[data-sea="ryugu"] {
 .hall__win[data-deco="shinkai"]  { background: linear-gradient(#35598A, #1B3359 45%, #0B1730); }
 .hall__win[data-deco="ryugu"]    { background: linear-gradient(#D6F6EC, #49BFA9 42%, #1D6E68); }
 .hall__deco { position: absolute; transform: translate(-50%, -100%) scaleX(var(--flip, 1)); pointer-events: none; }
-.hall__deco svg { display: block; width: 100%; height: auto; overflow: visible; filter: drop-shadow(0 4px 3px rgba(60, 40, 10, .22)); }
-.hall__sand { position: absolute; left: -2%; right: -2%; bottom: -8%; height: 26%; border-radius: 50% 50% 0 0 / 40% 40% 0 0; background: #E3CE9E; border-top: 3px solid rgba(29, 58, 95, .5); }
-.hall__win[data-deco="sango"] .hall__sand { background: #F2D5BC; }
-.hall__win[data-deco="shinkai"] .hall__sand { background: #2D4466; }
-.hall__win[data-deco="ryugu"] .hall__sand { background: #E6D39C; }
-.hall__shine { position: absolute; left: 12%; top: 8%; width: 40%; height: 20%; border-top: 6px solid rgba(255, 255, 255, .4); border-radius: 50%; transform: rotate(-8deg); pointer-events: none; }
+.hall__deco svg { display: block; width: 100%; height: auto; overflow: visible; filter: brightness(calc(1 - .5 * var(--night))) saturate(calc(1 - .4 * var(--night))) drop-shadow(0 4px 3px rgba(60, 40, 10, .22)); }
+.hall__win[data-deco="sango"] .hall__win[data-deco="shinkai"] .hall__win[data-deco="ryugu"] .hall__shine { position: absolute; left: 12%; top: 8%; width: 40%; height: 20%; border-top: 6px solid rgba(255, 255, 255, .4); border-radius: 50%; transform: rotate(-8deg); pointer-events: none; }
 .hall__fish { position: absolute; z-index: 200; left: 0; top: var(--y); width: var(--w); animation: hall-swim var(--d) ease-in-out var(--delay) infinite alternate; }
 .hall__fish > span { display: block; animation: hall-turn var(--d) steps(1) var(--delay) infinite alternate; }
 .hall__fish svg { display: block; width: 100%; height: auto; }
