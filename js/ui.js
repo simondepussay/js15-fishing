@@ -656,18 +656,21 @@ function renderResult(fish, count, info = {}) {
 
 // ---------- 図鑑・合計・発見数 ----------
 
+// 上の「合計」と「総額」は、いま持っている魚だけ（水槽の中もふくむ。死んだ魚・売った魚はふくまない）
+function ownedNow() {
+  let n = 0, v = 0;
+  if (typeof stats === "undefined" || !stats.bag) return { n, v };
+  for (const id in stats.bag) stats.bag[id].forEach((b) => { n += b[0]; v += b[1]; });
+  return { n, v: Math.round(v) };
+}
 function renderCollection(catches, onSelect) {
-  let total = 0;
   let found = 0;
-  fishData.forEach((f) => {
-    const n = catches[f.id] || 0;
-    total += n;
-    if (n > 0) found++;
-  });
-  document.getElementById("total").textContent = total;
+  fishData.forEach((f) => { if (catches[f.id]) found++; });
+  const own = ownedNow();
+  document.getElementById("total").textContent = own.n;
   document.getElementById("found").textContent = `${found} / ${fishData.length}`;
   if (typeof stats !== "undefined") {
-    document.getElementById("value").textContent = yen(stats.totalValue);
+    document.getElementById("value").textContent = yen(own.v);
     renderSeas(stats);
     if (typeof Luck !== "undefined") Luck.render();
   }
