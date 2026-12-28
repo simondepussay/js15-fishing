@@ -228,8 +228,6 @@ const Aquarium = (() => {
   function decoOf(t = cur) { return (stats.tankDeco || [])[t] || "port"; }
   // 水槽の名前：札をタップして変えられる（空なら「水槽1」など）
   function nameOf(t = cur) { const n = (stats.tankNames || [])[t]; return n && n.trim() ? n.trim() : _t("水槽{n}", { n: t + 1 }); }
-  const escH = (v) => String(v).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
-  const nameW = (v) => `${Math.max(2.4, [...v].reduce((w, c) => w + (c.charCodeAt(0) > 255 ? 1.08 : 0.62), 0) + 0.4)}em`;
   const inCur = (id, s) => fishOf().filter((a) => a.id === id && (s == null || a.s === s)).length;
   // 記録には、1つめの水槽なら t を書かない（前の記録と同じ形のまま）
   const withT = (o) => { if (cur) o.t = cur; else delete o.t; return o; };
@@ -242,7 +240,8 @@ const Aquarium = (() => {
     root.hidden = false;
     document.body.classList.add("aqua-open");
     if (cur >= tankCount()) cur = 0;
-    showHall(false);
+    // はじめての案内のあいだは水槽の前から、ふだんは入口から
+    showHall(false, stats.onboard === "done" ? "door" : 0);
     renderTank();
     renderPanel();
     signsStart();
@@ -255,10 +254,10 @@ const Aquarium = (() => {
       // 最初のフレームは now が last より少し前のことがあるので、マイナスにしない
       const dt = Math.max(0, Math.min(0.05, (now - last) / 1000));
       if (!inHall) swim(dt); // 廊下にいるあいだは、大きい水槽は止めておく
-      else walk(dt);
+      else Hall.tick(dt);
       lifeT += Math.max(0, now - last);
       // 入館料・おなか・時刻は1秒ごと
-      if (lifeT > 1000) { lifeT = 0; starve(); updateLife(); target = lightTarget(); if (inHall) hallTick(); }
+      if (lifeT > 1000) { lifeT = 0; starve(); updateLife(); target = lightTarget(); }
       fadeLight(dt); // 昼と夜はゆっくり変わる
       last = now;
       raf = requestAnimationFrame(loop);
@@ -268,6 +267,7 @@ const Aquarium = (() => {
 
   function close() {
     root.hidden = true;
+    Hall.hide();
     document.body.classList.remove("aqua-open");
     cancelAnimationFrame(raf);
     stopQueue();
@@ -277,57 +277,8 @@ const Aquarium = (() => {
     food = [];
   }
 
-  // ---------- 水槽の床：奥の岩・まん中の砂だな・手前の砂。水槽と廊下の窓で同じ絵（％の位置が同じ）----------
-  const FLOOR_MIN = 64;   // 飾りはこれより上に置けない（砂だなの上の線）
-  const FLOOR = {
-    port:     { back: "#9DB4C2", front: "#7893A6", terr: "#DCC796", sand: "#E8D3A2", sand2: "#D4B475" },
-    kuroshio: { back: "#56789B", front: "#3B5B80", terr: "#CBC4A8", sand: "#E0DAC2", sand2: "#BFB698" },
-    sango:    { back: "#E9B3A8", front: "#D9928A", terr: "#F1E3CC", sand: "#FAF1E2", sand2: "#E9D6B8" },
-    shinkai:  { back: "#22324D", front: "#16233A", terr: "#2B3C5A", sand: "#374A6A", sand2: "#25344F" },
-    ryugu:    { back: "#4E9A86", front: "#357A68", terr: "#D9CFA2", sand: "#E8DEB2", sand2: "#CDBE87" },
-  };
-  // x は 0〜1000 で書いて、横長（1600）に広げる
-  const wide = (d) => d.replace(/(-?\d+(?:\.\d+)?),(-?\d+(?:\.\d+)?)/g, (m, x, y) => `${Math.round(x * 1.6)},${y}`);
-  const FLOOR_PATHS = {
-    back: wide("M0,540 Q40,400 120,470 Q180,340 260,450 Q320,400 380,480 Q450,330 540,440 Q620,360 690,460 Q760,390 830,470 Q900,350 1000,450 L1000,780 L0,780 Z"),
-    front: wide("M0,610 Q70,540 150,585 Q220,530 300,590 Q370,560 430,615 L560,615 Q620,550 700,592 Q780,540 860,600 Q930,560 1000,592 L1000,800 L0,800 Z"),
-    terr: wide("M0,662 C200,628 380,672 560,642 C740,615 880,655 1000,636 L1000,1000 L0,1000 Z"),
-    sand: wide("M0,822 C180,790 340,842 520,806 C700,776 850,826 1000,796 L1000,1000 L0,1000 Z"),
-    lines: wide("M60,900 q60,-14 120,-4 M300,915 q80,-16 160,-6 M620,885 q70,-14 140,-2 M820,900 q60,-10 120,0 M180,720 q50,-12 100,-4 M640,690 q60,-10 120,0"),
-  };
-  function floorExtras(deco) {
-    if (deco === "sango") {   // 岩の上の小さなサンゴ
-      return [[150, 585, "#FF8FA3"], [300, 590, "#FFB36B"], [700, 592, "#FF8FA3"], [860, 600, "#B98CF0"], [540, 470, "#FFB36B"]].map(([x, y, c]) =>
-        `<g transform="translate(${x * 1.6} ${y})" fill="none" stroke="${c}" stroke-width="7" stroke-linecap="round"><path d="M0 0 V-34 M0 -18 L-16 -32 M0 -24 L14 -40"/></g>`).join("");
-    }
-    if (deco === "shinkai") {   // 岩に光る小さな点
-      return [[120, 560], [260, 600], [410, 520], [640, 600], [780, 560], [930, 610], [520, 700], [880, 860]].map(([x, y]) =>
-        `<circle cx="${x * 1.6}" cy="${y}" r="5" fill="#8FF0E0" opacity=".85"/>`).join("");
-    }
-    if (deco === "ryugu") {   // 奥の赤い塀（竜宮）
-      return `<g transform="translate(${620 * 1.6} 0)"><rect x="0" y="560" width="300" height="100" fill="#C8453A" stroke="#1D3A5F" stroke-opacity=".45" stroke-width="3"/>
-        <path d="M-18 562 L318 562 L298 528 L2 528 Z" fill="#2F4F6F"/><path d="M50 575 V660 M125 575 V660 M175 575 V660 M250 575 V660" stroke="#9E2F27" stroke-width="7"/></g>`;
-    }
-    if (deco === "kuroshio") {   // 奥にゆれる海藻のかげ
-      return [[90, 520], [470, 470], [930, 500]].map(([x, y]) =>
-        `<path d="M${x * 1.6} 640 q-20 -60 0 -110 q20 -50 0 ${y - 640 + 110}" fill="none" stroke="#2C4C6E" stroke-width="10" stroke-linecap="round" opacity=".7"/>`).join("");
-    }
-    return "";
-  }
-  function floorSVG(deco) {
-    const c = FLOOR[deco] || FLOOR.port, P = FLOOR_PATHS;
-    const edge = `stroke="#1D3A5F" stroke-opacity=".28" stroke-width="2" vector-effect="non-scaling-stroke"`;
-    const id = "fl" + deco;
-    return `<svg viewBox="0 0 1600 1000" preserveAspectRatio="none" aria-hidden="true">
-      <defs><linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${c.sand}"/><stop offset="1" stop-color="${c.sand2}"/></linearGradient></defs>
-      <path d="${P.back}" fill="${c.back}" ${edge}/>
-      <path d="${P.front}" fill="${c.front}" ${edge}/>
-      ${floorExtras(deco)}
-      <path d="${P.terr}" fill="${c.terr}" ${edge}/>
-      <path d="${P.sand}" fill="url(#${id})" ${edge}/>
-      <path d="${P.lines}" fill="none" stroke="rgba(255,255,255,.3)" stroke-width="3" stroke-linecap="round" vector-effect="non-scaling-stroke"/>
-    </svg>`;
-  }
+  // ---------- 水槽の床：絵は js/hall-art.js（廊下の窓と同じ）----------
+  const { FLOOR_MIN, floorSVG } = HallArt; // FLOOR_MIN：飾りはこれより上に置けない（砂だなの上の線）
   const tankFloor = document.getElementById("tankFloor");
   function setFloor() {
     if (tankFloor.dataset.deco === decoOf()) return;
@@ -1170,11 +1121,11 @@ const Aquarium = (() => {
   }
   // 水族館ぜんぶの1時間の入館料（その時刻の、水槽ごとのおなかで）
   function perHour(time = Date.now()) {
-    return tankIds().reduce((a, t) => a + tankRate(t, fullness(time, t)), 0);
+    return tankIds().reduce((a, t) => a + tankRate(t, fullness(time, t)), 0) * hallBonus(stats.shops);
   }
   // ためられる入館料（水槽ごとに 12時間分 × 飾りの効果）
   function gateMax() {
-    return tankIds().reduce((a, t) => a + (tankRate(t, 1) * GATE_MAX * (1 + bonus(t).cap)) / HOUR, 0);
+    return tankIds().reduce((a, t) => a + (tankRate(t, 1) * GATE_MAX * (1 + bonus(t).cap)) / HOUR, 0) * hallBonus(stats.shops);
   }
   // 前に計算したときから今までの入館料を足す（12時間分まで）
   function accrue(now = Date.now()) {
@@ -1401,151 +1352,9 @@ const Aquarium = (() => {
   })();
 
   // ---------- 廊下：水槽をえらぶ・大きく見る・パネルをたたむ ----------
-  const hall = $("hall"), hallTrack = $("hallTrack"), hallMap = $("hallMap");
+  const hall = $("hall");
   let inHall = true;
-  const seaOf = (id) => SEAS.find((x) => x.id === id) || SEAS[0];
-  const PAINT = `<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 12.5c2 .5 3.5-.5 3.5-2.2 0-1 .8-1.6 1.6-1.4l5.4-5.4a1 1 0 0 0-1.4-1.4L6.7 7.5C5 7.4 3.8 8.5 4 10c.1 1-.4 1.8-1 2.5z" fill="#fff" stroke="#1D3A5F" stroke-width="1.3" stroke-linejoin="round"/></svg>`;
 
-  // 小さい窓の魚：CSS だけで行ったり来たり（重くならないよう 1つの窓に 10 匹まで）
-  function miniFish(t) {
-    return fishOf(t).slice(0, 10).map((a, i) => {
-      const f = fishData.find((x) => x.id === a.id);
-      if (!f) return "";
-      const cm = specimenCm(f, a.s), w = Math.max(26, Math.min(130, 9 * Math.sqrt(cm)));
-      const y = 12 + ((i * 29) % 52), d = 7 + ((i * 13) % 9);
-      return `<span class="hall__fish" style="--y:${y}%;--w:${w}px;--d:${d}s;--delay:-${(i * 2.3) % d}s;--x0:${4 + (i * 7) % 18}cqw;--x1:calc(${78 - (i * 5) % 20}cqw - ${w}px)"><span>${fishSVG(f)}</span></span>`;
-    }).join("");
-  }
-  // 廊下の窓にも、水槽に置いた飾りを同じ位置で見せる（大きさは水槽の幅に合わせて縮める）
-  function miniDeco(t) {
-    const ref = tank.clientWidth || 1000;
-    return itemsOf(t).filter((it) => it.placed).map((it) => {
-      const def = SHOP_ITEMS.find((d) => d.id === it.id);
-      if (!def) return "";
-      const y = Math.max(FLOOR_MIN, it.y);
-      const w = (def.w * (0.5 + 0.7 * (y / 100)) / ref) * 100;
-      return `<span class="hall__deco" style="left:${it.x}%;top:${y}%;width:${w.toFixed(2)}cqw;z-index:${Math.round(it.y)};--flip:${it.flip ? -1 : 1}">${itemSVG(it.id)}</span>`;
-    }).join("");
-  }
-  function plateOf(t) {
-    const hungry = fishOf(t).length && fullness(Date.now(), t) < 0.25;
-    const sets = setsDone(t).length;
-    return `<div class="hall__plate"><input class="hall__name" data-name="${t}" value="${escH(nameOf(t))}" maxlength="10" spellcheck="false" autocomplete="off" enterkeyhint="done" style="width:${nameW(nameOf(t))}" aria-label="${escH(_t("{name}の名前を変える", { name: nameOf(t) }))}" title="${_t("タップして名前を変える")}"><span class="hall__count">${fishOf(t).length} / ${aquaMax(t)}</span>${sets ? `<span class="hall__set" title="${_t("セット完成：この水槽の入館料 +{n}%", { n: sets * 25 })}">${"★".repeat(sets)}</span>` : ""}${hungry ? `<span class="hall__hungry">${_t("おなかすいた")}</span>` : ""}<button type="button" class="hall__paint" data-paint="${t}" style="--c:${seaOf(decoOf(t)).color}" aria-label="${escH(_t("{name}の飾りつけを変える（いま：{sea}）", { name: nameOf(t), sea: seaOf(decoOf(t)).name }))}" title="${_t("飾りつけ：{sea}", { sea: seaOf(decoOf(t)).name })}">${PAINT}</button></div>`;
-  }
-  // メダルのショーケース：廊下のいちばん手前（部屋番号 -1）。もらったメダルが2段の棚にならぶ
-  const SEEN_KEY = "tsuri-medals-seen";
-  function showcaseRoom() {
-    const list = typeof Medals !== "undefined" ? Medals.LIST : [];
-    const has = (m) => !!(stats.medals && stats.medals[m.id]);
-    const seen = localStorage.getItem(SEEN_KEY);
-    const seenSet = new Set((seen || "").split(","));
-    const mine = list.filter(has).map((m) => m.id);
-    localStorage.setItem(SEEN_KEY, ["_", ...mine].join(","));
-    const disc = (m) => {
-      const on = has(m), drop = on && seen !== null && !seenSet.has(m.id);
-      return `<button type="button" class="case__m${on ? " is-on" : ""}${drop ? " is-new" : ""}" data-medal="${m.id}" aria-label="${escH(on ? m.name : _t("まだもらっていない"))}"><i style="--c:${m.c}">${on ? m.k : "?"}</i></button>`;
-    };
-    const row = (a) => `<div class="case__row">${a.map(disc).join("")}</div><i class="case__shelf"></i>`;
-    return `<section class="hall__room hall__case" data-room="-1">
-      <div class="case__tip" id="caseTip" aria-live="polite"></div>
-      <b class="case__plate">${_t("メダル {n} / {all}", { n: mine.length, all: list.length })}</b>
-      <div class="case__glass">${row(list.slice(0, 8))}${row(list.slice(8))}<i class="case__shine"></i></div><i class="case__base"></i>
-    </section>`;
-  }
-  function renderHall() {
-    const n = tankCount();
-    const rooms = tankIds().map((t) => `<section class="hall__room" data-room="${t}">
-      <button type="button" class="hall__win" data-tank="${t}" data-deco="${decoOf(t)}" aria-label="${escH(_t("{name}を大きく見る（{n}匹）", { name: nameOf(t), n: fishOf(t).length }))}">
-        <i class="hall__bed">${floorSVG(decoOf(t))}</i>${miniDeco(t)}${fishOf(t).length ? miniFish(t) : `<span class="hall__empty">${_t("まだ魚がいません")}</span>`}<i class="hall__shine"></i>
-      </button>${plateOf(t)}</section>`);
-    if (n < TANK_MAX) {
-      const price = TANK_PRICES[n], can = money() >= price;
-      rooms.push(`<section class="hall__room" data-room="${n}"><div class="hall__win hall__lock">
-        <button type="button" class="hall__buy" data-buytank ${can ? "" : 'aria-disabled="true"'}><span>${_t("新しい水槽")}</span><b>${yen(price)}</b>${can ? "" : `<small>${_t("お金が足りない")}</small>`}</button>
-      </div><div class="hall__plate"><b>${_t("水槽{n}", { n: n + 1 })}</b><span class="hall__count">${_t("まだない")}</span></div></section>`);
-    }
-    hallTrack.innerHTML = showcaseRoom() + rooms.join("");
-    buildVisitors();
-    hallMap.innerHTML = `<button type="button" class="is-case" data-go="-1" aria-label="${_t("メダル")}">★</button>` + tankIds().map((t) => `<button type="button" data-go="${t}" aria-label="${escH(nameOf(t))}"></button>`).join("")
-      + (n < TANK_MAX ? `<button type="button" class="is-buy" data-go="${n}" aria-label="${_t("新しい水槽")}">+</button>` : "");
-    mapOn();
-  }
-  const roomAt = () => Math.round(hallTrack.scrollLeft / Math.max(1, hallTrack.clientWidth)) - 1;   // 0 番目はショーケース（-1）
-  const leftOf = (t) => (t + 1) * hallTrack.clientWidth;
-  function mapOn() {
-    const k = roomAt();
-    hallMap.querySelectorAll("[data-go]").forEach((b) => b.classList.toggle("is-on", +b.dataset.go === k));
-  }
-  hallTrack.addEventListener("scroll", mapOn, { passive: true });
-  // 1秒ごと：札（おなか・数）と がま口の中身だけ書きかえる
-  function hallTick() {
-    hallTrack.querySelectorAll(".hall__room[data-room]").forEach((r) => {
-      const t = +r.dataset.room;
-      const pl = r.querySelector(".hall__plate");
-      if (t >= 0 && t < tankCount() && !pl.contains(document.activeElement)) pl.outerHTML = plateOf(t);
-    });
-  }
-
-  // ---------- 廊下のお客さん：物語の人波と同じ絵。めずらしい魚の前で立ちどまる ----------
-  const V_COLS = ["#2BA3AA", "#FF7A59", "#F5B82E", "#6C8FA8", "#FF6F9E", "#7ED6A7", "#9A8BE0"];
-  const V_SKIN = ["#F2D2B0", "#E0B48C", "#C8956B"];
-  const V_HAIR = ["#4A3428", "#2B2420", "#8A5A3A", "#D9D2C5"];
-  const VI = 'stroke="#1D3A5F" stroke-width="1.6" stroke-linejoin="round"';
-  let visitors = [], visSeed = 0;
-  const vr = () => { visSeed = (visSeed * 9301 + 49297) % 233280; return visSeed / 233280; };
-  // おもしろいお客さん：4人に1人くらい。体（s）・顔（fr）・うしろ姿（bk）
-  const vEyes = (y = 14, a = 17, b = 23) => `<circle cx="${a}" cy="${y}" r="1.3" fill="#1D3A5F"/><circle cx="${b}" cy="${y}" r="1.3" fill="#1D3A5F"/>`;
-  const vLegs = (c = "#36506E") => `<g class="v-legs"><rect class="v-l" x="13" y="44" width="6" height="13" rx="3" fill="${c}" ${VI}/><rect class="v-r" x="21" y="44" width="6" height="13" rx="3" fill="${c}" ${VI}/></g>`;
-  const vBody = (c) => `<rect x="9" y="22" width="22" height="25" rx="9" fill="${c}" ${VI}/>`;
-  const OCTO = `<g class="v-ten"><path d="M10 9 Q8 14 6 17 M14 10 Q13 15 11 18 M26 10 Q27 15 29 18 M30 9 Q32 14 34 17" fill="none" stroke="#E2504A" stroke-width="2.6" stroke-linecap="round"/></g><path d="M9 10 Q9 -3 20 -3 Q31 -3 31 10 Q20 13 9 10Z" fill="#FF5C57" ${VI}/>`;
-  const ALIEN = `<path d="M14 4 Q10 -2 8 -4 M26 4 Q30 -2 32 -4" fill="none" stroke="#1D3A5F" stroke-width="1.6"/><circle cx="8" cy="-4" r="2.2" fill="#F5B82E" ${VI}/><circle cx="32" cy="-4" r="2.2" fill="#F5B82E" ${VI}/>`;
-  const ANT = `<path d="M20 4 V-2" stroke="#1D3A5F" stroke-width="1.6"/><circle class="v-ant" cx="20" cy="-3" r="2.4" fill="#FF7A59" ${VI}/>`;
-  const FISHHEAD = (c) => `<path d="M6 14 Q12 0 26 4 Q34 7 34 14 Q34 21 26 24 Q12 28 6 14Z" fill="${c}" ${VI}/>`;
-  const SHARKHOOD = (c) => `<path d="M20 -6 L25 4 L15 4Z" fill="${c}" ${VI}/><path d="M8 18 Q6 3 20 3 Q34 3 32 18 Q32 25 20 25 Q8 25 8 18Z" fill="${c}" ${VI}/>`;
-  const V_FUNNY = [
-    { s: vLegs() + vBody("#2BA3AA"), // 魚かぶり
-      fr: FISHHEAD("#FF8A4C") + `<path d="M6 14 L0 8 L1 20Z" fill="#FF8A4C" ${VI}/><circle cx="26" cy="11" r="3.6" fill="#fff" ${VI}/><circle cx="27" cy="11" r="1.5" fill="#1D3A5F"/><path d="M31 17 Q28 19 26 17" fill="none" ${VI}/><path d="M15 6 Q18 14 15 22" fill="none" stroke="#1D3A5F" stroke-width="1.2"/>`,
-      bk: FISHHEAD("#E8733A") + `<path d="M14 4 Q20 -3 27 4" fill="#FF8A4C" ${VI}/>` },
-    { s: vLegs("#5B6B7A") + vBody("#8A97A3"), // 潜水士
-      fr: `<circle cx="20" cy="13" r="12" fill="#E0A21A" ${VI}/><circle cx="20" cy="13" r="7" fill="#BFE6EE" ${VI}/><circle cx="20" cy="13" r="5" fill="#F2D2B0"/>${vEyes(12.5, 18, 22)}<path d="M18 15.5 Q20 17 22 15.5" fill="none" stroke="#1D3A5F" stroke-width="1"/><circle cx="9.5" cy="13" r="1.3" fill="#1D3A5F"/><circle cx="30.5" cy="13" r="1.3" fill="#1D3A5F"/><circle cx="20" cy="2.5" r="1.3" fill="#1D3A5F"/>`,
-      bk: `<circle cx="20" cy="13" r="12" fill="#C98A12" ${VI}/><circle cx="20" cy="13" r="4" fill="#E0A21A" ${VI}/><path d="M20 25 Q30 30 28 40" fill="none" stroke="#1D3A5F" stroke-width="2"/>` },
-    { s: vLegs() + vBody("#F5B82E"), // タコぼうし
-      fr: `<circle cx="20" cy="15" r="8.5" fill="#E0B48C" ${VI}/>${vEyes(16)}<path d="M18 19 Q20 20.5 22 19" fill="none" stroke="#1D3A5F" stroke-width="1"/>${OCTO}<circle cx="16" cy="4" r="2" fill="#fff" ${VI}/><circle cx="24" cy="4" r="2" fill="#fff" ${VI}/><circle cx="16.5" cy="4.3" r=".9" fill="#1D3A5F"/><circle cx="24.5" cy="4.3" r=".9" fill="#1D3A5F"/>`,
-      bk: `<circle cx="20" cy="15" r="8.5" fill="#4A3428" ${VI}/>${OCTO}` },
-    { s: vLegs() + vBody("#9A8BE0"), // アフロ
-      fr: `<circle cx="20" cy="9" r="15" fill="#FF6F9E" ${VI}/><circle cx="8" cy="6" r="2" fill="#E0507F"/><circle cx="30" cy="3" r="2.4" fill="#E0507F"/><circle cx="22" cy="-2" r="1.8" fill="#E0507F"/><circle cx="20" cy="15" r="7.5" fill="#C8956B" ${VI}/>${vEyes(15)}<path d="M17 18 Q20 20.5 23 18" fill="none" stroke="#1D3A5F" stroke-width="1"/>`,
-      bk: `<circle cx="20" cy="9" r="15" fill="#FF6F9E" ${VI}/><circle cx="12" cy="12" r="2.4" fill="#E0507F"/><circle cx="27" cy="6" r="2" fill="#E0507F"/><circle cx="18" cy="2" r="1.8" fill="#E0507F"/>` },
-    { s: vLegs("#7C8C9C") + vBody("#B9C6D2"), // ロボット
-      fr: `${ANT}<rect x="9" y="4" width="22" height="17" rx="4" fill="#D7E1EA" ${VI}/><rect x="12" y="8" width="16" height="7" rx="2" fill="#1D3A5F"/><circle cx="16" cy="11.5" r="1.8" fill="#7EF0E0"/><circle cx="24" cy="11.5" r="1.8" fill="#7EF0E0"/><path d="M15 18 H25" stroke="#1D3A5F" stroke-width="1.4" stroke-dasharray="2 1.5"/>`,
-      bk: `${ANT}<rect x="9" y="4" width="22" height="17" rx="4" fill="#B9C6D2" ${VI}/><circle cx="14" cy="9" r="1.2" fill="#1D3A5F"/><circle cx="26" cy="9" r="1.2" fill="#1D3A5F"/><rect x="15" y="12" width="10" height="5" rx="1.5" fill="#D7E1EA" ${VI}/>` },
-    { s: vLegs("#4E8A5C") + vBody("#7ED6A7"), // うちゅうじん
-      fr: `${ALIEN}<ellipse cx="20" cy="12" rx="12" ry="11" fill="#8BE08F" ${VI}/><ellipse cx="15" cy="13" rx="3.6" ry="4.6" fill="#1D3A5F" transform="rotate(-18 15 13)"/><ellipse cx="25" cy="13" rx="3.6" ry="4.6" fill="#1D3A5F" transform="rotate(18 25 13)"/><circle cx="14" cy="11.5" r="1" fill="#fff"/><circle cx="24" cy="11.5" r="1" fill="#fff"/><path d="M18.5 19.5 Q20 20.5 21.5 19.5" fill="none" stroke="#1D3A5F" stroke-width="1"/>`,
-      bk: `${ALIEN}<ellipse cx="20" cy="12" rx="12" ry="11" fill="#74C97A" ${VI}/>` },
-    { s: vLegs() + vBody("#6C8FA8"), // サメのフード
-      fr: SHARKHOOD("#6C8FA8") + `<circle cx="20" cy="15" r="7" fill="#F2D2B0" ${VI}/><path d="M13 10 L15 12 L17 10 L19 12 L21 10 L23 12 L25 10 L27 12" fill="#fff" ${VI}/>${vEyes(15.5)}<circle cx="20" cy="19" r="1.3" fill="#1D3A5F"/>`,
-      bk: SHARKHOOD("#5A7C94") + `<path d="M20 4 V24" stroke="#1D3A5F" stroke-width="1"/>` },
-    { s: vLegs("#F5B82E") + `<rect x="8" y="20" width="24" height="28" rx="11" fill="#2B3A4F" ${VI}/><ellipse cx="20" cy="35" rx="7.5" ry="11" fill="#F3EDE2"/><path d="M8 26 Q2 33 6 39" fill="#2B3A4F" ${VI}/><path d="M32 26 Q38 33 34 39" fill="#2B3A4F" ${VI}/>`, // ペンギン
-      fr: `<circle cx="20" cy="12" r="10.5" fill="#2B3A4F" ${VI}/><ellipse cx="20" cy="15" rx="6.5" ry="6" fill="#F2D2B0" ${VI}/>${vEyes(14)}<path d="M18 18 L22 18 L20 21Z" fill="#F5B82E" ${VI}/>`,
-      bk: `<circle cx="20" cy="12" r="10.5" fill="#2B3A4F" ${VI}/><path d="M14 4 Q20 1 26 4" fill="none" stroke="#45597A" stroke-width="1.4"/>` },
-  ];
-  const isFunny = (k) => (k * 7 + 3) % 4 === 0;
-  function personSVG(k, kid) {
-    if (isFunny(k)) {
-      const f = V_FUNNY[(k * 5 + Math.floor(k / 4)) % V_FUNNY.length];
-      return `<svg viewBox="0 0 40 64" aria-hidden="true"><g transform="translate(0 ${kid ? 22 : 8}) scale(${kid ? .72 : 1}) translate(${kid ? 7.8 : 0} 0)">${f.s}<g>${f.fr}</g><g class="v-back">${f.bk}</g></g></svg>`;
-    }
-    const c = V_COLS[k % V_COLS.length], sk = V_SKIN[k % 3], hr = V_HAIR[k % 4];
-    const leg = kid ? 9 : 13, top = kid ? 22 : 8;
-    return `<svg viewBox="0 0 40 64" aria-hidden="true"><g transform="translate(0 ${top}) scale(${kid ? .72 : 1}) translate(${kid ? 7.8 : 0} 0)">
-      ${k % 5 === 1 && kid ? `<path d="M27 20 L33 2" stroke="#1D3A5F" stroke-width="1.4"/><ellipse cx="34" cy="-4" rx="6" ry="7" fill="#FF6F9E" ${VI}/>` : ""}
-      <g class="v-legs"><rect class="v-l" x="13" y="${44 - leg + 13}" width="6" height="${leg}" rx="3" fill="#36506E" ${VI}/><rect class="v-r" x="21" y="${44 - leg + 13}" width="6" height="${leg}" rx="3" fill="#36506E" ${VI}/></g>
-      <rect x="9" y="22" width="22" height="${kid ? 26 : 25}" rx="9" fill="${c}" ${VI}/>
-      <circle cx="20" cy="14" r="9" fill="${sk}" ${VI}/>
-      <path d="M11 13 Q12 4 20 4 Q28 4 29 13 Q24 9 20 9.5 Q15 9 11 13Z" fill="${hr}" ${VI}/>
-      <circle class="v-back" cx="20" cy="14" r="9" fill="${hr}" ${VI}/>
-      ${k % 6 === 3 && !kid ? `<path d="M9 9 H31 M13 9 Q13 0 20 0 Q27 0 27 9" fill="#F3EDE2" ${VI}/>` : ""}
-    </g></svg>`;
-  }
   // めずらしさ：水槽にいちばん めずらしい魚がいれば、そのぶん よく立ちどまる
   function rareOf(t) {
     let best = 0;
@@ -1557,83 +1366,49 @@ const Aquarium = (() => {
     }
     return best;
   }
-  function buildVisitors() {
-    visitors = [];
-    visSeed = 7;
-    hallTrack.querySelectorAll(".hall__room[data-room]").forEach((room) => {
-      const t = +room.dataset.room;
-      if (t >= tankCount()) return;
-      const n = t < 0 ? 2 : fishOf(t).length ? Math.min(5, 1 + Math.floor(fishOf(t).length / 4)) : 0;
-      if (!n) return;
-      const lane = document.createElement("div");
-      lane.className = "hall__visitors";
-      lane.setAttribute("aria-hidden", "true");
-      room.appendChild(lane);
-      const rare = t < 0 ? 2 : rareOf(t);
-      for (let i = 0; i < n; i++) {
-        const k = (t + 8) * 3 + i, kid = (k % 3) === 1;
-        const el = document.createElement("span");
-        el.className = "hall__vis" + (kid ? " is-kid" : "");
-        el.innerHTML = `<i class="hall__say"></i>${personSVG(k, kid)}`;
-        el.style.zIndex = String(2 + (i % 3));
-        lane.appendChild(el);
-        visitors.push({ el, lane, rare, show: t < 0, x: vr(), dir: vr() < .5 ? -1 : 1, v: (kid ? .07 : .05) + vr() * .03, stop: 0, done: false, wait: 0 });
-      }
-    });
-    visitors.forEach((p) => place(p));
-  }
-  function place(p) {
-    const w = p.lane.clientWidth;
-    p.el.style.transform = `translateX(${(p.x * w).toFixed(1)}px) scaleX(${p.dir})`;
-  }
-  function say(p, txt) {
-    const b = p.el.querySelector(".hall__say");
-    b.textContent = txt;
-    b.classList.remove("is-on");
-    void b.offsetWidth;
-    if (txt) b.classList.add("is-on");
-  }
-  // さわると びくっ と跳ねる
-  function jump(el) {
-    const p = visitors.find((v) => v.el === el);
-    if (p) say(p, "！");
-    Sound.sfx("sursaut");
-    el.classList.remove("is-jump");
-    void el.offsetWidth;
-    el.classList.add("is-jump");
-    clearTimeout(el._jt);
-    el._jt = setTimeout(() => el.classList.remove("is-jump"), 560);
-  }
-  function walk(dt) {
-    if (calm.matches || !visitors.length) return;
-    for (const p of visitors) {
-      if (p.wait > 0) { p.wait -= dt; continue; } // 外で少し待ってから入ってくる
-      if (p.stop > 0) {
-        p.stop -= dt;
-        if (p.stop <= 0) { p.el.classList.remove("is-look"); say(p, ""); }
-        continue;
-      }
-      p.x += p.dir * p.v * dt;
-      p.el.classList.add("is-walk");
-      const front = p.x > .3 && p.x < .7;
-      if (!front) p.done = false;
-      // ガラスの前：めずらしい魚がいるほど、よく立ちどまる
-      if (front && !p.done) {
-        p.done = true;
-        const chance = [.25, .45, .75, .95][p.rare];
-        if (Math.random() < chance) {
-          p.stop = 2.2 + Math.random() * 2.8 + p.rare * .6;
-          p.el.classList.remove("is-walk");
-          p.el.classList.add("is-look");
-          say(p, p.rare === 3 ? "♥" : p.rare === 2 ? "！" : "");
-          if (p.rare >= 2 && !p.show) { stats.looks = (stats.looks || 0) + 1; if (stats.looks % 5 === 0) save(); }
-        }
-      }
-      if (p.x < -.08 || p.x > 1.08) { p.dir = p.x < 0 ? 1 : -1; p.wait = 1 + Math.random() * 4; p.el.classList.remove("is-walk"); }
-      place(p);
-    }
-  }
-  addEventListener("resize", () => visitors.forEach(place));
+  // 廊下（js/hall.js）にわたす いまのようす
+  Hall.mount(hall, {
+    state: () => ({
+      count: tankCount(), max: TANK_MAX, price: TANK_PRICES[tankCount()], money: money(), rate: perHour(),
+      seas: stats.seas, name: stats.aquaName || "", ups: stats.shops || [], ref: tank.clientWidth || 1000,
+      ready: stats.onboard === "done", quests: stats.quests || null,
+      tanks: tankIds().map((t) => ({
+        name: nameOf(t), deco: decoOf(t), cap: aquaMax(t), sets: setsDone(t).length, rare: rareOf(t),
+        hungry: fishOf(t).length > 0 && fullness(Date.now(), t) < 0.25,
+        fish: fishOf(t).map((a) => ({ id: a.id, cm: specimenCm(fishData.find((f) => f.id === a.id), a.s) })),
+        items: itemsOf(t).filter((it) => it.placed).map(({ id, x, y, flip }) => ({ id, x, y, flip })),
+      })),
+      medals: Medals.LIST.map(({ id, k, name, desc, c }) => ({ id, k, name, desc, c, on: !!(stats.medals && stats.medals[id]) })),
+    }),
+    light: () => ({ night, dusk }),
+    enter: enterTank, buyTank, paint, close,
+    rename(t, v) {
+      if (!Array.isArray(stats.tankNames)) stats.tankNames = [];
+      const old = nameOf(t);
+      stats.tankNames[t] = v && v !== _t("水槽{n}", { n: t + 1 }) ? v : "";
+      if (nameOf(t) !== old) save();
+    },
+    buyShop(id) {
+      const U = HALL_SHOPS.find((x) => x.id === id);
+      if (!U || (stats.shops || []).includes(id) || money() < U.price) return;
+      accrue();
+      stats.spent += U.price;
+      stats.shops = [...(stats.shops || []), id];
+      save();
+      renderCollection(catches, openDetail);
+    },
+    setName(v) { stats.aquaName = v; save(); },
+    setQuests(q) { stats.quests = q; save(); },
+    claim(i, g) {
+      stats.quests.list[i].ok = 1;
+      stats.questEarned = (stats.questEarned || 0) + g;
+      save();
+      renderCollection(catches, openDetail);
+    },
+    look() { stats.looks = (stats.looks || 0) + 1; if (stats.looks % 5 === 0) save(); },
+    sfx: (n, v) => Sound.sfx(n, v),
+    gong: () => Sound.gong(),
+  });
 
   function winRadius(win) {
     const cs = getComputedStyle(win);
@@ -1645,31 +1420,18 @@ const Aquarium = (() => {
   }
   const EASE = "cubic-bezier(.6, 0, .2, 1)";
 
-  function medalTip(btn) {
-    const tip = $("caseTip");
-    if (!tip) return;
-    hallTrack.querySelectorAll(".case__m.is-sel").forEach((b) => b.classList.remove("is-sel"));
-    if (!btn || tip.dataset.id === btn.dataset.medal) { tip.classList.remove("is-on"); tip.dataset.id = ""; return; }
-    const m = Medals.LIST.find((x) => x.id === btn.dataset.medal);
-    const on = btn.classList.contains("is-on");
-    btn.classList.add("is-sel");
-    tip.dataset.id = m.id;
-    tip.innerHTML = `<b>${escH(on ? m.name : "???")}</b><span>${escH(on ? m.desc : _t("まだもらっていない"))}</span>`;
-    tip.classList.remove("is-on"); void tip.offsetWidth; tip.classList.add("is-on");
-  }
-  function showHall(anim) {
+  // where：水槽の番号か "door"（入口）
+  function showHall(anim, where = cur) {
     inHall = true;
     root.classList.add("in-hall");
     select(null);
-    renderHall();
     hall.hidden = false;
     hall.classList.remove("is-leaving");
     hall.classList.toggle("is-coming", !!anim);
-    hallTrack.scrollLeft = leftOf(cur);
-    mapOn();
+    Hall.show(where);
   }
   function enterTank(t) {
-    const win = hallTrack.querySelector(`.hall__win[data-tank="${t}"]`);
+    const win = hall.querySelector(`.hall__win[data-tank="${t}"]`);
     cur = t;
     openId = null;
     select(null);
@@ -1681,6 +1443,7 @@ const Aquarium = (() => {
     updateLife();
     const from = win ? insetOf(win) : "inset(30% 20% round 18px)";
     inHall = false;
+    Hall.hide();
     hall.classList.remove("is-coming");
     hall.classList.add("is-leaving");
     tank.animate([{ clipPath: from }, { clipPath: "inset(0px 0px 0px 0px round 12px)" }], { duration: 600, easing: EASE });
@@ -1690,7 +1453,7 @@ const Aquarium = (() => {
   function toHall() {
     if (inHall) return;
     showHall(true);
-    const win = hallTrack.querySelector(`.hall__win[data-tank="${cur}"]`);
+    const win = hall.querySelector(`.hall__win[data-tank="${cur}"]`);
     if (win) tank.animate([{ clipPath: "inset(0px 0px 0px 0px round 12px)" }, { clipPath: insetOf(win) }], { duration: 480, easing: EASE });
     food.forEach((p) => p.el.remove());
     food = [];
@@ -1708,9 +1471,8 @@ const Aquarium = (() => {
     stats.tankDeco[n] = stats.sea || "port";
     save();
     renderCollection(catches, openDetail);
-    renderHall();
-    hallTrack.scrollTo({ left: leftOf(n) });
-    const w = hallTrack.querySelector(`.hall__win[data-tank="${n}"]`);
+    Hall.show(n);
+    const w = hall.querySelector(`.hall__win[data-tank="${n}"]`);
     if (w) w.animate([{ transform: "scale(.6)", opacity: 0 }, { transform: "scale(1.06)", opacity: 1, offset: .7 }, { transform: "scale(1)" }], { duration: 650, easing: "cubic-bezier(.3,1.4,.5,1)" });
     showNotice(_t("水槽{n}ができました（{p}）。タップして魚を入れよう！", { n: n + 1, p: yen(price) }));
   }
@@ -1721,43 +1483,8 @@ const Aquarium = (() => {
     if (!Array.isArray(stats.tankDeco)) stats.tankDeco = ["port"];
     stats.tankDeco[t] = open[(i + 1) % open.length];
     save();
-    const win = hallTrack.querySelector(`.hall__win[data-tank="${t}"]`);
-    if (win) win.dataset.deco = decoOf(t);
-    hallTick();
-    if (win) win.querySelector(".hall__bed").innerHTML = floorSVG(decoOf(t));
     if (t === cur) { tank.dataset.deco = decoOf(t); setFloor(); }
   }
-  hall.addEventListener("click", (e) => {
-    const win = e.target.closest(".hall__win[data-tank]");
-    const go = e.target.closest("[data-go]");
-    const pt = e.target.closest("[data-paint]");
-    if (pt) return paint(+pt.dataset.paint);
-    const vis = e.target.closest(".hall__vis");
-    if (vis) return jump(vis);
-    if (e.target.closest("[data-buytank]")) return buyTank();
-    const md = e.target.closest("[data-medal]");
-    if (md) return medalTip(md);
-    if (e.target.closest(".hall__case")) return medalTip(null);
-    if (go) return hallTrack.scrollTo({ left: leftOf(+go.dataset.go), behavior: "smooth" });
-    if (win) enterTank(+win.dataset.tank);
-  });
-  // 名前を変える：入力中は幅を合わせ、Enter か外をタップで決定
-  // 名前をタップしたら全体を選ぶ：そのまま打てば新しい名前になる
-  hall.addEventListener("focusin", (e) => { const n = e.target.closest(".hall__name"); if (n) setTimeout(() => n.select(), 0); });
-  hall.addEventListener("input", (e) => { const n = e.target.closest(".hall__name"); if (n) n.style.width = nameW(n.value || " "); });
-  hall.addEventListener("keydown", (e) => { const n = e.target.closest(".hall__name"); if (!n) return; if (e.key === "Enter") n.blur(); if (e.key === "Escape") { n.value = nameOf(+n.dataset.name); n.blur(); } e.stopPropagation(); });
-  hall.addEventListener("focusin", (e) => { const n = e.target.closest(".hall__name"); if (n) n.select(); });
-  hall.addEventListener("focusout", (e) => {
-    const n = e.target.closest(".hall__name");
-    if (!n) return;
-    const t = +n.dataset.name, v = n.value.replace(/\s+/g, " ").trim().slice(0, 10);
-    if (!Array.isArray(stats.tankNames)) stats.tankNames = [];
-    const old = nameOf(t);
-    stats.tankNames[t] = v && v !== _t("水槽{n}", { n: t + 1 }) ? v : "";
-    if (nameOf(t) !== old) save();
-    hallMap.querySelector(`[data-go="${t}"]`)?.setAttribute("aria-label", nameOf(t));
-    setTimeout(hallTick, 0);
-  });
   $("aquaBack").addEventListener("click", toHall);
   $("aquaFold").addEventListener("click", () => {
     const folded = root.classList.toggle("is-folded");
@@ -1961,7 +1688,7 @@ const Aquarium = (() => {
 
   addEventListener("keydown", (e) => {
     if (e.key !== "Escape" || root.hidden) return;
-    if (inHall) close(); else toHall();
+    if (!inHall) toHall(); else close();
   });
   addEventListener("resize", () => { if (!root.hidden) showTools(); });
 

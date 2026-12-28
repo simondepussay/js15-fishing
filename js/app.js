@@ -46,6 +46,10 @@ function newStats() {
     tanks: [],      // 2つめからの水槽 { full, fullAt, fedAt, starved, emptyAt, emptyRule }（1つめは上の項目）
     tankDeco: ["port"], // 水槽ごとの飾りつけ（海の id）
     medals: null,   // メダル id → 手に入れた時刻（null = まだ一度も判定していない）
+    shops: [],      // 廊下に作ったお店（HALL_SHOPS の id）。入館料がふえる
+    aquaName: "",   // 水族館の名前（空なら「海の水族館」）
+    quests: null,   // きょうの注文 { day, list: [{ w: だれ, f: 魚, g: お礼, ok }] }
+    questEarned: 0, // 注文のお礼の合計
     looks: 0,       // お客さんが めずらしい魚の前で立ちどまった回数
   };
 }
@@ -232,7 +236,7 @@ function reset() {
 // ---------- 海 ----------
 
 function money() {
-  return stats.totalValue - (stats.catchCut || 0) + stats.sold + stats.gateEarned - stats.spent;
+  return stats.totalValue - (stats.catchCut || 0) + stats.sold + stats.gateEarned + (stats.questEarned || 0) - stats.spent;
 }
 
 // 次の海を開くには、ひとつ前の海の魚を全種類（12種類）1回は釣っていること

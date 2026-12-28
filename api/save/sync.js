@@ -19,7 +19,7 @@
 // ブラウザ（window.Sync）とサーバー（require）の両方で使う。
 
 (function (root) {
-  const COUNTERS = ["totalValue", "catchCut", "fights", "landed", "perfects", "spent", "sold", "gateEarned", "dead", "playSec"];
+  const COUNTERS = ["totalValue", "catchCut", "fights", "landed", "perfects", "spent", "sold", "gateEarned", "dead", "playSec", "questEarned"];
   const BAD = ["__proto__", "prototype", "constructor"];
   const BAG_SIZES = 5;
 
@@ -35,7 +35,7 @@
     if (b === "best") return n === 2 ? "obj" : "max";
     if (b === "bestPerfects") return "max";
     if (b === "first") return n === 2 ? "obj" : "min";
-    if (b === "seas" || b === "storySeen") return "union";
+    if (b === "seas" || b === "storySeen" || b === "shops") return "union";
     if (b === "medals") return n === 2 ? "obj" : "min"; // メダルは消えない（いちばん早く手に入れた時刻）
     if (b === "aquaItems" || b === "graves") return "keyed";
     if (b === "aquaFish") return "multi";

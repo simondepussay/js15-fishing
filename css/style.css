@@ -1084,8 +1084,8 @@ body.aqua-open .hud, body.aqua-open .notice { visibility: hidden; }
   animation: rays 9s ease-in-out infinite alternate;
 }
 @keyframes rays { to { transform: translateX(60px) skewX(-6deg); } }
-.aqua__floor, .hall__bed { position: absolute; inset: 0; pointer-events: none; }
-.aqua__floor svg, .hall__bed svg { display: block; width: 100%; height: 100%; }
+.aqua__floor { position: absolute; inset: 0; pointer-events: none; }
+.aqua__floor svg { display: block; width: 100%; height: 100%; }
 .aqua__glass {
   position: absolute;
   inset: 0;
@@ -2759,122 +2759,6 @@ body[data-sea="ryugu"] {
   .aqua.is-folded .aqua__fold svg { transform: rotate(-90deg); }
 }
 
-/* 廊下 */
-.hall {
-  position: absolute; inset: 0; z-index: 5;
-  display: flex; flex-direction: column;
-  background: linear-gradient(#24476B, #1A3552 72%, #13283E);
-  animation: hall-in .28s both;
-}
-.hall[hidden] { display: none; }
-.hall.is-leaving { animation: hall-out .22s both; pointer-events: none; }
-.hall.is-coming { animation: hall-in .26s .32s both; }
-@keyframes hall-in { from { opacity: 0; } }
-@keyframes hall-out { to { opacity: 0; } }
-.hall::before { content: ""; position: absolute; inset: 0; background: repeating-linear-gradient(90deg, rgba(255, 255, 255, .035) 0 2px, transparent 2px 90px); pointer-events: none; }
-.hall__head { position: relative; z-index: 2; display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 14px 18px 0; }
-.hall__head h2 { margin: 0; font-family: var(--serif); letter-spacing: .2em; color: #F3EDE2; font-size: 20px; }
-.hall__head .modal__close { position: static; }
-.hall__map { display: flex; gap: 9px; align-items: center; padding: 9px 13px 7px; border: 2px solid #1D3A5F; border-radius: 14px; background: #F3EDE2; }
-.hall__map button { all: unset; cursor: pointer; width: 28px; height: 19px; box-sizing: border-box; border: 2px solid #1D3A5F; border-radius: 10px 10px 4px 4px; background: #5FC3CB; transition: transform .35s cubic-bezier(.3, 1.6, .5, 1), background .2s; }
-.hall__map button.is-on { transform: translateY(-3px) scale(1.15); background: #FF7A59; }
-.hall__map button.is-buy { background: #E6DCCB; display: grid; place-items: center; font: 800 13px/1 system-ui; color: #1D3A5F; }
-.hall__map button:focus-visible { outline: 3px solid #F5B82E; outline-offset: 2px; }
-.hall__track { position: relative; z-index: 1; flex: 1; display: flex; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; overscroll-behavior-x: contain; }
-.hall__track::-webkit-scrollbar { display: none; }
-.hall__room { position: relative; flex: 0 0 100%; scroll-snap-align: center; display: grid; place-items: center; align-content: center; gap: 26px; padding: 18px 0 84px; box-sizing: border-box; }
-.hall__win {
-  position: relative; width: min(78%, 760px); aspect-ratio: 16 / 8.4; max-height: 56svh; padding: 0; cursor: zoom-in;
-  border: 4px solid #1D3A5F; border-radius: 180px 180px 22px 22px; overflow: hidden;
-  background: linear-gradient(#C9F3F4, #7FD6DB 40%, #3EA3B0);
-  box-shadow: 0 0 0 10px #F3EDE2, 0 0 0 14px #1D3A5F, 0 0 60px 18px rgba(95, 195, 203, .22);
-  container-type: inline-size;
-  transition: transform .45s cubic-bezier(.3, 1.6, .5, 1);
-}
-.hall__win:hover { transform: scale(1.025); }
-.hall__win:focus-visible { outline: 4px solid #F5B82E; outline-offset: 16px; }
-.hall__win[data-deco="kuroshio"] { background: linear-gradient(#BFE3F5, #4F8FD0 42%, #1E4E8C); }
-.hall__win[data-deco="sango"]    { background: linear-gradient(#DDFCF4, #6AD8CB 40%, #1F9AA8); }
-.hall__win[data-deco="shinkai"]  { background: linear-gradient(#35598A, #1B3359 45%, #0B1730); }
-.hall__win[data-deco="ryugu"]    { background: linear-gradient(#D6F6EC, #49BFA9 42%, #1D6E68); }
-.hall__deco { position: absolute; transform: translate(-50%, -100%) scaleX(var(--flip, 1)); pointer-events: none; }
-.hall__deco svg { display: block; width: 100%; height: auto; overflow: visible; filter: brightness(calc(1 - .5 * var(--night))) saturate(calc(1 - .4 * var(--night))) drop-shadow(0 4px 3px rgba(60, 40, 10, .22)); }
-.hall__win[data-deco="sango"] .hall__win[data-deco="shinkai"] .hall__win[data-deco="ryugu"] .hall__shine { position: absolute; left: 12%; top: 8%; width: 40%; height: 20%; border-top: 6px solid rgba(255, 255, 255, .4); border-radius: 50%; transform: rotate(-8deg); pointer-events: none; }
-.hall__fish { position: absolute; z-index: 200; left: 0; top: var(--y); width: var(--w); animation: hall-swim var(--d) ease-in-out var(--delay) infinite alternate; }
-.hall__fish > span { display: block; animation: hall-turn var(--d) steps(1) var(--delay) infinite alternate; }
-.hall__fish svg { display: block; width: 100%; height: auto; }
-.hall__win[data-deco="shinkai"] .hall__fish svg { filter: brightness(.8); }
-@keyframes hall-swim { from { transform: translateX(var(--x0)); } to { transform: translateX(var(--x1)); } }
-@keyframes hall-turn { 0% { transform: scaleX(-1); } 50% { transform: scaleX(1); } }
-.hall__empty { position: absolute; inset: 0; display: grid; place-items: center; color: rgba(255, 255, 255, .85); font-weight: 700; font-size: 14px; text-shadow: 0 1px 2px rgba(0, 0, 0, .3); }
-.hall__plate { position: relative; display: flex; align-items: center; gap: 10px; padding: 5px 8px 6px 14px; border: 2px solid #1D3A5F; border-radius: 8px; background: #F3EDE2; color: #1D3A5F; box-shadow: 0 4px 0 #1D3A5F; font-size: 13px; white-space: nowrap; }
-.hall__plate b { font-family: var(--serif); letter-spacing: .08em; }
-.hall__plate .hall__count { font-weight: 700; opacity: .75; }
-.hall__plate .hall__set { color: #E0A21A; font-weight: 800; }
-.hall__plate .hall__hungry { padding: 1px 7px; border-radius: 9px; background: #FF7A59; color: #fff; font-size: 11px; font-weight: 800; }
-.hall__paint { all: unset; cursor: pointer; display: grid; place-items: center; width: 26px; height: 26px; border: 2px solid #1D3A5F; border-radius: 50%; background: var(--c, #5BC7CD); transition: transform .35s cubic-bezier(.3, 1.8, .5, 1); }
-.hall__paint:hover { transform: rotate(-20deg) scale(1.12); }
-.hall__paint svg { width: 14px; height: 14px; }
-.hall__lock { display: grid; place-items: center; cursor: default; background: repeating-linear-gradient(45deg, #2B4866 0 12px, #24405C 12px 24px) !important; }
-.hall__buy { all: unset; cursor: pointer; display: grid; justify-items: center; gap: 4px; padding: 12px 22px; border: 3px solid #1D3A5F; border-radius: 20px 20px 20px 5px; background: #F5B82E; color: #1D3A5F; font-weight: 800; box-shadow: 0 5px 0 #1D3A5F; transition: transform .4s cubic-bezier(.3, 1.7, .5, 1); }
-.hall__buy b { font-size: 22px; }
-.hall__buy:hover:not([aria-disabled="true"]) { transform: scale(1.07) rotate(-2deg); }
-.hall__buy[aria-disabled="true"] { cursor: not-allowed; background: #D8CFC0; }
-.hall__buy small { font-size: 11px; font-weight: 700; }
-.hall__floor { position: absolute; left: 0; right: 0; bottom: 0; height: 70px; z-index: 0; background: linear-gradient(#3A5A7A, #2B4866); border-top: 3px solid #1D3A5F; }
-@media (max-width: 760px) {
-  .hall__head h2 { font-size: 16px; }
-  .hall__win { width: 88%; aspect-ratio: 4 / 3.4; border-radius: 120px 120px 18px 18px; }
-  .hall__room { gap: 22px; padding-bottom: 70px; }
-  .hall__floor { height: 56px; }
-}
-@media (prefers-reduced-motion: reduce) { .hall__fish, .hall__fish > span { animation: none; } }
-/* 水槽の中のボタン（z-index 2000）が廊下の上に出ないように */
-.aqua__tank { isolation: isolate; }
-.hall__head .modal__close { background: #F3EDE2; color: #1D3A5F; border: 2px solid #1D3A5F; }
-/* 廊下の窓も、水槽と同じ昼・夕方・夜 */
-.hall { --night: 0; --dusk: 0; }
-.hall__win:not(.hall__lock)::before, .hall__win:not(.hall__lock)::after { content: ""; position: absolute; inset: 0; pointer-events: none; z-index: 1; }
-.hall__win:not(.hall__lock)::before { opacity: var(--dusk); background: linear-gradient(rgba(255, 150, 90, .5), rgba(255, 120, 140, .18) 45%, transparent 75%); mix-blend-mode: soft-light; }
-.hall__win:not(.hall__lock)::after {
-  opacity: var(--night);
-  background:
-    radial-gradient(1.5px 1.5px at 18% 22%, rgba(220, 245, 255, .9), transparent),
-    radial-gradient(1.5px 1.5px at 62% 14%, rgba(220, 245, 255, .8), transparent),
-    radial-gradient(1.5px 1.5px at 80% 40%, rgba(220, 245, 255, .7), transparent),
-    radial-gradient(1.5px 1.5px at 36% 52%, rgba(220, 245, 255, .7), transparent),
-    radial-gradient(ellipse 30% 70% at 70% -10%, rgba(200, 230, 255, .25), transparent 70%),
-    linear-gradient(rgba(14, 30, 78, .8), rgba(10, 22, 60, .82) 55%, rgba(16, 24, 56, .66));
-}
-.hall__fish svg { filter: brightness(calc(1 - .45 * var(--night))) saturate(calc(1 - .3 * var(--night))); }
-.hall__win[data-deco="shinkai"] .hall__fish svg { filter: brightness(calc(.8 - .3 * var(--night))); }
-.hall__shine, .hall__empty { z-index: 2; }
-.hall__fish { z-index: 2; }
-
-/* ---- 廊下のお客さん ---- */
-.hall__visitors { position: absolute; left: 0; right: 0; bottom: 4px; height: 100px; z-index: 3; pointer-events: none; overflow: visible; }
-.hall__vis { position: absolute; left: -31px; bottom: 0; width: 62px; height: 100px; will-change: transform; }
-.hall__vis .v-back { opacity: 0; transition: opacity .25s; }
-.hall__vis.is-look .v-back { opacity: 1; } /* ガラスを見るときは うしろ姿 */
-.hall__vis svg { display: block; width: 100%; height: 100%; overflow: visible; filter: brightness(calc(1 - .35 * var(--night))); }
-.hall__vis.is-walk svg { animation: vis-bob .42s ease-in-out infinite alternate; }
-.hall__vis.is-walk .v-l { animation: vis-leg .42s ease-in-out infinite alternate; transform-box: fill-box; transform-origin: 50% 0; }
-.hall__vis.is-walk .v-r { animation: vis-leg .42s ease-in-out infinite alternate-reverse; transform-box: fill-box; transform-origin: 50% 0; }
-.hall__vis.is-look svg { animation: vis-look 1.6s ease-in-out infinite; }
-@keyframes vis-bob { to { transform: translateY(-2px); } }
-@keyframes vis-leg { from { transform: rotate(16deg); } to { transform: rotate(-16deg); } }
-@keyframes vis-look { 0%, 100% { transform: none; } 50% { transform: translateY(-1.5px) rotate(-2deg); } }
-.hall__say { position: absolute; left: 50%; top: -4px; transform: translateX(-50%) scale(0); display: grid; place-items: center; min-width: 22px; height: 22px; padding: 0 4px; box-sizing: border-box; border: 2px solid #1D3A5F; border-radius: 11px 11px 11px 3px; background: #fff; color: #FF7A59; font: 900 13px/1 system-ui; font-style: normal; opacity: 0; }
-.hall__say:empty { display: none; }
-.hall__say.is-on { animation: vis-say .5s cubic-bezier(.3, 1.8, .5, 1) forwards; }
-@keyframes vis-say { to { opacity: 1; transform: translateX(-50%) scale(1); } }
-/* 向きを変えても 吹き出しの字は 裏返さない */
-.hall__vis[style*="scaleX(-1)"] .hall__say { transform: translateX(-50%) scaleX(-1) scale(0); }
-.hall__vis[style*="scaleX(-1)"] .hall__say.is-on { animation-name: vis-say-r; }
-@keyframes vis-say-r { to { opacity: 1; transform: translateX(-50%) scaleX(-1) scale(1); } }
-@media (max-width: 760px) { .hall__vis { width: 42px; height: 68px; left: -21px; } .hall__visitors { height: 68px; } }
-@media (prefers-reduced-motion: reduce) { .hall__vis svg, .hall__vis .v-l, .hall__vis .v-r { animation: none !important; } }
-
 /* ---- メダル ---- */
 .medals { list-style: none; margin: 8px 0 0; padding: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 11px; }
 .medal { display: grid; grid-template-columns: 46px 1fr; gap: 9px; align-items: start; padding: 10px 9px; border: 2px dashed rgba(29, 58, 95, .25); border-radius: 12px; min-width: 0; }
@@ -2908,19 +2792,6 @@ body[data-sea="ryugu"] {
 }
 
 /* 水槽の名前：札の上で直接書きかえる */
-.hall__name { all: unset; box-sizing: content-box; min-width: 2.4em; max-width: 11em; padding: 1px 4px; margin-left: -4px; border-radius: 5px; font-family: var(--serif); font-weight: 700; letter-spacing: .08em; color: #1D3A5F; cursor: text; background: linear-gradient(#1D3A5F, #1D3A5F) 4px calc(100% - 1px) / calc(100% - 8px) 1.5px no-repeat; background-color: transparent; transition: background-color .2s, box-shadow .2s; }
-.hall__name:hover { background-color: rgba(29, 58, 95, .07); }
-.hall__name:focus { background-color: #fff; box-shadow: 0 0 0 2px #2BA3AA; background-image: none; }
-
-/* おもしろいお客さん・さわると跳ねる */
-.hall__vis { pointer-events: auto; cursor: pointer; }
-.hall__vis .v-ant { animation: v-blink 1s steps(1) infinite; }
-.hall__vis .v-ten { animation: v-wig 1.2s ease-in-out infinite alternate; transform-box: fill-box; transform-origin: 50% 0; }
-.hall__vis.is-jump svg { animation: vis-jump .55s cubic-bezier(.3, 1.4, .5, 1) !important; }
-@keyframes v-blink { 50% { fill: #FFE27A; } }
-@keyframes v-wig { to { transform: rotate(8deg); } }
-@keyframes vis-jump { 0% { transform: translateY(0) scale(1.06, .9); } 35% { transform: translateY(-22px) scale(.94, 1.08); } 70% { transform: translateY(0) scale(1.08, .9); } 100% { transform: none; } }
-@media (prefers-reduced-motion: reduce) { .hall__vis .v-ant, .hall__vis .v-ten { animation: none; } }
 
 /* ---------- はじめての案内 ---------- */
 /* 釣りのあいだは、下のお知らせを隠す（操作のヒントと重ならないように） */
@@ -3004,35 +2875,6 @@ body.ob-guide #notice { visibility: hidden; }
 html:not([lang="ja"]) .detail__list div { grid-template-columns: 118px 1fr; }
 html:not([lang="ja"]) .book__tabs button { letter-spacing: .04em; font-size: 13px; }
 
-/* ---------- メダルのショーケース（廊下のいちばん手前） ---------- */
-.hall__map button.is-case { width: 19px; border-radius: 50%; background: #F5B82E; display: grid; place-items: center; font: 900 10px/1 system-ui; color: #1D3A5F; }
-.hall__map button.is-case.is-on { background: #F5B82E; }
-.hall__case { gap: 14px; }
-.case__tip { min-height: 46px; display: grid; place-items: center; text-align: center; color: #1D3A5F; opacity: 0; transform: scale(.85); transition: opacity .2s, transform .3s cubic-bezier(.3, 1.6, .5, 1); }
-.case__tip.is-on { opacity: 1; transform: none; background: #FFF8EC; border: 2px solid #1D3A5F; border-radius: 10px; padding: 7px 12px; }
-.case__tip b { display: block; font-size: 14px; }
-.case__tip span { font-size: 11px; opacity: .75; font-weight: 700; }
-.case__plate { background: #C9735C; color: #FFF3E6; border: 2px solid #1D3A5F; border-radius: 8px; padding: 6px 18px; font: 800 14px/1.2 "Hiragino Mincho ProN", "Yu Mincho", serif; letter-spacing: .15em; }
-.case__glass { position: relative; width: min(86vw, 440px); box-sizing: border-box; padding: 6px 8px 0; border: 3px solid #1D3A5F; border-radius: 12px 12px 4px 4px; overflow: hidden;
-  background: radial-gradient(ellipse at top, rgba(255, 236, 180, .35), transparent 65%), linear-gradient(160deg, rgba(255, 255, 255, .22), rgba(190, 230, 240, .10) 40%, rgba(255, 255, 255, .05));
-  box-shadow: 0 0 40px rgba(255, 220, 150, .16); }
-.case__row { display: flex; justify-content: space-around; padding: 22px 4px 0; }
-.case__shelf { display: block; height: 7px; margin: 10px 0 0; background: #9A7658; border: 2px solid #1D3A5F; border-radius: 3px; }
-.case__base { display: block; width: min(86vw, 440px); height: 18px; box-sizing: border-box; background: #6E513E; border: 3px solid #1D3A5F; border-top: none; border-radius: 0 0 8px 8px; margin-top: -14px; }
-.case__m { all: unset; cursor: pointer; position: relative; width: 36px; height: 44px; display: grid; justify-items: center; }
-.case__m::after { content: ""; position: absolute; bottom: 0; width: 15px; height: 5px; border-radius: 2px; background: #1D3A5F; }
-.case__m i { width: 32px; height: 32px; box-sizing: border-box; border-radius: 50%; display: grid; place-items: center; font: normal 700 11px/1 system-ui; color: rgba(255, 255, 255, .3); border: 2px dashed rgba(255, 255, 255, .28); }
-.case__m.is-on i { background: var(--c); border: 3px solid #F2C14E; color: #fff; font: 900 15px/1 "Hiragino Mincho ProN", "Yu Mincho", serif; box-shadow: 0 2px 0 #1D3A5F, 0 0 8px rgba(255, 220, 120, .5); animation: case-bob 3s ease-in-out infinite; }
-.case__m.is-new i { animation: case-drop .9s cubic-bezier(.3, 1.6, .5, 1) .35s both; }
-.case__m.is-sel i { outline: 3px solid #FFF8EC; outline-offset: 2px; }
-.case__m:focus-visible i { outline: 3px solid #F5B82E; outline-offset: 2px; }
-@keyframes case-bob { 50% { transform: translateY(-2px); } }
-@keyframes case-drop { from { transform: translateY(-160px) scale(.6); opacity: 0; } to { transform: none; opacity: 1; } }
-.case__shine { position: absolute; top: -20%; left: -60px; width: 44px; height: 140%; background: linear-gradient(90deg, transparent, rgba(255, 255, 255, .26), transparent); transform: rotate(18deg); animation: case-shine 6s ease-in-out infinite; pointer-events: none; }
-@keyframes case-shine { 0% { left: -60px; } 40%, 100% { left: 110%; } }
-@media (prefers-reduced-motion: reduce) { .case__m.is-on i, .case__shine { animation: none; } }
-@media (max-width: 760px) { .case__m { width: 30px; height: 38px; } .case__m i { width: 27px; height: 27px; } .case__m.is-on i { font-size: 13px; } }
-
 /* ---------- 音の設定（プロフィールのメニュー） ---------- */
 .snd { display: flex; gap: 8px; margin-bottom: 10px; }
 .snd__b { flex: 1; display: flex; align-items: center; justify-content: center; gap: 6px; font: inherit; font-weight: 700; font-size: 13px; color: #8696A8; padding: 8px 10px; border-radius: 12px; border: 2px solid #E3E8EE; background: #F5F7FA; cursor: pointer; }
@@ -3092,3 +2934,6 @@ body.is-rising :is(.hud, .dock, .seas, .goal, .notice, .guide, .gauge, .combo) {
   .result .result__data div { padding: 4px 6px; }
   .result > .result__share { grid-column: 1; left: 8px; right: auto; top: 8px; }
 }
+
+/* 水槽の中のボタン（z-index 2000）が廊下の上に出ないように */
+.aqua__tank { isolation: isolate; }

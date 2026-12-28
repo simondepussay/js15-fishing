@@ -1,0 +1,236 @@
+/* 水族館の廊下（js/hall.js）。大きさは --u（廊下の高さを 600 としたときの、1 の画面での長さ） */
+.hall {
+  --night: 0; --dusk: 0; --u: 1; --ps: 1;
+  position: absolute; inset: 0; z-index: 5; overflow: hidden; color: #1D3A5F;
+  background: linear-gradient(#24476B, #1A3552 72%, #13283E) 0 0 / 100% var(--floor, 80%) no-repeat, linear-gradient(#3A5A7A, #2B4866 30%, #22394F);
+  animation: hall-in .28s both;
+  -webkit-user-select: none; user-select: none;
+}
+.hall[hidden] { display: none; }
+.hall.is-leaving { animation: hall-out .22s both; pointer-events: none; }
+.hall.is-coming { animation: hall-in .26s .32s both; }
+@keyframes hall-in { from { opacity: 0; } }
+@keyframes hall-out { to { opacity: 0; } }
+.hall__tint { position: absolute; left: 0; right: 0; top: 0; height: var(--floor, 80%); background: var(--tint, transparent); opacity: var(--tint-o, 0); transition: opacity 1s; }
+.hall__track { position: absolute; inset: 0; z-index: 1; overflow-x: auto; overflow-y: hidden; scrollbar-width: none; overscroll-behavior-x: contain; touch-action: pan-x; }
+.hall__track::-webkit-scrollbar { display: none; }
+.hall__world { position: relative; }
+.hbox { position: absolute; left: calc(var(--x) * var(--u) * 1px); top: calc(var(--y) * var(--u) * 1px); width: calc(var(--w) * var(--u) * 1px); height: calc(var(--h) * var(--u) * 1px); box-sizing: border-box; }
+svg.hbox { display: block; overflow: visible; pointer-events: none; }
+.hall__sign, .hall__tap, .hall__up { padding: 0; border: 0; background: none; cursor: pointer; font: inherit; color: inherit; }
+.hall :is(.hall__sign, .hall__tap, .hall__up, .hv, .hv button):focus { outline: none; }
+.hall :is(.hall__sign, .hall__tap, .hall__up, .hv, .hv button):focus-visible { outline: 3px solid #F5B82E; outline-offset: 3px; border-radius: 12px; }
+
+/* 上：入館料・地図・閉じる */
+.hall__head { position: absolute; z-index: 5; top: 0; left: 0; right: 0; display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; padding: 8px 10px 0; pointer-events: none; }
+.hall__head > * { pointer-events: auto; }
+.hall__head .modal__close { position: static; flex: none; background: #F3EDE2; color: #1D3A5F; border: 2px solid #1D3A5F; }
+.hall__gain { display: flex; flex-wrap: wrap; gap: 0 12px; padding: 5px 12px; border: 2px solid #1D3A5F; border-radius: 12px; background: #F3EDE2; font-size: 12px; font-weight: 700; font-variant-numeric: tabular-nums; }
+.hall__gain[hidden] { display: none; }
+.hall__gain b { font-size: 14px; }
+.hall__gain em { font-style: normal; color: #2F7D57; }
+.hall__gain.is-up { animation: hall-pop .5s cubic-bezier(.3, 1.8, .5, 1); }
+@keyframes hall-pop { 40% { transform: scale(1.12); background: #FFD98A; } }
+.hall__map { display: flex; gap: 8px; align-items: center; margin-left: auto; padding: 8px 10px 6px; border: 2px solid #1D3A5F; border-radius: 14px; background: #F3EDE2; overflow-x: auto; scrollbar-width: none; min-width: 0; box-sizing: border-box; }
+.hall__map::-webkit-scrollbar { display: none; }
+.hall__map button { all: unset; position: relative; flex: none; cursor: pointer; width: 26px; height: 20px; box-sizing: border-box; border: 2px solid #1D3A5F; border-radius: 10px 10px 4px 4px; background: #5FC3CB; color: #1D3A5F; display: grid; place-items: center; font: 900 11px/1 system-ui; transition: transform .35s cubic-bezier(.3, 1.6, .5, 1), background .2s; }
+.hall__map button::after { content: ""; position: absolute; inset: -12px -5px; }
+.hall__map .is-case { width: 20px; border-radius: 50%; background: #F5B82E; }
+.hall__map .is-door { width: 17px; border-radius: 9px 9px 0 0; background: linear-gradient(90deg, #F3EDE2 44%, #1D3A5F 44% 56%, #F3EDE2 56%); }
+.hall__map .is-shop { width: 24px; border-radius: 3px; background: linear-gradient(transparent 45%, #F3EDE2 45%), repeating-linear-gradient(90deg, #FF7A59 0 4px, #fff 4px 8px); }
+.hall__map .is-dome { width: 14px; border-radius: 4px; background: linear-gradient(90deg, #2C7E9C, #8FE0E6 40%, #1F6480); }
+.hall__map .is-star { width: 24px; border-radius: 50%; background: radial-gradient(circle at 50% 45%, #FF7A59 28%, #7FD6DB 32%); }
+.hall__map .is-buy { background: #E6DCCB; font-size: 13px; }
+.hall__map button.is-on { transform: translateY(-2px) scale(1.16); box-shadow: 0 3px 0 #FF7A59; }
+.hall__map button:focus-visible { outline: 3px solid #F5B82E; outline-offset: 2px; }
+@media (max-width: 760px) and (orientation: portrait) {
+  .hall__map { flex: 1; width: 0; justify-content: safe center; }
+  .hall__gain { order: 3; }
+}
+
+/* 入口：看板と、外の空 */
+.hall__sign { display: grid; place-items: center; border: calc(var(--u) * 3px) solid #1D3A5F; border-radius: 99px; background: #FF7A59; box-shadow: inset 0 0 0 calc(var(--u) * 5px) #FF7A59, inset 0 0 0 calc(var(--u) * 7px) #FFD9A8; color: #fff; font-weight: 900; white-space: nowrap; }
+.h-night, .h-dome { opacity: var(--night); }
+.h-dome { opacity: calc(.75 * var(--night)); }
+.h-shade { opacity: calc(.62 * var(--night)); }
+.h-sun { opacity: calc(1 - .65 * var(--night)); }
+
+/* 広間の円い水槽：魚がぐるぐる回る */
+.hcyl { overflow: hidden; border: calc(var(--u) * 2.6px) solid #1D3A5F; background: linear-gradient(90deg, #2C7E9C, #8FE0E6 30%, #5FC3CB 70%, #1F6480); }
+.hcyl span { position: absolute; left: 50%; width: 44%; margin-left: -22%; animation: hcyl 12.6s linear infinite; will-change: transform; }
+.hcyl svg { display: block; width: 100%; height: auto; }
+.hcyl::before { content: ""; position: absolute; left: 14%; top: 5%; bottom: 3%; width: 6%; border-radius: 9px; background: rgba(255, 255, 255, .35); }
+.hcyl i { position: absolute; inset: 0; background: #0E1E4E; opacity: calc(.5 * var(--night)); }
+@keyframes hcyl { /* 手前は大きく左右反転、奥は小さく */
+  0% { transform: translateX(-70%) scale(-.1, .8); } 6% { transform: translateX(-62%) scale(-.5, .84); } 25% { transform: scale(-.96, .96); } 44% { transform: translateX(62%) scale(-.5, .84); } 50% { transform: translateX(70%) scale(.1, .78); opacity: 1; }
+  52% { opacity: .5; } 56% { transform: translateX(62%) scale(.36, .68); } 75% { transform: scale(.62, .62); } 94% { transform: translateX(-62%) scale(.36, .68); } 98% { opacity: .5; } 100% { transform: translateX(-70%) scale(-.1, .8); opacity: 1; }
+}
+
+/* お店：まだないときは かげと「＋」 */
+.hall__shop.is-off svg { filter: brightness(0); opacity: .5; }
+.hall__up { display: grid; justify-items: center; align-content: center; gap: 8px; z-index: 1; }
+.hall__up i { display: grid; place-items: center; width: calc(var(--u) * 54px); height: calc(var(--u) * 54px); min-width: 44px; min-height: 44px; border: 3px solid #1D3A5F; border-radius: 50%; background: #F5B82E; font: normal 900 calc(var(--u) * 34px)/1 system-ui; transition: transform .35s cubic-bezier(.3, 1.7, .5, 1); }
+.hall__up b { padding: 4px 14px; border: 2px solid #1D3A5F; border-radius: 99px; background: #F3EDE2; font-size: max(13px, calc(var(--u) * 14px)); }
+@media (hover: hover) { .hall__up:hover i { transform: scale(1.1); } }
+.hall__shop.is-fresh svg { animation: shop-grow .7s cubic-bezier(.3, 1.7, .5, 1); transform-origin: 50% 90%; }
+@keyframes shop-grow { from { transform: scale(.3, 0); } }
+.hall__flash { z-index: 800; border-radius: 50%; opacity: 0; pointer-events: none; background: radial-gradient(closest-side, #fff, rgba(255, 255, 255, .85) 30%, transparent); }
+
+/* お客さん：足もとが (0,0)。1人ずつ別の層で、動かすのは transform だけ */
+.hv { position: absolute; left: 0; top: 0; width: 0; height: 0; will-change: transform; cursor: pointer; }
+.hv.is-out, .hall__room.is-out .hall__win > * { display: none; }
+.hv.is-talk { z-index: 900 !important; }
+.hv > svg, .hv__flip { position: absolute; }
+.hv__shade { left: calc(var(--u) * -27px); top: calc(var(--u) * -11px); width: calc(var(--u) * 100px); height: calc(var(--u) * 49px); pointer-events: none; }
+.hv__flip { left: calc(var(--u) * -27px); top: calc(var(--u) * -88px); width: calc(var(--u) * 54px); height: calc(var(--u) * 88px); }
+.hv__body { display: block; width: 100%; height: 100%; overflow: visible; transform-origin: 50% 100%; filter: brightness(calc(1 - .2 * var(--night))); }
+.hv .v-back { opacity: 0; transition: opacity .25s; }
+.hv.is-look .v-back { opacity: 1; } /* ガラスを見るときは うしろ姿 */
+.hv.is-walk .hv__body { animation: hv-bob .42s ease-in-out infinite alternate; }
+.hv.is-walk .v-l { animation: hv-leg .42s ease-in-out infinite alternate; transform-box: fill-box; transform-origin: 50% 0; }
+.hv.is-walk .v-r { animation: hv-leg .42s ease-in-out infinite alternate-reverse; transform-box: fill-box; transform-origin: 50% 0; }
+.hv.is-look .hv__body { animation: hv-look 1.6s ease-in-out infinite; }
+.hv.is-touch .hv__body { animation: hv-touch .8s ease-in-out infinite alternate; }
+.hv.is-sit .hv__body { transform: translateY(9%); }
+.hv.is-jump .hv__body { animation: hv-jump .55s cubic-bezier(.3, 1.4, .5, 1) !important; }
+@keyframes hv-bob { from { transform: rotate(-2deg); } to { transform: translateY(-3%) rotate(2deg); } }
+@keyframes hv-leg { from { transform: rotate(16deg); } to { transform: rotate(-16deg); } }
+@keyframes hv-look { 50% { transform: translateY(-1.5px) rotate(-2deg); } }
+@keyframes hv-touch { from { transform: rotate(10deg); } to { transform: rotate(20deg); } }
+@keyframes hv-jump { 0% { transform: scale(1.06, .9); } 35% { transform: translateY(-30%) scale(.94, 1.08); } 70% { transform: scale(1.08, .9); } 100% { transform: none; } }
+.hv--piece button { position: absolute; left: calc(var(--u) * -110px); top: calc(var(--u) * -180px); width: calc(var(--u) * 220px); height: calc(var(--u) * 200px); padding: 0; border: 0; background: none; cursor: pointer; transform-origin: 50% 90%; }
+.hv--piece svg { display: block; width: 100%; height: 100%; overflow: visible; }
+.lum { animation: lum 1.4s ease-in-out infinite alternate; }
+@keyframes lum { from { opacity: .45; } }
+
+.hall__bub { position: absolute; left: 0; bottom: calc(var(--u) * 92px); transform: translateX(-50%); width: max-content; max-width: 190px; padding: 6px 11px; border: 2px solid #1D3A5F; border-radius: 13px; background: #fff; font-size: 13px; font-weight: 700; line-height: 1.3; text-align: center; text-wrap: balance; pointer-events: none; animation: hall-bub .3s cubic-bezier(.3, 1.7, .5, 1); }
+.hall__bub::after { content: ""; position: absolute; left: 50%; bottom: -7px; width: 9px; height: 9px; margin-left: -6px; background: #fff; border: solid #1D3A5F; border-width: 0 2px 2px 0; transform: rotate(45deg); }
+@keyframes hall-bub { from { transform: translateX(-50%) scale(.5); opacity: 0; } }
+.hall__voice { position: absolute; z-index: 900; left: calc(var(--x) * var(--u) * 1px); top: calc(var(--y) * var(--u) * 1px); }
+.hall__voice .hall__bub { bottom: 0; }
+.hall__want { position: absolute; left: calc(var(--u) * -8px); bottom: calc(var(--u) * 92px); width: calc(var(--u) * 78px); padding: calc(var(--u) * 6px); box-sizing: border-box; border: 2px solid #1D3A5F; border-radius: 13px 13px 13px 3px; background: #fff; animation: want 1.6s ease-in-out infinite alternate; }
+.hall__want svg { display: block; width: 100%; height: auto; pointer-events: none; }
+@keyframes want { to { transform: translateY(-5px); } }
+.hall__love { position: absolute; left: 0; bottom: calc(var(--u) * 86px); transform: translateX(-50%); font-size: calc(var(--u) * 38px); line-height: 1; color: #FF5C8A; -webkit-text-stroke: 1.5px #1D3A5F; }
+.hall__rain { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 3; pointer-events: none; }
+
+/* 下から出る紙：注文・お店・名前 */
+.hsheet { position: absolute; z-index: 9; left: 50%; bottom: calc(14px + env(safe-area-inset-bottom)); transform: translateX(-50%); width: min(430px, calc(100% - 20px)); max-height: calc(100% - 28px); overflow-y: auto; box-sizing: border-box; padding: 14px 16px 16px; border: 3px solid #1D3A5F; border-radius: 22px; background: #F9F6EC; animation: hsheet .35s cubic-bezier(.3, 1.4, .5, 1); }
+@keyframes hsheet { from { transform: translate(-50%, 40px); opacity: 0; } }
+.hsheet h3 { margin: 0 0 4px; font-size: 16px; }
+.hsheet p { margin: 4px 0 10px; font-size: 15px; line-height: 1.5; }
+.hsheet p.is-mad { color: #B3261E; font-weight: 700; }
+.hsheet__who { display: grid; grid-template-columns: 76px 1fr; gap: 12px; align-items: center; }
+.hsheet__who svg { width: 76px; overflow: visible; }
+.hsheet__fish { display: flex; align-items: center; gap: 10px; margin: 4px 0 12px; padding: 6px 10px; border-radius: 12px; background: #E3F3F4; }
+.hsheet__fish svg { flex: none; width: 78px; height: 46px; }
+.hsheet__fish span { display: grid; gap: 1px; min-width: 0; }
+.hsheet__fish small { font-size: 12px; }
+.hsheet input { width: 100%; box-sizing: border-box; margin: 4px 0 12px; padding: 10px 12px; border: 2px solid #1D3A5F; border-radius: 12px; background: #fff; color: inherit; font: inherit; font-weight: 700; font-size: 17px; -webkit-user-select: text; user-select: text; }
+.hsheet__btns { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; }
+.hsheet__btns button { min-height: 44px; padding: 8px 15px; border: 2px solid #1D3A5F; border-radius: 12px; background: #fff; color: inherit; font: inherit; font-weight: 700; cursor: pointer; }
+.hsheet__btns .is-main { background: #F5B82E; }
+.hsheet :focus-visible { outline: 3px solid #2BA3AA; outline-offset: 2px; }
+
+/* ---------- 水槽の窓 ---------- */
+.hall__win {
+  position: absolute; inset: 0; width: 100%; height: 100%; padding: 0; cursor: zoom-in; box-sizing: border-box;
+  border: 4px solid #1D3A5F; border-radius: calc(var(--u) * 180px) calc(var(--u) * 180px) 22px 22px; overflow: hidden;
+  background: linear-gradient(#C9F3F4, #7FD6DB 40%, #3EA3B0);
+  box-shadow: 0 0 0 10px #F3EDE2, 0 0 0 14px #1D3A5F, 0 0 60px 18px rgba(95, 195, 203, .22);
+  container-type: inline-size;
+  transition: transform .45s cubic-bezier(.3, 1.6, .5, 1);
+}
+@media (hover: hover) { .hall__win:not(.hall__lock):hover { transform: scale(1.02); } }
+.hall__win:focus-visible { outline: 4px solid #F5B82E; outline-offset: 16px; }
+.hall__win[data-deco="kuroshio"] { background: linear-gradient(#BFE3F5, #4F8FD0 42%, #1E4E8C); }
+.hall__win[data-deco="sango"]    { background: linear-gradient(#DDFCF4, #6AD8CB 40%, #1F9AA8); }
+.hall__win[data-deco="shinkai"]  { background: linear-gradient(#35598A, #1B3359 45%, #0B1730); }
+.hall__win[data-deco="ryugu"]    { background: linear-gradient(#D6F6EC, #49BFA9 42%, #1D6E68); }
+.hall__deco { position: absolute; transform: translate(-50%, -100%) scaleX(var(--flip, 1)); pointer-events: none; }
+.hall__deco svg { display: block; width: 100%; height: auto; overflow: visible; filter: brightness(calc(1 - .5 * var(--night))) saturate(calc(1 - .4 * var(--night))) drop-shadow(0 4px 3px rgba(60, 40, 10, .22)); }
+.hall__shine { position: absolute; left: 12%; top: 8%; width: 40%; height: 20%; border-top: 6px solid rgba(255, 255, 255, .4); border-radius: 50%; transform: rotate(-8deg); pointer-events: none; }
+.hall__fish { position: absolute; z-index: 200; left: 0; top: var(--y); width: var(--w); animation: hall-swim var(--d) ease-in-out var(--delay) infinite alternate; }
+.hall__fish > span { display: block; animation: hall-turn var(--d) steps(1) var(--delay) infinite alternate; }
+.hall__fish svg { display: block; width: 100%; height: auto; }
+.hall__win[data-deco="shinkai"] .hall__fish svg { filter: brightness(.8); }
+@keyframes hall-swim { from { transform: translateX(var(--x0)); } to { transform: translateX(var(--x1)); } }
+@keyframes hall-turn { 0% { transform: scaleX(-1); } 50% { transform: scaleX(1); } }
+.hall__empty { position: absolute; inset: 0; display: grid; place-items: center; color: rgba(255, 255, 255, .85); font-weight: 700; font-size: 14px; text-shadow: 0 1px 2px rgba(0, 0, 0, .3); }
+.hall__plate { position: absolute; z-index: 90; left: 50%; bottom: 0; transform: translate(-50%, 82%) scale(var(--ps)); display: flex; align-items: center; gap: 10px; padding: 5px 8px 6px 14px; border: 2px solid #1D3A5F; border-radius: 8px; background: #F3EDE2; color: #1D3A5F; box-shadow: 0 4px 0 #1D3A5F; font-size: 13px; white-space: nowrap; }
+.hall__plate b { font-family: var(--serif); letter-spacing: .08em; }
+.hall__plate .hall__count { font-weight: 700; opacity: .75; }
+.hall__plate .hall__set { color: #E0A21A; font-weight: 800; }
+.hall__plate .hall__hungry { padding: 1px 7px; border-radius: 9px; background: #FF7A59; color: #fff; font-size: 11px; font-weight: 800; }
+.hall__paint { all: unset; cursor: pointer; display: grid; place-items: center; width: 26px; height: 26px; border: 2px solid #1D3A5F; border-radius: 50%; background: var(--c, #5BC7CD); transition: transform .35s cubic-bezier(.3, 1.8, .5, 1); }
+.hall__paint:hover { transform: rotate(-20deg) scale(1.12); }
+.hall__paint svg { width: 14px; height: 14px; }
+.hall__lock { display: grid; place-items: center; cursor: default; background: repeating-linear-gradient(45deg, #2B4866 0 12px, #24405C 12px 24px) !important; }
+.hall__buy { all: unset; cursor: pointer; display: grid; justify-items: center; gap: 4px; padding: 12px 22px; border: 3px solid #1D3A5F; border-radius: 20px 20px 20px 5px; background: #F5B82E; color: #1D3A5F; font-weight: 800; box-shadow: 0 5px 0 #1D3A5F; transition: transform .4s cubic-bezier(.3, 1.7, .5, 1); }
+.hall__buy b { font-size: 22px; }
+.hall__buy:hover:not([aria-disabled="true"]) { transform: scale(1.07) rotate(-2deg); }
+.hall__buy[aria-disabled="true"] { cursor: not-allowed; background: #D8CFC0; }
+.hall__buy small { font-size: 11px; font-weight: 700; }
+
+/* 廊下の窓も、水槽と同じ昼・夕方・夜 */
+.hall__win:not(.hall__lock)::before, .hall__win:not(.hall__lock)::after { content: ""; position: absolute; inset: 0; pointer-events: none; z-index: 1; }
+.hall__win:not(.hall__lock)::before { opacity: var(--dusk); background: linear-gradient(rgba(255, 150, 90, .5), rgba(255, 120, 140, .18) 45%, transparent 75%); mix-blend-mode: soft-light; }
+.hall__win:not(.hall__lock)::after {
+  opacity: var(--night);
+  background:
+    radial-gradient(1.5px 1.5px at 18% 22%, rgba(220, 245, 255, .9), transparent),
+    radial-gradient(1.5px 1.5px at 62% 14%, rgba(220, 245, 255, .8), transparent),
+    radial-gradient(1.5px 1.5px at 80% 40%, rgba(220, 245, 255, .7), transparent),
+    radial-gradient(1.5px 1.5px at 36% 52%, rgba(220, 245, 255, .7), transparent),
+    radial-gradient(ellipse 30% 70% at 70% -10%, rgba(200, 230, 255, .25), transparent 70%),
+    linear-gradient(rgba(14, 30, 78, .8), rgba(10, 22, 60, .82) 55%, rgba(16, 24, 56, .66));
+}
+.hall__fish svg { filter: brightness(calc(1 - .45 * var(--night))) saturate(calc(1 - .3 * var(--night))); }
+.hall__win[data-deco="shinkai"] .hall__fish svg { filter: brightness(calc(.8 - .3 * var(--night))); }
+.hall__shine, .hall__empty { z-index: 2; }
+.hall__fish { z-index: 2; }
+
+
+/* ---------- メダルのショーケース ---------- */
+.case__tip { min-height: 46px; display: grid; place-items: center; text-align: center; color: #1D3A5F; opacity: 0; transform: scale(.85); transition: opacity .2s, transform .3s cubic-bezier(.3, 1.6, .5, 1); }
+.case__tip.is-on { opacity: 1; transform: none; background: #FFF8EC; border: 2px solid #1D3A5F; border-radius: 10px; padding: 7px 12px; }
+.case__tip b { display: block; font-size: 14px; }
+.case__tip span { font-size: 11px; opacity: .75; font-weight: 700; }
+.case__plate { background: #C9735C; color: #FFF3E6; border: 2px solid #1D3A5F; border-radius: 8px; padding: 6px 18px; font: 800 14px/1.2 "Hiragino Mincho ProN", "Yu Mincho", serif; letter-spacing: .15em; }
+.case__glass { position: relative; width: 100%; box-sizing: border-box; padding: 6px 8px 0; border: 3px solid #1D3A5F; border-radius: 12px 12px 4px 4px; overflow: hidden;
+  background: radial-gradient(ellipse at top, rgba(255, 236, 180, .35), transparent 65%), linear-gradient(160deg, rgba(255, 255, 255, .22), rgba(190, 230, 240, .10) 40%, rgba(255, 255, 255, .05));
+  box-shadow: 0 0 40px rgba(255, 220, 150, .16); }
+.case__row { display: flex; justify-content: space-around; padding: 22px 4px 0; }
+.case__shelf { display: block; height: 7px; margin: 10px 0 0; background: #9A7658; border: 2px solid #1D3A5F; border-radius: 3px; }
+.case__base { display: block; width: 100%; height: 18px; box-sizing: border-box; background: #6E513E; border: 3px solid #1D3A5F; border-top: none; border-radius: 0 0 8px 8px; margin-top: -14px; }
+.case__m { all: unset; cursor: pointer; position: relative; width: 36px; height: 44px; display: grid; justify-items: center; }
+.case__m::after { content: ""; position: absolute; bottom: 0; width: 15px; height: 5px; border-radius: 2px; background: #1D3A5F; }
+.case__m i { width: 32px; height: 32px; box-sizing: border-box; border-radius: 50%; display: grid; place-items: center; font: normal 700 11px/1 system-ui; color: rgba(255, 255, 255, .3); border: 2px dashed rgba(255, 255, 255, .28); }
+.case__m.is-on i { background: var(--c); border: 3px solid #F2C14E; color: #fff; font: 900 15px/1 "Hiragino Mincho ProN", "Yu Mincho", serif; box-shadow: 0 2px 0 #1D3A5F, 0 0 8px rgba(255, 220, 120, .5); animation: case-bob 3s ease-in-out infinite; }
+.case__m.is-new i { animation: case-drop .9s cubic-bezier(.3, 1.6, .5, 1) .35s both; }
+.case__m.is-sel i { outline: 3px solid #FFF8EC; outline-offset: 2px; }
+.case__m:focus-visible i { outline: 3px solid #F5B82E; outline-offset: 2px; }
+@keyframes case-bob { 50% { transform: translateY(-2px); } }
+@keyframes case-drop { from { transform: translateY(-160px) scale(.6); opacity: 0; } to { transform: none; opacity: 1; } }
+.case__shine { position: absolute; top: -20%; left: -60px; width: 44px; height: 140%; background: linear-gradient(90deg, transparent, rgba(255, 255, 255, .26), transparent); transform: rotate(18deg); animation: case-shine 6s ease-in-out infinite; pointer-events: none; }
+@keyframes case-shine { 0% { left: -60px; } 40%, 100% { left: 110%; } }
+.hall__case { display: grid; justify-items: center; align-content: end; gap: 14px; }
+@media (prefers-reduced-motion: reduce) { .case__m.is-on i, .case__shine { animation: none; } }
+
+
+@media (prefers-reduced-motion: reduce) { .hall__fish, .hall__fish > span, .hcyl span, .hv *, .hall__want, .lum { animation: none !important; } }
+.hall__name { all: unset; box-sizing: content-box; min-width: 2.4em; max-width: 11em; padding: 1px 4px; margin-left: -4px; border-radius: 5px; font-family: var(--serif); font-weight: 700; letter-spacing: .08em; color: #1D3A5F; cursor: text; background: linear-gradient(#1D3A5F, #1D3A5F) 4px calc(100% - 1px) / calc(100% - 8px) 1.5px no-repeat; background-color: transparent; transition: background-color .2s, box-shadow .2s; }
+.hall__name:hover { background-color: rgba(29, 58, 95, .07); }
+.hall__name:focus { background-color: #fff; box-shadow: 0 0 0 2px #2BA3AA; background-image: none; }
+.hall__bed { position: absolute; inset: 0; pointer-events: none; }
+.hall__bed svg { display: block; width: 100%; height: 100%; }
+
+/* お店がまだないとき、スタッフもいない */
+.hall__shop.is-off [data-staff] { display: none; }
+/* ショーケース：廊下の大きさに合わせて のびちぢみ */
+.hall__case { justify-items: center; }
+.case__box { width: 400px; display: grid; justify-items: center; gap: 12px; transform: scale(var(--u)); transform-origin: 50% 100%; }
+.case__glass { background: linear-gradient(115deg, transparent 12%, rgba(255, 255, 255, .1) 12% 30%, transparent 30%), #2E5378; box-shadow: 0 0 0 8px #F3EDE2, 0 0 0 11px #1D3A5F; margin-top: 8px; padding-bottom: 8px; }
+.case__row { padding-top: 30px; }
+.case__m, .case__m i { width: 42px; } .case__m { height: 54px; } .case__m i { height: 42px; font-size: 14px; } .case__m.is-on i { font-size: 19px; }
+.case__base { width: 70%; height: 44px; margin-top: -4px; background: #B9835A; }
