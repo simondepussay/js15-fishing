@@ -46,6 +46,10 @@ function newStats() {
     tanks: [],      // 2つめからの水槽 { full, fullAt, fedAt, starved, emptyAt, emptyRule }（1つめは上の項目）
     tankDeco: ["port"], // 水槽ごとの飾りつけ（海の id）
     medals: null,   // メダル id → 手に入れた時刻（null = まだ一度も判定していない）
+    shops: [],      // 廊下に作ったお店（HALL_SHOPS の id）。入館料がふえる
+    aquaName: "",   // 水族館の名前（空なら「海の水族館」）
+    quests: null,   // きょうの注文 { day, list: [{ w: だれ, f: 魚, g: お礼, ok }] }
+    questEarned: 0, // 注文のお礼の合計
     looks: 0,       // お客さんが めずらしい魚の前で立ちどまった回数
   };
 }
@@ -139,7 +143,8 @@ function rareChance(perfects) {
 
 // 「釣りをする」：1匹釣る
 // rareBonus：黒潮の潮流などで「レア以上の確率」に足すポイント（0.2 = +20）
-function fish(perfects = 0, rareBonus = 0) {
+// from：釣りの円の場所。あれば そこから「引きあげ」の演出をして、終わったらカードを出す
+function fish(perfects = 0, rareBonus = 0, from = null) {
   let caught = perfects > 0 ? drawWeighted(perfects) : drawFromPool();
   if (rareBonus > 0) {
     const base = rareChance(perfects);
@@ -182,12 +187,19 @@ function fish(perfects = 0, rareBonus = 0) {
   const firstEver = stats.landed === 1;
   // はじめての案内のあいだは「水槽に入れる」を出す（1匹目を売ってしまっても、つぎの魚で）
   const toAqua = firstEver || stats.onboard === "aqua";
-  renderResult(caught, catches[caught.id], { size, value, perfects, sizeClass: s, had, firstEver, toAqua });
-  renderCollection(catches, openDetail);
-  showNotice((s === 4 ? _t("ヌシだ！ ") : "") + _t("{fish}（{size} cm・{s}）が釣れた！ +{p}", { fish: caught.name, size, s: k.name, p: yen(pay) }));
-  if (typeof Onboard !== "undefined") Onboard.caught(firstEver);
-  if (typeof Ads !== "undefined") Ads.afterCatch(caught);
-  save();
+  const info = { size, value, perfects, sizeClass: s, had, firstEver, toAqua };
+  const show = () => {
+    renderResult(caught, catches[caught.id], info);
+    Catch.share(caught, info);
+    renderCollection(catches, openDetail);
+    showNotice((s === 4 ? _t("ヌシだ！ ") : "") + _t("{fish}（{size} cm・{s}）が釣れた！ +{p}", { fish: caught.name, size, s: k.name, p: yen(pay) }));
+    if (typeof Onboard !== "undefined") Onboard.caught(firstEver);
+    if (typeof Ads !== "undefined") Ads.afterCatch(caught);
+    if (typeof Luck !== "undefined") Luck.render();
+    save(); // メダルの判定も ここで（演出のあとに出す）
+  };
+  save(); // 演出の途中でページを閉じても、釣った魚は残る
+  if (from) Catch.play(caught, s, from, show); else show();
   return caught;
 }
 
@@ -224,7 +236,7 @@ function reset() {
 // ---------- 海 ----------
 
 function money() {
-  return stats.totalValue - (stats.catchCut || 0) + stats.sold + stats.gateEarned - stats.spent;
+  return stats.totalValue - (stats.catchCut || 0) + stats.sold + stats.gateEarned + (stats.questEarned || 0) - stats.spent;
 }
 
 // 次の海を開くには、ひとつ前の海の魚を全種類（12種類）1回は釣っていること
@@ -383,18 +395,17 @@ function startFishing() {
 }
 
 function beginFishing() {
-  if (Game.playing) return;
+  if (Game.playing || Catch.busy) return;
   renderResult(null);
   stats.fights++;
   document.body.classList.add("is-playing");
   if (typeof Onboard !== "undefined") Onboard.cast();
   Game.start({
-    onLand(perfects, rareBonus) {
+    onLand(perfects, rareBonus, from) {
       document.body.classList.remove("is-playing");
       const luck = stats.luck || 0;
       stats.luck = 0;
-      fish(perfects, rareBonus + luck);
-      if (typeof Luck !== "undefined") Luck.render();
+      fish(perfects, rareBonus + luck, from);
     },
     onLose(perfects) {
       document.body.classList.remove("is-playing");

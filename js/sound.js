@@ -57,13 +57,77 @@ const Sound = (() => {
     if (DUCK[name]) duck(DUCK[name]);
   }
   function duck(sec) {
-    if (!pref.music) return;
+    if (!pref.music || !ctx) return;
     const t = ctx.currentTime, g = musicBus.gain;
     g.cancelScheduledValues(t);
     g.setValueAtTime(g.value, t);
     g.linearRampToValueAtTime(MUSIC_VOL * 0.35, t + 0.15);
     g.setValueAtTime(MUSIC_VOL * 0.35, t + sec);
     g.linearRampToValueAtTime(MUSIC_VOL, t + sec + 1.2);
+  }
+
+  // ---------- 引きあげの音（その場で合成する）：太鼓・心臓の音・せり上がる音 ----------
+  let stage = null; // とちゅうで止められるように、1回ごとに別の出口
+  const canPlay = () => pref.sfx && ctx && ctx.state === "running";
+  function hush() {
+    if (stage) stage.gain.setTargetAtTime(0, ctx.currentTime, 0.03);
+    stage = null;
+  }
+  function openStage() {
+    hush();
+    stage = ctx.createGain(); stage.gain.value = 0.85;
+    const soft = ctx.createDynamicsCompressor();
+    stage.connect(soft).connect(sfxBus);
+  }
+  function tone(type, f0, f1, t, len, vol) {
+    const o = ctx.createOscillator(), g = ctx.createGain();
+    o.type = type;
+    o.frequency.setValueAtTime(f0, t); o.frequency.exponentialRampToValueAtTime(f1, t + len);
+    g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + 0.012); g.gain.exponentialRampToValueAtTime(0.0001, t + len);
+    o.connect(g).connect(stage);
+    o.start(t); o.stop(t + len + 0.05);
+  }
+  const drum = (t, v) => { tone("sine", 130, 44, t, 0.5, v); tone("triangle", 220, 70, t, 0.09, v * 0.5); };
+  const heart = (t, v) => { tone("sine", 66, 40, t, 0.2, v); tone("sine", 60, 36, t + 0.2, 0.24, v * 0.75); };
+  function riser(t, len, vol, f0, f1) {
+    const cut = ctx.createBiquadFilter(), g = ctx.createGain();
+    for (const k of [1, 1.007]) {
+      const o = ctx.createOscillator();
+      o.type = "sawtooth";
+      o.frequency.setValueAtTime(f0 * k, t); o.frequency.exponentialRampToValueAtTime(f1 * k, t + len);
+      o.connect(cut); o.start(t); o.stop(t + len);
+    }
+    cut.type = "lowpass";
+    cut.frequency.setValueAtTime(160, t); cut.frequency.exponentialRampToValueAtTime(2400, t + len);
+    g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + len - 0.03); g.gain.linearRampToValueAtTime(0, t + len);
+    cut.connect(g).connect(stage);
+  }
+  // lv：0 コモン 〜 3 レジェンド、4 ヌシ。len 秒かけて高まり、最後の quiet 秒は静か
+  function tension(lv, len, quiet) {
+    if (!canPlay() || lv < 1) return;
+    openStage();
+    const t = ctx.currentTime + 0.03, end = t + len - quiet;
+    if (lv === 1) { drum(t + 0.3, 0.45); drum(end - 0.15, 0.6); return; }
+    let step = lv === 2 ? 0.62 : 0.95;
+    for (let x = t + 0.3; x < end - 0.05; x += step) {
+      (lv > 2 && x < t + len * 0.45 ? heart : drum)(x, lv === 2 ? 0.6 : 0.8);
+      step = Math.max(0.13, step * (lv === 2 ? 0.84 : 0.87));
+    }
+    riser(t + len * 0.35, end - t - len * 0.35, 0.13 + 0.03 * lv, lv === 4 ? 41 : 55, lv === 4 ? 330 : 440);
+    if (lv === 4) tone("sawtooth", 38, 29, t + 1, 1.5, 0.3);
+  }
+  function burst(lv) {
+    if (!canPlay()) return;
+    openStage();
+    const t = ctx.currentTime;
+    tone("sine", lv > 2 ? 170 : 240, 32, t, 0.6 + lv * 0.35, 0.5 + 0.1 * lv);
+    [392, 440, 523, 587, 659, 784, 880, 1047, 1175, 1319].slice(0, 2 + lv * 2).forEach((f, i) => tone("triangle", f, f, t + 0.12 + i * 0.085, 0.7 + lv * 0.2, 0.13));
+    if (lv > 2) [196, 294, 392, 494].forEach((f) => tone("sawtooth", f, f, t + 0.05, 2.4, 0.05));
+  }
+  function gong() { // 新年の鐘
+    if (!canPlay()) return;
+    openStage();
+    [98, 147, 196, 263, 392].forEach((f, i) => tone("sine", f, f * 0.985, ctx.currentTime, 4.5 - i * 0.6, 0.32 / (i + 1)));
   }
 
   // BGM：場面が変わったら、ゆっくり入れかえる
@@ -148,5 +212,5 @@ const Sound = (() => {
     if (k === "sfx" && on) sfx("bouton");
   });
 
-  return { sfx, menuPart, get music() { return pref.music; }, get effects() { return pref.sfx; } };
+  return { sfx, duck, tension, burst, hush, gong, menuPart, get music() { return pref.music; }, get effects() { return pref.sfx; } };
 })();

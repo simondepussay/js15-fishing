@@ -92,7 +92,7 @@ const Medals = (() => {
   // ---------- 判定（save のたびに） ----------
   let busy = false;
   function check() {
-    if (busy) return;
+    if (busy || Catch.busy) return; // 引きあげの演出のあとで もう一度よばれる
     const first = !stats.medals; // はじめて：今までの分は だまって付ける
     if (first) stats.medals = {};
     const now = Date.now(), fresh = [];

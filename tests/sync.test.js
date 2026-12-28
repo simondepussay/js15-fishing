@@ -49,4 +49,11 @@ assert.strictEqual({}.x, undefined);
 // bag créé avec 5 tailles
 Sync.apply(server, [{ o: "add", p: ["stats", "bag", "tai", 2, 0], v: 1 }]);
 assert.strictEqual(server.stats.bag.tai.length, 5);
+// お店と注文のお礼：2台で同時でも、どちらも残る
+const a = client(), b = client();
+a.cur.stats.shops = ["cafe"]; a.cur.stats.questEarned = 500; a.cur.stats.aquaName = "うみ";
+b.cur.stats.shops = ["boutique"]; b.cur.stats.questEarned = 900;
+sync(a, "h1"); sync(b, "h2");
+assert.deepStrictEqual(server.stats.shops.sort(), ["boutique", "cafe"]);
+assert.strictEqual(server.stats.questEarned, 1400); assert.strictEqual(server.stats.aquaName, "うみ");
 console.log("OK : tout est fusionné", JSON.stringify({ catches: server.catches, money: s.totalValue + s.sold - s.spent }));
