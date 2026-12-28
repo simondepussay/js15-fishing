@@ -23,7 +23,9 @@ const Hall = (() => {
   const X0 = -560, TANK0 = 2480, STEP = 450, HALLX = 1380, TICKET = 500;
   const pick = (a) => a[Math.floor(Math.random() * a.length)];
   const esc = (v) => String(v).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
-  const money = (n) => "¥" + Math.round(n).toLocaleString("ja-JP");
+  // お金：コンマなし、3けたごとに細いすきま。about は 上から3けたに切り下げ（¥117 813 → ¥117 000）
+  const money = (n) => "¥" + String(Math.round(n)).replace(/\B(?=(\d{3})+$)/g, "\u202f");
+  const about = (n) => { const p = 10 ** Math.max(0, Math.floor(Math.log10(Math.max(1, n))) - 2); return money(Math.floor(n / p + 1e-9) * p); };
   const secs = () => performance.now() / 1000;
   const nameW = (v) => `${Math.max(2.4, [...v].reduce((w, c) => w + (c.charCodeAt(0) > 255 ? 1.08 : 0.62), 0) + 0.4)}em`;
   const calm = matchMedia("(prefers-reduced-motion: reduce)");
@@ -40,6 +42,7 @@ const Hall = (() => {
   </defs></svg>`;
 
   let host, root, track, world, map, rain;
+  let look = 210, laid = 0; // look：いま見ているところ（画面の大きさが変わっても保つ）、laid：前に並べたときの幅
   let S = null, u = 1, X1 = 3240, top0 = 0, on = false;
   let actors = [], piece = null, season = "", forced = null, bits = [], taps = 0, last = 0, stopClock = 0;
   const $ = (q) => root.querySelector(q);
@@ -137,7 +140,7 @@ const Hall = (() => {
       if (!f) return "";
       const w = Math.max(26, Math.min(130, 9 * Math.sqrt(a.cm)));
       const y = 12 + ((i * 29) % 52), d = 7 + ((i * 13) % 9);
-      return `<span class="hall__fish" style="--y:${y}%;--w:${w}px;--d:${d}s;--delay:-${(i * 2.3) % d}s;--x0:${4 + (i * 7) % 18}cqw;--x1:calc(${78 - (i * 5) % 20}cqw - ${w}px)"><span>${fishSVG(f)}</span></span>`;
+      return `<span class="hall__fish" style="--y:${y}%;--w:calc(${w.toFixed(1)}px * max(1, var(--u)));--d:${d}s;--delay:-${(i * 2.3) % d}s;--x0:${4 + (i * 7) % 18}cqw;--x1:calc(${78 - (i * 5) % 20}cqw - var(--w))"><span>${fishSVG(f)}</span></span>`;
     }).join("");
   }
   // 水槽に置いた飾りを同じ位置で見せる（大きさは水槽の幅に合わせて縮める）
@@ -228,27 +231,32 @@ const Hall = (() => {
   }
   function gain(up) {
     const el = $(".hall__gain"), k = Math.round((hallBonus(S.ups) - 1) * 100);
-    const html = `<span>${_t("入館料")} <b>${money(S.rate)}</b> ${_t("／1時間")}${k ? ` <em>+${k}%</em>` : ""}</span><span>${_t("所持金")} <b>${money(S.money)}</b></span>`;
+    const html = `<span>${_t("入館料")} <b>${about(S.rate)}</b> ${_t("／1時間")}${k ? ` <em>+${k}%</em>` : ""}</span><span>${_t("所持金")} <b>${about(S.money)}</b></span>`;
     if (el.dataset.h !== html) { el.dataset.h = html; el.innerHTML = html; }
     if (up) { el.classList.remove("is-up"); void el.offsetWidth; el.classList.add("is-up"); }
   }
   function lay() {
     if (!root || root.hidden) return;
-    const w = root.clientWidth, h = root.clientHeight, mid = (track.scrollLeft + w / 2) / u, head = 46;
+    const w = root.clientWidth, h = root.clientHeight;
+    if (!w || !h) return; // まだ画面に出ていない：大きさが決まったら resize でもう一度
+    const head = 38 + parseFloat(getComputedStyle($(".hall__head")).paddingTop); // アプリでは 上のノッチのぶん下げる
     u = Math.min((h - head) / 600, w / 400);
     top0 = head + (h - head - 600 * u) * 0.4;
     root.style.setProperty("--u", u.toFixed(4));
     root.style.setProperty("--floor", `${(top0 + 474 * u).toFixed(1)}px`);
     root.style.setProperty("--ps", Math.max(0.94, Math.min(1.6, u)).toFixed(2));
     world.style.cssText = `width:${((X1 - X0) * u).toFixed(1)}px;top:${top0.toFixed(1)}px;height:${600 * u}px`;
-    track.scrollLeft = mid * u - w / 2;
+    track.scrollLeft = (look - X0) * u - w / 2;
+    laid = w;
     actors.forEach(put);
     if (piece) put(piece);
     mapOn();
   }
-  const goTo = (x, smooth) => track.scrollTo({ left: (x - X0) * u - track.clientWidth / 2, behavior: smooth ? "smooth" : "instant" });
+  const goTo = (x, smooth) => { if (!smooth) look = x; if (track.clientWidth) track.scrollTo({ left: (x - X0) * u - track.clientWidth / 2, behavior: smooth ? "smooth" : "instant" }); };
   function mapOn() {
+    if (!track.clientWidth) return;
     const x = (track.scrollLeft + track.clientWidth / 2) / u + X0;
+    if (laid === track.clientWidth) look = x;
     let best = null, d = 1e9;
     map.querySelectorAll("[data-go]").forEach((b) => { const k = Math.abs(+b.dataset.go - x); if (k < d) { d = k; best = b; } });
     if (!best || best.classList.contains("is-on")) return;
@@ -315,6 +323,8 @@ const Hall = (() => {
     return `<g transform="translate(0 ${kid ? 22 : 8}) scale(${kid ? 0.72 : 1}) translate(${kid ? 7.8 : 0} 0)">${H[o.n % H.length]}</g>`;
   }
   const dress = (o) => { o.el.querySelector(".cost").innerHTML = hat(o); };
+  // お客さんの数は 入館料に合わせる：¥40 で 3人、¥1000 で 8人、¥10万 で 15人、¥1000万 で 21人。0 なら だれも来ない
+  const crowd = () => (S.rate < 1 ? 0 : Math.min(24, Math.round(1 + 3.4 * Math.log10(1 + S.rate / 10))));
   function people() {
     actors.forEach((o) => o.el.remove());
     actors = [];
@@ -322,9 +332,7 @@ const Hall = (() => {
     const Q = S.ready && S.quests ? S.quests.list : [];
     Q.forEach((q, i) => { if (!q.ok) list.push({ q: i, id: q.w, x: spots[i], y: 556, stop: true }); });
     const free = Object.keys(GUESTS).filter((k) => !Q.some((q) => q.w === k));
-    const fishes = S.tanks.reduce((a, t) => a + t.fish.length, 0), span = X1 - X0 - 300;
-    // 魚と お店がふえると、人もふえる
-    const n = Math.min(24, 5 + Math.floor(fishes / 5) + S.ups.length * 3);
+    const span = X1 - X0 - 300, n = crowd();
     for (let i = 0; i < n; i++) list.push({ x: X0 + 100 + (i * 617) % span, y: lane(i), id: i % 3 === 0 ? free[(i / 3) % free.length] : null, k: i * 5 + 2, kid: i % 4 === 1 });
     if (has("photo")) list.push({ staff: true, id: "x", x: 2175, y: 514, stop: true, art: staff("#E0B48C", "#4A3428", APPAREIL) });
     list.forEach((o, i) => {
@@ -795,7 +803,8 @@ const Hall = (() => {
   }
   // where：水槽の番号、"door"、なければ いまの場所のまま
   function show(where) {
-    on = true;
+    on = true; laid = 0;
+    if (where != null) look = where === "door" ? 210 : tankX(where);
     render();
     if (where != null) goTo(where === "door" ? 210 : tankX(where), false);
     mapOn();

@@ -319,5 +319,5 @@ const Catch = (() => {
     setTimeout(() => URL.revokeObjectURL(a.href), 10000);
   }
 
-  return { play, share, get busy() { return busy; } };
+  return { play, share, card, get busy() { return busy; } };
 })();

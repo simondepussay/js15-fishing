@@ -43,9 +43,9 @@ svg.hbox { display: block; overflow: visible; pointer-events: none; }
 .hall__map .is-buy { background: #E6DCCB; font-size: 13px; }
 .hall__map button.is-on { transform: translateY(-2px) scale(1.16); box-shadow: 0 3px 0 #FF7A59; }
 .hall__map button:focus-visible { outline: 3px solid #F5B82E; outline-offset: 2px; }
-@media (max-width: 760px) and (orientation: portrait) {
-  .hall__map { flex: 1; width: 0; justify-content: safe center; }
-  .hall__gain { order: 3; }
+@media (orientation: portrait) {
+  .hall__map { flex: 1 0 calc(100% - 80px); width: 0; justify-content: safe center; }
+  .hall__gain { order: 3; margin: 0 auto; justify-content: center; }
 }
 
 /* 入口：看板と、外の空 */
@@ -149,7 +149,7 @@ svg.hbox { display: block; overflow: visible; pointer-events: none; }
 .hall__win[data-deco="ryugu"]    { background: linear-gradient(#D6F6EC, #49BFA9 42%, #1D6E68); }
 .hall__deco { position: absolute; transform: translate(-50%, -100%) scaleX(var(--flip, 1)); pointer-events: none; }
 .hall__deco svg { display: block; width: 100%; height: auto; overflow: visible; filter: brightness(calc(1 - .5 * var(--night))) saturate(calc(1 - .4 * var(--night))) drop-shadow(0 4px 3px rgba(60, 40, 10, .22)); }
-.hall__shine { position: absolute; left: 12%; top: 8%; width: 40%; height: 20%; border-top: 6px solid rgba(255, 255, 255, .4); border-radius: 50%; transform: rotate(-8deg); pointer-events: none; }
+.hall__shine { position: absolute; left: 12%; top: 8%; width: 40%; height: 20%; border-top: 6px solid rgba(255, 255, 255, .4); border-radius: 50%; transform: rotate(-8deg); pointer-events: none; clip-path: inset(0 0 72% 0); }
 .hall__fish { position: absolute; z-index: 200; left: 0; top: var(--y); width: var(--w); animation: hall-swim var(--d) ease-in-out var(--delay) infinite alternate; }
 .hall__fish > span { display: block; animation: hall-turn var(--d) steps(1) var(--delay) infinite alternate; }
 .hall__fish svg { display: block; width: 100%; height: auto; }
