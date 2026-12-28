@@ -1801,13 +1801,19 @@ const Aquarium = (() => {
   }
 
   // 吹き出しは上に。上に場所がなければカードの下に
+  // （吹き出しは「ぼよん」と大きくなりながら出るので、getBoundingClientRect ではなく、動かない大きさ offsetHeight で測る）
   function placePop() {
     const pop = panel.querySelector(".abub");
     if (!pop) return;
-    const top = panel.getBoundingClientRect().top;
-    if (pop.getBoundingClientRect().top < top + 4) pop.classList.replace("abub--up", "abub--down");
-    const r = pop.getBoundingClientRect(), pr = panel.getBoundingClientRect();
-    if (r.bottom > pr.bottom) panel.scrollTop += r.bottom - pr.bottom + 10;
+    const card = pop.parentElement.getBoundingClientRect(), pr = panel.getBoundingClientRect();
+    // 上の海のタグ（パネルに重なっている）より下でないと見えない
+    const seas = $("aquaSets");
+    const sr = !seas.hidden && seas.getBoundingClientRect();
+    const limit = Math.max(pr.top, sr && sr.bottom > pr.top && sr.top < pr.bottom ? sr.bottom : pr.top) + 4;
+    const h = pop.offsetHeight + 8;
+    if (card.top - h < limit) pop.classList.replace("abub--up", "abub--down");
+    const bottom = pop.classList.contains("abub--down") ? card.bottom + h : card.bottom;
+    if (bottom > pr.bottom) panel.scrollTop += bottom - pr.bottom + 10;
   }
 
   function fishPanel() {
