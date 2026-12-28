@@ -2806,12 +2806,14 @@ body[data-sea="ryugu"] {
 .hall__win[data-deco="sango"]    { background: linear-gradient(#DDFCF4, #6AD8CB 40%, #1F9AA8); }
 .hall__win[data-deco="shinkai"]  { background: linear-gradient(#35598A, #1B3359 45%, #0B1730); }
 .hall__win[data-deco="ryugu"]    { background: linear-gradient(#D6F6EC, #49BFA9 42%, #1D6E68); }
+.hall__deco { position: absolute; transform: translate(-50%, -100%) scaleX(var(--flip, 1)); pointer-events: none; }
+.hall__deco svg { display: block; width: 100%; height: auto; overflow: visible; filter: drop-shadow(0 4px 3px rgba(60, 40, 10, .22)); }
 .hall__sand { position: absolute; left: -2%; right: -2%; bottom: -8%; height: 26%; border-radius: 50% 50% 0 0 / 40% 40% 0 0; background: #E3CE9E; border-top: 3px solid rgba(29, 58, 95, .5); }
 .hall__win[data-deco="sango"] .hall__sand { background: #F2D5BC; }
 .hall__win[data-deco="shinkai"] .hall__sand { background: #2D4466; }
 .hall__win[data-deco="ryugu"] .hall__sand { background: #E6D39C; }
 .hall__shine { position: absolute; left: 12%; top: 8%; width: 40%; height: 20%; border-top: 6px solid rgba(255, 255, 255, .4); border-radius: 50%; transform: rotate(-8deg); pointer-events: none; }
-.hall__fish { position: absolute; left: 0; top: var(--y); width: var(--w); animation: hall-swim var(--d) ease-in-out var(--delay) infinite alternate; }
+.hall__fish { position: absolute; z-index: 200; left: 0; top: var(--y); width: var(--w); animation: hall-swim var(--d) ease-in-out var(--delay) infinite alternate; }
 .hall__fish > span { display: block; animation: hall-turn var(--d) steps(1) var(--delay) infinite alternate; }
 .hall__fish svg { display: block; width: 100%; height: auto; }
 .hall__win[data-deco="shinkai"] .hall__fish svg { filter: brightness(.8); }

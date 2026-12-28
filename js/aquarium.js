@@ -1356,6 +1356,16 @@ const Aquarium = (() => {
       return `<span class="hall__fish" style="--y:${y}%;--w:${w}px;--d:${d}s;--delay:-${(i * 2.3) % d}s;--x0:${4 + (i * 7) % 18}cqw;--x1:calc(${78 - (i * 5) % 20}cqw - ${w}px)"><span>${fishSVG(f)}</span></span>`;
     }).join("");
   }
+  // 廊下の窓にも、水槽に置いた飾りを同じ位置で見せる（大きさは水槽の幅に合わせて縮める）
+  function miniDeco(t) {
+    const ref = tank.clientWidth || 1000;
+    return itemsOf(t).filter((it) => it.placed).map((it) => {
+      const def = SHOP_ITEMS.find((d) => d.id === it.id);
+      if (!def) return "";
+      const w = (def.w * (0.5 + 0.7 * (it.y / 100)) / ref) * 100;
+      return `<span class="hall__deco" style="left:${it.x}%;top:${it.y}%;width:${w.toFixed(2)}cqw;z-index:${Math.round(it.y)};--flip:${it.flip ? -1 : 1}">${itemSVG(it.id)}</span>`;
+    }).join("");
+  }
   function plateOf(t) {
     const hungry = fishOf(t).length && fullness(Date.now(), t) < 0.25;
     const sets = setsDone(t).length;
@@ -1385,7 +1395,7 @@ const Aquarium = (() => {
     const n = tankCount();
     const rooms = tankIds().map((t) => `<section class="hall__room" data-room="${t}">
       <button type="button" class="hall__win" data-tank="${t}" data-deco="${decoOf(t)}" aria-label="${escH(_t("{name}を大きく見る（{n}匹）", { name: nameOf(t), n: fishOf(t).length }))}">
-        <i class="hall__sand"></i>${fishOf(t).length ? miniFish(t) : `<span class="hall__empty">${_t("まだ魚がいません")}</span>`}<i class="hall__shine"></i>
+        <i class="hall__sand"></i>${miniDeco(t)}${fishOf(t).length ? miniFish(t) : `<span class="hall__empty">${_t("まだ魚がいません")}</span>`}<i class="hall__shine"></i>
       </button>${plateOf(t)}</section>`);
     if (n < TANK_MAX) {
       const price = TANK_PRICES[n], can = money() >= price;
