@@ -238,6 +238,7 @@ const Book = (() => {
       <dl class="statlist">
         <div><dt>${_t("釣れた魚")}</dt><dd>${_t("{n} 匹", { n: total })}</dd></div>
         <div><dt>${_t("発見")}</dt><dd>${found} / ${fishData.length}</dd></div>
+        <div><dt>${_t("遊んだ時間")}</dt><dd>${playTimeText(stats.playSec)}</dd></div>
         <div><dt>${_t("挑戦")}</dt><dd>${_t("{n} 回", { n: stats.fights })}</dd></div>
         <div><dt>${_t("成功率")}</dt><dd>${rate}</dd></div>
         <div><dt>${_t("がらくた")}</dt><dd>${_t("{n} 個", { n: junk })}</dd></div>
