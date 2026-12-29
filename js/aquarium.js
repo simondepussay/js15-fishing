@@ -1371,7 +1371,7 @@ const Aquarium = (() => {
     state: () => ({
       count: tankCount(), max: TANK_MAX, price: TANK_PRICES[tankCount()], money: money(), rate: perHour(),
       seas: stats.seas, name: stats.aquaName || "", ups: stats.shops || [], ref: tank.clientWidth || 1000,
-      ready: stats.onboard === "done", quests: stats.quests || null,
+      ready: stats.onboard === "done", guide: stats.onboard === "hall" || stats.onboard === "tank", quests: stats.quests || null,
       tanks: tankIds().map((t) => ({
         name: nameOf(t), deco: decoOf(t), cap: aquaMax(t), sets: setsDone(t).length, rare: rareOf(t),
         hungry: fishOf(t).length > 0 && fullness(Date.now(), t) < 0.25,

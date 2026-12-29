@@ -1,7 +1,7 @@
 // 水族館の廊下：メダル → 入口 → カフェ・ショップ → 広間 → ふれあい・写真 → 水槽。横に歩いて見る
 //
 // 記録やお金には さわらない。まわり（host）から「いまのようす」をもらって描き、したことを知らせるだけ：
-//   host.state()  … { count, max, price, money, rate, seas, name, ups, ref, ready, tanks, medals, quests }
+//   host.state()  … { count, max, price, money, rate, seas, name, ups, ref, ready, guide, tanks, medals, quests }
 //   host.light()  … { night, dusk }（0〜1）
 //   host.enter(t) host.buyTank() host.rename(t, 名前) host.buyShop(id) host.setName(名前)
 //   host.setQuests(q) host.claim(i) host.look() host.sfx(音, 大きさ) host.gong() host.close()
@@ -252,8 +252,25 @@ const Hall = (() => {
     mapOn();
   }
   const goTo = (x, smooth) => { if (!smooth) look = x; if (track.clientWidth) track.scrollTo({ left: (x - X0) * u - track.clientWidth / 2, behavior: smooth ? "smooth" : "instant" }); };
+  // はじめての案内の矢印：いちばん近い水槽の上に。水槽が画面の外なら、はしで「こっち」と横を向く（タップでそこへ）
+  let aim = 0;
+  function pointAt() {
+    const el = $(".hall__guide");
+    el.hidden = !S || !S.guide || !track.clientWidth;
+    if (el.hidden) return;
+    const w = track.clientWidth, at = (i) => (tankX(i) - X0) * u - track.scrollLeft;
+    aim = S.tanks.reduce((b, _, i) => (Math.abs(at(i) - w / 2) < Math.abs(at(b) - w / 2) ? i : b), 0);
+    const win = $(`.hall__win[data-tank="${aim}"]`);
+    if (!win) { el.hidden = true; return; }
+    const r = win.getBoundingClientRect(), y0 = root.getBoundingClientRect().top, x = at(aim), side = x < 40 ? -1 : x > w - 40 ? 1 : 0;
+    el.classList.toggle("is-side", !!side);
+    el.style.setProperty("--turn", side ? `${side * -90}deg` : "0deg");
+    el.style.left = `${side ? (side < 0 ? 34 : w - 34) : x}px`;
+    el.style.top = `${side ? r.top - y0 + r.height * 0.45 : r.top - y0 + 26}px`;
+  }
   function mapOn() {
     if (!track.clientWidth) return;
+    pointAt();
     const x = (track.scrollLeft + track.clientWidth / 2) / u + X0;
     if (laid === track.clientWidth) look = x;
     let best = null, d = 1e9;
@@ -533,6 +550,7 @@ const Hall = (() => {
     // 見えていない窓は、魚を止めておく
     root.querySelectorAll(".hall__room").forEach((r) => r.classList.toggle("is-out", !seen(tankX(+r.dataset.room)) && Math.abs(tankX(+r.dataset.room) - (track.scrollLeft + track.clientWidth / 2) / u - X0) > 700));
     gain();
+    pointAt();
     lamp();
     const k = forced ?? seasonOf(new Date());
     if (k !== season) setSeason(k);
@@ -763,9 +781,11 @@ const Hall = (() => {
   function mount(el, h) {
     host = h; root = el;
     root.innerHTML = `<i class="hall__tint"></i><div class="hall__track" id="hallTrack"><div class="hall__world"></div></div><canvas class="hall__rain" aria-hidden="true"></canvas>
-      <div class="hall__head"><div class="hall__gain" hidden></div><div class="hall__map" role="group" aria-label="${_t("廊下の地図")}"></div><button type="button" class="modal__close" data-close aria-label="${_t("閉じる")}">×</button></div>`;
+      <div class="hall__head"><div class="hall__gain" hidden></div><div class="hall__map" role="group" aria-label="${_t("廊下の地図")}"></div><button type="button" class="modal__close" data-close aria-label="${_t("閉じる")}">×</button></div>
+      <button type="button" class="hall__guide" aria-label="${_t("水槽をタップして 中をのぞこう")}" hidden><svg viewBox="0 0 48 44" aria-hidden="true"><path d="M7 6 H41 Q45 6 43 10 L27 37 Q24 41 21 37 L5 10 Q3 6 7 6 Z" fill="#FF7A2F" stroke="#fff" stroke-width="5" stroke-linejoin="round"/></svg></button>`;
     track = $(".hall__track"); world = $(".hall__world"); map = $(".hall__map"); rain = $(".hall__rain");
     root.addEventListener("click", click);
+    $(".hall__guide").addEventListener("click", (e) => { e.stopPropagation(); goTo(tankX(aim), true); });
     track.addEventListener("scroll", mapOn, { passive: true });
     track.addEventListener("wheel", (e) => { if (Math.abs(e.deltaY) > Math.abs(e.deltaX)) { track.scrollLeft += e.deltaY; e.preventDefault(); } }, { passive: false });
     // マウスでは つかんで動かせる

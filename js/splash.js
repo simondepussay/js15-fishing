@@ -99,6 +99,7 @@ const Splash = (() => {
   function frame(now) {
     if (!el.isConnected) return;
     raf = requestAnimationFrame(frame);
+    now = Math.max(now, prev); // 最初のコマの時刻は t0 より少し前のことがある
     dress();
     draw(still ? 0 : (now - t0) / 1000);
     if (ready) return;

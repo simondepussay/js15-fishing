@@ -10,6 +10,8 @@ const Onboard = (() => {
   const $ = (id) => document.getElementById(id);
   const body = document.body;
 
+  const ARROW = `<svg viewBox="0 0 48 44" aria-hidden="true"><path d="M7 6 H41 Q45 6 43 10 L27 37 Q24 41 21 37 L5 10 Q3 6 7 6 Z" fill="#FF7A2F" stroke="#fff" stroke-width="5" stroke-linejoin="round"/></svg>`;
+
   // 亀と吹き出し
   const guide = document.createElement("div");
   guide.className = "guide";
@@ -29,14 +31,14 @@ const Onboard = (() => {
   // 水族館ボタンの上の矢印
   const arrow = document.createElement("span");
   arrow.className = "guide-arrow";
-  arrow.textContent = "▼";
+  arrow.innerHTML = ARROW;
   arrow.hidden = true;
   body.appendChild(arrow);
 
   // 水族館の中の矢印（水槽・がま口の上）
   const aquaArrow = document.createElement("span");
   aquaArrow.className = "guide-arrow guide-arrow--aqua";
-  aquaArrow.textContent = "▼";
+  aquaArrow.innerHTML = ARROW;
   aquaArrow.hidden = true;
   body.appendChild(aquaArrow);
 
@@ -101,30 +103,18 @@ const Onboard = (() => {
     if (st === "hall") {
       if (!inHall) return setStep("tank");
       pin("hall", _t("ここが きみの水族館！"), _t("水槽をタップして 中をのぞこう"));
-      return point(shownTank(root), true);
+      return point(null); // 矢印は廊下が出す（js/hall.js の pointAt）
     }
     if (st === "tank") {
       if (inHall) {
         pin("hall", _t("ここが きみの水族館！"), _t("水槽をタップして 中をのぞこう"));
-        return point(shownTank(root), true);
+        return point(null); // 矢印は廊下が出す（js/hall.js の pointAt）
       }
       pin("tank", _t("水槽の 中だよ"), _t("えさをあげると 魚が元気に。たまった入館料は がま口をタップして 受け取ろう"), _t("わかった"));
-      return point($("gateTake"));
+      return point($("gateTake").querySelector(".purse__knob")); // がま口の まん中
     }
     pin(null);
     point(null);
-  }
-
-  // 廊下で いま見えている水槽（まん中に いちばん近いもの）
-  function shownTank(root) {
-    const mid = innerWidth / 2;
-    let best = null, d = Infinity;
-    root.querySelectorAll(".hall__win[data-tank]").forEach((w) => {
-      const r = w.getBoundingClientRect();
-      const k = Math.abs(r.left + r.width / 2 - mid);
-      if (r.width && k < d) { d = k; best = w; }
-    });
-    return best;
   }
 
   // 消えない吹き出し（key がちがうときだけ作りなおす）。ok があれば、押すと案内おわり
@@ -143,13 +133,13 @@ const Onboard = (() => {
     if (ok) el.querySelector(".aqua-tip__ok").addEventListener("click", () => { el.remove(); point(null); setStep("done"); });
   }
 
-  // 矢印：el の上（down = 下向きの矢印を、要素の上のまん中に）
-  function point(el, center) {
+  // 矢印：el の すぐ上に
+  function point(el) {
     const r = el && el.getBoundingClientRect();
     if (!r || !r.width) { aquaArrow.hidden = true; return; }
     aquaArrow.hidden = false;
     aquaArrow.style.left = r.left + r.width / 2 + "px";
-    aquaArrow.style.top = (center ? r.top + r.height * 0.35 : r.top - 30) + "px";
+    aquaArrow.style.top = r.top - 46 + "px";
   }
 
   function aquaTip(title, sub) {
@@ -204,7 +194,7 @@ const Onboard = (() => {
     if (!arrow.hidden) {
       const b = $("aquaBtn").getBoundingClientRect();
       arrow.style.left = b.left + b.width / 2 + "px";
-      arrow.style.top = b.top - 30 + "px";
+      arrow.style.top = b.top - 52 + "px";
     }
     const html = (stats.landed || 0) >= 1 ? goalHTML() : "";
     goal.hidden = !html;
