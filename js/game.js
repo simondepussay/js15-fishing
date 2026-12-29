@@ -252,10 +252,10 @@ const Game = (() => {
   function updateCombo() {
     combo.querySelector(".combo__count").textContent = s.perfects;
     combo.querySelector(".combo__streak").textContent = s.streak > 1 ? _t("{n} 連続", { n: s.streak }) : "";
-    const luck = stats.luck || 0;
-    const extra = [s.rareBonus ? _t("潮流 +20") : "", luck ? _t("泡 +{n}", { n: Math.round(luck * 100) }) : ""].filter(Boolean).join(_t("・"));
+    const luck = stats.luck || 0, rod = rodRare();
+    const extra = [s.rareBonus ? _t("潮流 +20") : "", luck ? _t("泡 +{n}", { n: Math.round(luck * 100) }) : "", rod ? _t("竿 +{n}", { n: Math.round(rod * 100) }) : ""].filter(Boolean).join(_t("・"));
     combo.querySelector(".combo__chance").textContent =
-      _t("レア以上の確率 {n}%", { n: Math.round(Math.min(1, rareChance(s.perfects) + s.rareBonus + luck) * 100) }) + (extra ? _t("（{x}）", { x: extra }) : "");
+      _t("レア以上の確率 {n}%", { n: Math.round(Math.min(1, rareChance(s.perfects) + s.rareBonus + luck + rod) * 100) }) + (extra ? _t("（{x}）", { x: extra }) : "");
   }
 
   function end(result) {

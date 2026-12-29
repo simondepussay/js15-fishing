@@ -127,7 +127,8 @@ const Hall = (() => {
   const ticketSVG = `<path d="M-72 0 h150 l52 32 h-160z" fill="#0B1A33" opacity=".24"/><rect x="-72" y="-170" width="144" height="170" rx="10" fill="#2BA3AA" ${s()}/><rect x="-58" y="-140" width="116" height="74" rx="8" fill="#16324F" ${s()}/>
     <g data-staff="ticket"><g transform="translate(0 4)">${V_FUNNY[7].s}${V_FUNNY[7].fr}<path d="M9 5 Q20 -9 31 5Z" fill="#F5B82E" ${s(1.6)}/><path d="M7 5 H33" stroke="${INK}" stroke-width="3" stroke-linecap="round"/><text class="zz" x="30" y="-2" font-size="13" font-weight="900" fill="#fff" opacity="0">z z</text></g></g>
     <rect x="-80" y="-70" width="160" height="18" rx="6" fill="#F3EDE2" ${s()}/><rect x="-72" y="-52" width="144" height="52" fill="#24808A" ${s()}/><g transform="rotate(-8 0 -26)"><path d="M-34 -40 H34 V-32 A6 6 0 0 0 34 -20 V-12 H-34 V-20 A6 6 0 0 0 -34 -32Z" fill="#F5B82E" ${s()}/><path d="M14 -38 V-14" ${s(2)} stroke-dasharray="3 5"/><path d="M-20 -26 q9 -9 18 0 q-9 9 -18 0 M-3 -26 l8 -6 v12z" fill="#fff" ${s(1.8)}/></g>
-    <path d="M-84 -170 H84 L66 -194 H-66Z" fill="#F5B82E" ${s()}/>`;
+    <path d="M-84 -170 H84 L66 -194 H-66Z" fill="#F5B82E" ${s()}/>
+    <path d="M-44 -194 v-10 M44 -194 v-10" ${s(3)}/><rect x="-60" y="-250" width="120" height="46" rx="10" fill="#F9F6EC" ${s()}/><path d="M-46 -214 L22 -240" stroke="${INK}" stroke-width="7" stroke-linecap="round"/><path d="M-46 -214 L22 -240" stroke="#D9B25F" stroke-width="3.4" stroke-linecap="round"/><path d="M-46 -214 l15 -5.8" stroke="#8B5A33" stroke-width="4" stroke-linecap="round"/><path d="M22 -240 Q34 -240 34 -229" fill="none" ${s(1.8)}/><path d="M26 -221 q8 -9 15 0 l6 -5 v10 l-6 -5 q-7 9 -15 0z" fill="#FF7A59" ${s(2)}/>`;
   const domeSVG = `<circle cx="${HALLX}" cy="150" r="330" fill="url(#hlamp)"/><path d="M${HALLX - 210} 38 A210 118 0 0 0 ${HALLX + 210} 38Z" fill="#8FC8D8" ${s()}/><path class="h-dome" d="M${HALLX - 210} 38 A210 118 0 0 0 ${HALLX + 210} 38Z" fill="#14235A"/>
     <path d="M${HALLX - 140} 38 A140 108 0 0 0 ${HALLX + 140} 38 M${HALLX - 70} 38 A70 116 0 0 0 ${HALLX + 70} 38 M${HALLX} 38 V154 M${HALLX - 186} 92 H${HALLX + 186}" fill="none" ${s(2.4)} opacity=".5"/><ellipse cx="${HALLX + 20}" cy="500" rx="170" ry="26" fill="#0B1A33" opacity=".25"/>`;
   const baseSVG = `<rect x="${HALLX - 116}" y="152" width="232" height="28" rx="8" fill="#F3EDE2" ${s()}/><path d="M${HALLX - 124} 454 H${HALLX + 124} L${HALLX + 146} 492 H${HALLX - 146}Z" fill="#F3EDE2" ${s()}/><path d="M${HALLX - 146} 492 H${HALLX + 146} V504 H${HALLX - 146}Z" fill="#C9B89A" ${s()}/><path d="M${HALLX - 114} 476 q14 -13 28 0${" t28 0".repeat(7)}" fill="none" stroke="#5BC7CD" stroke-width="5" stroke-linecap="round"/>`;
@@ -205,7 +206,7 @@ const Hall = (() => {
     X1 = tankX(rooms - 1) + 310;
     world.innerHTML = DEFS + art(X0, 0, X1 - X0, 600, backSVG(rooms), "hall__back") + `<svg class="hbox hall__deck" style="${at(X0, 0, X1 - X0, 600)}" viewBox="${X0} 0 ${X1 - X0} 600" aria-hidden="true"></svg>`
       + showcase() + art(0, 140, 520, 500, doorSVG, "hall__door") + `<button type="button" class="hbox hall__sign" data-sign style="${at(62, 82, 296, 60)}"></button>`
-      + art(TICKET - 95, 270, 230, 240, `<g transform="translate(${TICKET} 474)">${ticketSVG}</g>`) + `<button type="button" class="hbox hall__tap" data-ticket style="${at(TICKET - 80, 280, 160, 194)}" aria-label="${_t("きっぷ売り場")}"></button>`
+      + art(TICKET - 95, 206, 230, 304, `<g transform="translate(${TICKET} 474)">${ticketSVG}</g>`) + `<button type="button" class="hbox hall__tap" data-ticket style="${at(TICKET - 80, 224, 160, 250)}" aria-label="${_t("きっぷ売り場")}"></button>`
       + art(HALLX - 330, 0, 660, 540, domeSVG) + cylinder() + art(HALLX - 150, 148, 300, 360, baseSVG)
       + HALL_SHOPS.map((U) => shop(U)).join("") + S.tanks.map((_, i) => room(i)).join("") + (S.count < S.max ? nextRoom() : "")
       + `<i class="hall__flash hbox" style="${at(1670, 120, 800, 600)}"></i><div class="hall__voice" style="${at(TICKET, 318, 0, 0)}"></div>`;
@@ -229,8 +230,8 @@ const Hall = (() => {
     el.setAttribute("aria-label", _t("水族館の名前を変える（いま：{name}）", { name: n }));
   }
   function gain(up) {
-    const el = $(".hall__gain"), k = Math.round((hallBonus(S.ups) - 1) * 100);
-    const html = `<span>${_t("入館料")} <b>${about(S.rate)}</b> ${_t("／1時間")}${k ? ` <em>+${k}%</em>` : ""}</span><span>${_t("所持金")} <b>${about(S.money)}</b></span>`;
+    const el = $(".hall__gain");
+    const html = `<span>${_t("入館料")} <b>${about(S.rate)}</b> ${_t("／1時間")}</span><span>${_t("所持金")} <b>${about(S.money)}</b></span>`;
     if (el.dataset.h !== html) { el.dataset.h = html; el.innerHTML = html; }
     if (up) { el.classList.remove("is-up"); void el.offsetWidth; el.classList.add("is-up"); }
   }
@@ -521,7 +522,7 @@ const Hall = (() => {
   // ---------- 1コマ ----------
   let half = 0;
   function tick(dt) {
-    if (!on || !S) return;
+    if (!on || !S || RodShop.open) return; // 売り場を開いているあいだ、後ろの廊下は止める
     const T = secs();
     if (T - last > 1) second(T);
     if (calm.matches) return;
@@ -757,7 +758,12 @@ const Hall = (() => {
     }
     if (q("[data-buytank]")) return host.buyTank();
     if (q("[data-sign]")) { sfx("bouton", 0.3); return nameSheet(); }
-    if (q("[data-ticket]")) return grumble();
+    if (q("[data-ticket]")) {
+      if (!S.ready) return grumble(); // はじめての案内のあいだは ぼやくだけ
+      sfx("bouton", 0.3);
+      sheet();
+      return RodShop.show(root, host, S.sea, () => { S = host.state(); gain(); });
+    }
     if ((b = q("[data-up]"))) {
       const U = HALL_SHOPS.find((x) => x.id === b.dataset.up);
       if (!has(U.id)) { sfx("bouton", 0.3); return shopSheet(U); }
@@ -828,7 +834,7 @@ const Hall = (() => {
     mapOn();
     last = 0;
   }
-  const hide = () => { on = false; sheet(); };
+  const hide = () => { on = false; sheet(); RodShop.close(); };
 
   return { mount, show, hide, tick, render, tankX, season: (k) => { forced = k; if (on) setSeason(k ?? seasonOf(new Date())); } };
 })();
