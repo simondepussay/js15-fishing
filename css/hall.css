@@ -157,14 +157,11 @@ svg.hbox { display: block; overflow: visible; pointer-events: none; }
 @keyframes hall-swim { from { transform: translateX(var(--x0)); } to { transform: translateX(var(--x1)); } }
 @keyframes hall-turn { 0% { transform: scaleX(-1); } 50% { transform: scaleX(1); } }
 .hall__empty { position: absolute; inset: 0; display: grid; place-items: center; color: rgba(255, 255, 255, .85); font-weight: 700; font-size: 14px; text-shadow: 0 1px 2px rgba(0, 0, 0, .3); }
-.hall__plate { position: absolute; z-index: 90; left: 50%; bottom: 0; transform: translate(-50%, 82%) scale(var(--ps)); display: flex; align-items: center; gap: 10px; padding: 5px 8px 6px 14px; border: 2px solid #1D3A5F; border-radius: 8px; background: #F3EDE2; color: #1D3A5F; box-shadow: 0 4px 0 #1D3A5F; font-size: 13px; white-space: nowrap; }
+.hall__plate { position: absolute; z-index: 90; left: 50%; bottom: 0; transform: translate(-50%, 82%) scale(var(--ps)); display: flex; align-items: center; gap: 10px; padding: 5px 14px 6px 14px; border: 2px solid #1D3A5F; border-radius: 8px; background: #F3EDE2; color: #1D3A5F; box-shadow: 0 4px 0 #1D3A5F; font-size: 13px; white-space: nowrap; }
 .hall__plate b { font-family: var(--serif); letter-spacing: .08em; }
 .hall__plate .hall__count { font-weight: 700; opacity: .75; }
 .hall__plate .hall__set { color: #E0A21A; font-weight: 800; }
 .hall__plate .hall__hungry { padding: 1px 7px; border-radius: 9px; background: #FF7A59; color: #fff; font-size: 11px; font-weight: 800; }
-.hall__paint { all: unset; cursor: pointer; display: grid; place-items: center; width: 26px; height: 26px; border: 2px solid #1D3A5F; border-radius: 50%; background: var(--c, #5BC7CD); transition: transform .35s cubic-bezier(.3, 1.8, .5, 1); }
-.hall__paint:hover { transform: rotate(-20deg) scale(1.12); }
-.hall__paint svg { width: 14px; height: 14px; }
 .hall__lock { display: grid; place-items: center; cursor: default; background: repeating-linear-gradient(45deg, #2B4866 0 12px, #24405C 12px 24px) !important; }
 .hall__buy { all: unset; cursor: pointer; display: grid; justify-items: center; gap: 4px; padding: 12px 22px; border: 3px solid #1D3A5F; border-radius: 20px 20px 20px 5px; background: #F5B82E; color: #1D3A5F; font-weight: 800; box-shadow: 0 5px 0 #1D3A5F; transition: transform .4s cubic-bezier(.3, 1.7, .5, 1); }
 .hall__buy b { font-size: 22px; }

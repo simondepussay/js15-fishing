@@ -3,7 +3,7 @@
 // 記録やお金には さわらない。まわり（host）から「いまのようす」をもらって描き、したことを知らせるだけ：
 //   host.state()  … { count, max, price, money, rate, seas, name, ups, ref, ready, tanks, medals, quests }
 //   host.light()  … { night, dusk }（0〜1）
-//   host.enter(t) host.buyTank() host.rename(t, 名前) host.paint(t) host.buyShop(id) host.setName(名前)
+//   host.enter(t) host.buyTank() host.rename(t, 名前) host.buyShop(id) host.setName(名前)
 //   host.setQuests(q) host.claim(i) host.look() host.sfx(音, 大きさ) host.gong() host.close()
 // だから iPhone アプリも 同じ廊下を使える（tools/export-data.mjs が hall.html にまとめる）
 //
@@ -151,10 +151,9 @@ const Hall = (() => {
     return `<span class="hall__deco" style="left:${it.x}%;top:${y}%;width:${w.toFixed(2)}cqw;z-index:${Math.round(it.y)};--flip:${it.flip ? -1 : 1}">${itemSVG(it.id)}</span>`;
   }).join("");
   const seaOf = (id) => SEAS.find((x) => x.id === id) || SEAS[0];
-  const BRUSH = `<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 12.5c2 .5 3.5-.5 3.5-2.2 0-1 .8-1.6 1.6-1.4l5.4-5.4a1 1 0 0 0-1.4-1.4L6.7 7.5C5 7.4 3.8 8.5 4 10c.1 1-.4 1.8-1 2.5z" fill="#fff" stroke="${INK}" stroke-width="1.3" stroke-linejoin="round"/></svg>`;
   function plate(i) {
-    const t = S.tanks[i], sea = seaOf(t.deco);
-    return `<div class="hall__plate" data-plate="${i}"><input class="hall__name" data-name="${i}" value="${esc(t.name)}" maxlength="10" spellcheck="false" autocomplete="off" enterkeyhint="done" style="width:${nameW(t.name)}" aria-label="${esc(_t("{name}の名前を変える", { name: t.name }))}" title="${_t("タップして名前を変える")}"><span class="hall__count">${t.fish.length} / ${t.cap}</span>${t.sets ? `<span class="hall__set" title="${_t("セット完成：この水槽の入館料 +{n}%", { n: t.sets * 25 })}">${"★".repeat(t.sets)}</span>` : ""}${t.hungry ? `<span class="hall__hungry">${_t("おなかすいた")}</span>` : ""}<button type="button" class="hall__paint" data-paint="${i}" style="--c:${sea.color}" aria-label="${esc(_t("{name}の飾りつけを変える（いま：{sea}）", { name: t.name, sea: sea.name }))}" title="${_t("飾りつけ：{sea}", { sea: sea.name })}">${BRUSH}</button></div>`;
+    const t = S.tanks[i];
+    return `<div class="hall__plate" data-plate="${i}"><input class="hall__name" data-name="${i}" value="${esc(t.name)}" maxlength="10" spellcheck="false" autocomplete="off" enterkeyhint="done" style="width:${nameW(t.name)}" aria-label="${esc(_t("{name}の名前を変える", { name: t.name }))}" title="${_t("タップして名前を変える")}"><span class="hall__count">${t.fish.length} / ${t.cap}</span>${t.sets ? `<span class="hall__set" title="${_t("セット完成：この水槽の入館料 +{n}%", { n: t.sets * 25 })}">${"★".repeat(t.sets)}</span>` : ""}${t.hungry ? `<span class="hall__hungry">${_t("おなかすいた")}</span>` : ""}</div>`;
   }
   const inWin = (t) => `<i class="hall__bed">${HallArt.floorSVG(t.deco)}</i>${miniDeco(t)}${t.fish.length ? miniFish(t) : `<span class="hall__empty">${_t("まだ魚がいません")}</span>`}<i class="hall__shine"></i>`;
   function room(i) {
@@ -728,7 +727,6 @@ const Hall = (() => {
     if (q("[data-close]")) return host.close();
     if ($(".hsheet")) sheet();
     if ((b = q("[data-go]"))) return goTo(+b.dataset.go, true);
-    if ((b = q("[data-paint]"))) { host.paint(+b.dataset.paint); return refresh(+b.dataset.paint); }
     if (q(".hall__name")) return;
     if ((b = q(".hv"))) {
       if (q("[data-piece]")) return touchPiece();

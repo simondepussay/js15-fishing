@@ -2937,3 +2937,28 @@ body.is-rising :is(.hud, .dock, .seas, .goal, .notice, .guide, .gauge, .combo) {
 
 /* 水槽の中のボタン（z-index 2000）が廊下の上に出ないように */
 .aqua__tank { isolation: isolate; }
+
+/* ---------- 開いたときの画面（js/splash.js） ---------- */
+.has-splash, .has-splash body { overflow: hidden; }
+.splash { position: fixed; inset: 0; z-index: 9000; outline: none; overflow: hidden; background: #2BA3AA; color: #fff; text-align: center; font-weight: 800; user-select: none; -webkit-user-select: none; transition: opacity .4s; }
+.splash.is-leaving { opacity: 0; pointer-events: none; }
+.splash__sky { position: absolute; inset: 0; width: 100%; height: 100%; }
+.splash__title { position: absolute; left: 0; right: 0; top: 9%; }
+.splash__title b { display: block; font-size: clamp(28px, 6vmin, 44px); letter-spacing: .12em; text-indent: .12em; text-shadow: 0 2px 10px rgba(30, 58, 95, .35); }
+.splash__fish { height: clamp(70px, 16vh, 130px); display: grid; place-items: center; animation: splash-drift 10s ease-in-out infinite; }
+.splash__fish svg { width: auto; height: 100%; max-width: 46vw; transform: scaleX(-1); }
+.splash__foot { position: absolute; left: 50%; bottom: max(8%, env(safe-area-inset-bottom)); width: min(420px, 100% - 64px); transform: translateX(-50%); display: grid; justify-items: center; gap: 22px; }
+.splash__bar { position: relative; width: 100%; height: 8px; margin: 26px 0 20px; border-radius: 8px; background: rgba(255, 255, 255, .22); }
+.splash__bar[hidden], .splash__go[hidden] { display: none; }
+.splash__bar i { position: absolute; inset: 0 auto 0 0; width: calc(var(--at, 0) * 100%); min-width: 8px; border-radius: inherit; background: #5FC3CB; }
+.splash__swim { position: absolute; bottom: 12px; left: calc(var(--at, 0) * 100%); width: 46px; height: 24px; margin-left: -30px; animation: splash-swim .9s ease-in-out infinite; }
+.splash__swim svg { width: 100%; height: 100%; transform: scaleX(-1); }
+.splash__go { all: unset; box-sizing: border-box; cursor: pointer; padding: 14px 44px; border: 3px solid #1D3A5F; border-radius: 99px; background: #F5B82E; color: #1D3A5F; box-shadow: 0 5px 0 #1D3A5F; font-size: 20px; font-weight: 800; animation: splash-pop .5s cubic-bezier(.3, 1.6, .5, 1) both; }
+.splash__go:active { translate: 0 4px; box-shadow: 0 1px 0 #1D3A5F; }
+.splash__go:focus-visible { outline: 3px solid #fff; outline-offset: 4px; }
+.splash__label { margin: 0; min-height: 1.5em; font-size: 13px; color: rgba(255, 255, 255, .9); }
+@keyframes splash-drift { 0%, 100% { transform: translate(-26px, 4px) rotate(-4deg); } 25% { transform: translate(0, -5px) rotate(3deg); } 50% { transform: translate(26px, 4px) rotate(-3deg); } 75% { transform: translate(0, -5px) rotate(4deg); } }
+@keyframes splash-swim { 0%, 100% { rotate: -4deg; } 50% { rotate: 4deg; } }
+@keyframes splash-pop { from { opacity: 0; scale: .6; } }
+@media (max-height: 420px) { .splash__title { top: 4%; } .splash__foot { gap: 10px; bottom: 5%; } }
+@media (prefers-reduced-motion: reduce) { .splash__fish, .splash__swim, .splash__go { animation: none; } }

@@ -461,6 +461,6 @@ const Account = (() => {
     return String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
   }
 
-  init();
-  return { push, refresh: () => render(), get user() { return me; } };
+  const settled = init().catch(() => {}); // ログインと記録の読みこみが終わったか（はじめの画面が待つ）
+  return { settled, push, refresh: () => render(), get user() { return me; } };
 })();
