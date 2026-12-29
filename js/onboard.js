@@ -164,7 +164,7 @@ const Onboard = (() => {
     if (have < list.length) {
       return `<p class="goal__k">${_t("つぎの目標")}</p><p class="goal__t">${_t("{sea}の魚を {n}種 釣ろう", { sea: sea.name, n: list.length })}</p>
         <div class="goal__bar"><i style="width:${(have / list.length) * 100}%;background:${sea.color}"></i></div>
-        <p class="goal__s">${have} / ${list.length}${next ? `　→ ${next.name}` : ""}</p>`;
+        <p class="goal__s">${have} / ${list.length}${next ? `<span class="goal__n">　→ ${next.name}</span>` : ""}</p>`;
     }
     if (next) {
       const m = Math.max(0, money());
