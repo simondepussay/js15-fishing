@@ -52,6 +52,7 @@ const Account = (() => {
     me = app.getActiveAccount() || app.getAllAccounts()[0] || null;
     if (me) app.setActiveAccount(me);
     render();
+    goneNotice();
     if (me) await pull();
   }
 
@@ -162,7 +163,8 @@ const Account = (() => {
     return `
       <p>${esc(who)}${me.username && me.username !== who ? `<br><small>${esc(me.username)}</small>` : ""}<br>${_t("記録はアカウントに保存されます。")}</p>
       <button type="button" class="btn btn--ghost" data-logout>${_t("ログアウト")}</button>
-      ${resetPart()}`;
+      ${resetPart()}
+      <button type="button" class="linkbtn login__reset" data-delete>${_t("アカウントを削除")}</button>`;
   }
 
   // リセットはログイン中だけ、ログアウトの下に置く
@@ -217,6 +219,17 @@ const Account = (() => {
         reset();
       });
     }
+    if (e.target.closest("[data-delete]")) {
+      box.querySelector("details").removeAttribute("open");
+      ask({
+        kicker: _t("アカウントを削除"),
+        title: _t("アカウントを削除しますか？"),
+        text: _t("アカウントと、サーバーの記録・ニックネームが完全に消えます。もとにもどせません。この端末の記録は残ります。"),
+        ok: _t("削除する"),
+        cancel: _t("キャンセル"),
+        danger: true,
+      }).then((yes) => { if (yes) deleteAccount(); });
+    }
     if (e.target.closest("[data-login]")) app.loginRedirect({ scopes: [cfg.scope] });
     if (e.target.closest("[data-logout]")) app.logoutRedirect({ account: me });
   });
@@ -252,6 +265,45 @@ const Account = (() => {
       headers: { ...auth, ...(body ? { "Content-Type": "application/json" } : {}) },
       body: body ? JSON.stringify(body) : undefined,
     });
+  }
+
+  // アカウントを消す：サーバーが記録とアカウントを消したら、このブラウザからもログアウトする
+  const GONE_KEY = "js15-fishing-gone"; // ログアウトからもどったときに出す知らせ
+  async function deleteAccount() {
+    clearTimeout(timer);
+    let r;
+    try { r = await api("DELETE"); } catch (e) { r = null; }
+    if (!r || !(r.ok || r.status === 410)) {
+      showNotice(_t("アカウントを削除できませんでした。電波を確かめて、もう一度お試しください。"));
+      push();
+      return;
+    }
+    leave(r.status === 202 ? "pending" : "done");
+  }
+
+  // 消えたアカウント：手もとの記録は残したまま、つながりだけ切る
+  function leave(why) {
+    const account = me;
+    clearTimeout(timer);
+    me = null;
+    base = null;
+    sync = "loading";
+    IDENTITY.forEach((k) => { stats[k] = ""; });
+    [LINK_KEY, BASE_KEY].forEach((k) => localStorage.removeItem(k));
+    sessionStorage.setItem(GONE_KEY, why);
+    render();
+    app.logoutRedirect({ account });
+  }
+
+  function goneNotice() {
+    // はじめの画面（splash）が出ているあいだは待つ
+    if (document.documentElement.classList.contains("has-splash")) return void setTimeout(goneNotice, 400);
+    const why = sessionStorage.getItem(GONE_KEY);
+    if (!why) return;
+    sessionStorage.removeItem(GONE_KEY);
+    showNotice(why === "pending" ? _t("アカウントの削除を受けつけました。30日以内にすべて消えます。この端末の記録は残っています。")
+      : why === "done" ? _t("アカウントを削除しました。この端末の記録は残っています。")
+      : _t("このアカウントは削除されています。この端末の記録は残っています。"));
   }
 
   // ---- 同期 ----
@@ -313,6 +365,7 @@ const Account = (() => {
   async function pull() {
     let r;
     try { r = await api("GET"); } catch (e) { r = null; }
+    if (r && r.status === 410) return leave("other"); // ほかの端末で削除した
     if (!r || !(r.status === 200 || r.status === 204)) {
       sync = "error";
       return render();
@@ -415,6 +468,7 @@ const Account = (() => {
         if (!ops.length) return;
         resend = resend || { id: Date.now().toString(36) + Math.random().toString(36).slice(2), ops, epoch };
         r = await api("POST", resend);
+        if (r.status === 410) return leave("other");
         if (r.status === 409) {
           // ほかの端末で最初からやり直していた：この変化は捨てて、サーバーの記録にそろえる
           resend = null;
