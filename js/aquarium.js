@@ -240,8 +240,8 @@ const Aquarium = (() => {
     root.hidden = false;
     document.body.classList.add("aqua-open");
     if (cur >= tankCount()) cur = 0;
-    // はじめての案内のあいだは水槽の前から、ふだんは入口から
-    showHall(false, stats.onboard === "done" ? "door" : 0);
+    // いちばん右の（いちばん新しい）水槽の前から
+    showHall(false, tankCount() - 1);
     renderTank();
     renderPanel();
     signsStart();
@@ -1381,7 +1381,7 @@ const Aquarium = (() => {
       medals: Medals.LIST.map(({ id, k, name, desc, c }) => ({ id, k, name, desc, c, on: !!(stats.medals && stats.medals[id]) })),
     }),
     light: () => ({ night, dusk }),
-    enter: enterTank, buyTank, paint, close,
+    enter: enterTank, buyTank, close,
     rename(t, v) {
       if (!Array.isArray(stats.tankNames)) stats.tankNames = [];
       const old = nameOf(t);
@@ -1475,15 +1475,6 @@ const Aquarium = (() => {
     const w = hall.querySelector(`.hall__win[data-tank="${n}"]`);
     if (w) w.animate([{ transform: "scale(.6)", opacity: 0 }, { transform: "scale(1.06)", opacity: 1, offset: .7 }, { transform: "scale(1)" }], { duration: 650, easing: "cubic-bezier(.3,1.4,.5,1)" });
     showNotice(_t("水槽{n}ができました（{p}）。タップして魚を入れよう！", { n: n + 1, p: yen(price) }));
-  }
-  // 飾りつけ：開いている海を順番に
-  function paint(t) {
-    const open = SEAS.filter((x) => stats.seas.includes(x.id)).map((x) => x.id);
-    const i = open.indexOf(decoOf(t));
-    if (!Array.isArray(stats.tankDeco)) stats.tankDeco = ["port"];
-    stats.tankDeco[t] = open[(i + 1) % open.length];
-    save();
-    if (t === cur) { tank.dataset.deco = decoOf(t); setFloor(); }
   }
   $("aquaBack").addEventListener("click", toHall);
   $("aquaFold").addEventListener("click", () => {

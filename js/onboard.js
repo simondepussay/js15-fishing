@@ -67,10 +67,10 @@ const Onboard = (() => {
     if (stats.onboard === "story" && !started) {
       started = true;
       // アカウントの記録が届くのを少しだけ待つ
-      setTimeout(() => {
+      Splash.done.then(() => setTimeout(() => {
         if (stats.onboard !== "story" || Game.playing) return paint();
         Book.startPrologue(() => setStep("cast"));
-      }, 700);
+      }, 700));
     }
   }
 

@@ -1,6 +1,10 @@
 // Español
 LANG_DATA["es"] = {
   ui: {
+    // 開いたときの画面（js/splash.js）
+    "海を用意しています": "Preparando el mar…",
+    "準備ができました": "¡Todo listo!",
+    "はじめる": "Empezar",
     // 廊下（js/hall.js）
     "カフェ": "Cafetería",
     "お客さんが ひと休みして、長くいてくれる": "Los visitantes toman algo y se quedan más tiempo",
@@ -340,8 +344,6 @@ LANG_DATA["es"] = {
     "タップして名前を変える": "Toca para renombrar",
     "セット完成：この水槽の入館料 +{n}%": "Serie completa: entradas de esta pecera +{n} %",
     "おなかすいた": "¡Hambre!",
-    "{name}の飾りつけを変える（いま：{sea}）": "Cambiar la decoración de {name} (ahora: {sea})",
-    "飾りつけ：{sea}": "Decoración: {sea}",
     "{name}を大きく見る（{n}匹）": "Ver {name} de cerca ({n} peces)",
     "まだ魚がいません": "Aún no hay peces",
     "新しい水槽": "Pecera nueva",
