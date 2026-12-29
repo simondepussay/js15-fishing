@@ -284,14 +284,19 @@ const Hall = (() => {
 
   // ---------- 注文：1日3つ ----------
   const today = () => { const d = new Date(); return `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`; };
+  // 新しい注文を出すか：日付が進んだときだけ。時差で1日先のリストは、そのまま使う
+  const stale = (q) => { if (!q) return true; const n = (s) => { const [y, m, d] = String(s).split("-"); return Date.UTC(y, m - 1, d) / 864e5; }, d = n(today()) - n(q.day); return !(d === 0 || d === -1); };
   const shown = (id) => S.tanks.some((t) => t.fish.some((a) => a.id === id));
   function quests() {
-    if (!S.ready || (S.quests && S.quests.day === today())) return;
+    if (!S.ready || !stale(S.quests)) return;
+    const last = S.quests ? S.quests.list.map((q) => q.f) : []; // 前の日と同じ魚は、なるべく出さない
     const open = SEAS.map((x) => x.id).filter((id) => S.seas.includes(id)), used = [];
     const who = Object.keys(WHO).sort(() => Math.random() - 0.5).slice(0, 3);
     // 1つめは いちばん新しい海から、2つめは もう展示している魚、3つめは どこからでも
     const list = ["new", "shown", "any"].map((kind, i) => {
       let P = fishData.filter((f) => open.includes(f.sea) && !f.grandpa && !used.includes(f.id));
+      const N = P.filter((f) => !last.includes(f.id));
+      if (N.length) P = N;
       const E = P.filter((f) => shown(f.id));
       if (kind === "shown" && E.length) P = E;
       else {
@@ -544,7 +549,7 @@ const Hall = (() => {
   function second(T) {
     last = T;
     const s2 = host.state(), more = s2.count !== S.count;
-    const day = S.ready && S.quests && S.quests.day !== today();
+    const day = S.ready && S.quests && stale(S.quests);
     S = s2;
     if (more || day || $(".hall__gain").hidden === S.ready) return render();
     S.tanks.forEach((_, i) => { const p = $(`[data-plate="${i}"]`); if (p && !p.contains(document.activeElement)) { const h = plate(i); if (p._h !== h) { p.outerHTML = h; $(`[data-plate="${i}"]`)._h = h; } } });

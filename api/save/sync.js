@@ -14,6 +14,7 @@
 //   multi  … 水槽の魚（同じ魚が何匹いるか）
 //   log    … 最近の釣果（時刻でまとめて新しい8件）
 //   best   … いちばんの大物（値段が高いほう）
+//   quests … きょうの注文（1日3つ。はじめに届いたリストを使い、済みは消えない）
 //   set    … それ以外（いまの海、えさの時刻など：あとから来たほう）
 //
 // ブラウザ（window.Sync）とサーバー（require）の両方で使う。
@@ -41,12 +42,41 @@
     if (b === "aquaItems" || b === "graves") return "keyed";
     if (b === "aquaFish") return "multi";
     if (b === "log") return "log";
+    if (b === "quests") return "quests";
     if (b === "bestCatch") return "best";
     return "set";
   }
 
   const same = (x, y) => JSON.stringify(x) === JSON.stringify(y);
   const clone = (x) => (x === undefined ? undefined : JSON.parse(JSON.stringify(x)));
+
+  // ---- きょうの注文 ----
+  // 日付（"2026-12-9"）を日数に。読めないものは NaN
+  const dayNum = (s) => { const m = /^(\d{4})-(\d{1,2})-(\d{1,2})$/.exec(s || ""); return m ? Date.UTC(+m[1], m[2] - 1, +m[3]) / 864e5 : NaN; };
+  const isQuests = (q) => !!q && Array.isArray(q.list) && q.list.every((x) => x && typeof x.f === "string") && !isNaN(dayNum(q.day));
+  // 時差（1日まで）より先の日付は、時計がまちがっている
+  const tooFar = (q) => dayNum(q.day) > Date.now() / 864e5 + 1;
+  const sameList = (a, b) => a.day === b.day && a.list.length === b.list.length && a.list.every((x, i) => x.f === b.list[i].f);
+
+  // n = この操作で新しく済んだ注文の番号
+  function mergeQuests(now, v, n, stats) {
+    if (!isQuests(v) || (tooFar(v) && isQuests(now))) return now;
+    v = { day: v.day, list: clone(v.list.slice(0, 3)) };
+    if (!isQuests(now)) return v;
+    const d = dayNum(v.day) - dayNum(now.day);
+    if (d > 0 || (d < 0 && tooFar(now))) return v;
+    if (d < 0) return now; // きのうまでの古いリスト
+    const out = clone(now), eq = sameList(out, v), left = () => out.list.find((x) => !x.ok);
+    (n || []).forEach((i) => {
+      const q = v.list[i];
+      if (!q) return;
+      const t = eq ? (out.list[i].ok ? null : out.list[i]) : out.list.find((x) => x.f === q.f && !x.ok) || left();
+      if (t) t.ok = 1;
+      else stats.questEarned = (+stats.questEarned || 0) - (+q.g || 0); // もう済んでいた：お礼は1回だけ
+    });
+    if (eq) v.list.forEach((x, i) => { if (x.ok) out.list[i].ok = 1; });
+    return out;
+  }
 
   function counts(list) {
     const m = {};
@@ -75,6 +105,13 @@
       case "set":
         if (!same(cur, base)) ops.push({ o: "set", p, v: cur === undefined ? null : cur });
         break;
+      case "quests": {
+        if (!isQuests(cur)) break;
+        const eq = isQuests(base) && sameList(base, cur);
+        const n = cur.list.map((x, i) => (x.ok && !(eq && base.list[i].ok) ? i : -1)).filter((i) => i >= 0);
+        if (!eq || n.length) ops.push({ o: "quests", p, v: cur, n });
+        break;
+      }
       case "union": {
         const v = (cur || []).filter((x) => !(base || []).includes(x));
         if (v.length) ops.push({ o: "union", p, v });
@@ -125,6 +162,11 @@
         o = o[p[i]];
       }
       const key = p[p.length - 1], now = o[key];
+      if (kind(p) === "quests") { // 古い版の "set" も、ここでまとめる
+        const q = mergeQuests(now, op.v, op.o === "quests" && Array.isArray(op.n) ? [...new Set(op.n)] : [], o);
+        if (q !== undefined) o[key] = q;
+        return;
+      }
       switch (op.o) {
         case "add": o[key] = (+now || 0) + (+op.v || 0); break;
         case "max": o[key] = now == null ? op.v : Math.max(now, op.v); break;
