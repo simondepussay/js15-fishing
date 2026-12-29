@@ -540,13 +540,12 @@ body.is-playing .start { display: none; }
   z-index: 30;
   margin: 0;
   padding: 8px 18px;
+  width: max-content;
   max-width: 90vw;
-  border-radius: 999px;
+  border-radius: 20px;
   background: var(--carte);
   font-size: 14px;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
+  text-align: center; /* 長い知らせは折り返す */
 }
 .notice.is-new { animation: notice .5s; }
 @keyframes notice { from { opacity: 0; translate: 0 10px; } }

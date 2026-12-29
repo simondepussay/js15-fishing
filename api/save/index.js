@@ -1,6 +1,7 @@
 // GET  /api/save : ログイン中のユーザーの記録を返す（rev = 何回目の記録か）
 // POST /api/save : { id, ops } 前回からの変化（操作）を記録に足す。2台で同時に遊んでも消しあわない
 // PUT  /api/save : 記録をまるごと置きかえる（reset: true なら「やり直し」：epoch が新しくなる）
+// DELETE /api/save : アカウントと記録を消す（remove.js）。消したあとの古いトークンには 410
 // epoch = やり直しの番号。やり直す前の記録をもとにした POST は 409 で断る（古い端末が消えた記録をもどさないように）
 const { TableClient } = require("@azure/data-tables");
 
@@ -8,6 +9,7 @@ const table = TableClient.fromConnectionString(process.env.STORAGE_CONNECTION, "
 const MAX = 32 * 1024; // 1人あたり 32KB まで
 // sync.js は js/sync.js のコピー（デプロイ前に cp js/sync.js api/save/sync.js）
 const Sync = require("./sync.js");
+const { remove, isRemoved, sweep } = require("./remove.js");
 
 // ログイン：External ID のアクセストークンを x-tsuri-token ヘッダーで受け取る
 // （Authorization ヘッダーは SWA が使うので使わない）。
@@ -26,7 +28,7 @@ function swaUser(req) {
   if (!h) return null;
   try {
     const p = JSON.parse(Buffer.from(h, "base64").toString("utf8"));
-    return p && p.userId ? { userId: p.userId, name: p.userDetails || "" } : null;
+    return p && p.userId ? { swa: true, userId: p.userId, name: p.userDetails || "" } : null;
   } catch (e) {
     return null;
   }
@@ -66,7 +68,18 @@ module.exports = async function (context, req) {
   const u = await user(req);
   if (!u) return (context.res = { status: 401, body: { error: "login required" } });
 
+  if (!u.swa) {
+    if (req.method === "DELETE") {
+      const done = await remove(table, u.userId, (m) => context.log.error(m));
+      return (context.res = json({ deleted: true, pending: !done }, done ? 200 : 202));
+    }
+    if (await isRemoved(table, u.userId)) return (context.res = json({ error: "deleted" }, 410));
+  } else if (req.method === "DELETE") {
+    return (context.res = { status: 405, body: { error: "not supported" } });
+  }
+
   if (req.method === "GET") {
+    try { await sweep(table, (m) => context.log.error(m)); } catch (e) { context.log.error("sweep: " + e.message); }
     const e = await read(u.userId);
     if (!e) return (context.res = { status: 204 });
     context.res = json({ ...JSON.parse(e.data), rev: e.rev || 0, epoch: e.epoch || "" });
