@@ -230,8 +230,8 @@ const Hall = (() => {
     el.setAttribute("aria-label", _t("水族館の名前を変える（いま：{name}）", { name: n }));
   }
   function gain(up) {
-    const el = $(".hall__gain"), k = Math.round((hallBonus(S.ups) - 1) * 100);
-    const html = `<span>${_t("入館料")} <b>${about(S.rate)}</b> ${_t("／1時間")}${k ? ` <em>+${k}%</em>` : ""}</span><span>${_t("所持金")} <b>${about(S.money)}</b></span>`;
+    const el = $(".hall__gain");
+    const html = `<span>${_t("入館料")} <b>${about(S.rate)}</b> ${_t("／1時間")}</span><span>${_t("所持金")} <b>${about(S.money)}</b></span>`;
     if (el.dataset.h !== html) { el.dataset.h = html; el.innerHTML = html; }
     if (up) { el.classList.remove("is-up"); void el.offsetWidth; el.classList.add("is-up"); }
   }
