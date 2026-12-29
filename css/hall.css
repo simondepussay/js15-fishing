@@ -231,3 +231,11 @@ svg.hbox { display: block; overflow: visible; pointer-events: none; }
 .case__row { padding-top: 30px; }
 .case__m, .case__m i { width: 42px; } .case__m { height: 54px; } .case__m i { height: 42px; font-size: 14px; } .case__m.is-on i { font-size: 19px; }
 .case__base { width: 70%; height: 44px; margin-top: -4px; background: #B9835A; }
+
+/* はじめての案内の矢印（js/hall.js の pointAt） */
+.hall__guide { position: absolute; z-index: 6; width: 64px; padding: 0; border: 0; background: none; transform: translate(-50%, -50%) rotate(var(--turn, 0deg)); pointer-events: none; filter: drop-shadow(0 3px 4px rgba(10, 25, 45, .45)); }
+.hall__guide[hidden] { display: none; }
+.hall__guide svg { display: block; width: 100%; height: auto; overflow: visible; animation: hall-guide .7s ease-in-out infinite alternate; }
+.hall__guide.is-side { pointer-events: auto; cursor: pointer; }
+@keyframes hall-guide { from { transform: translateY(-8px); } to { transform: translateY(5px); } }
+@media (prefers-reduced-motion: reduce) { .hall__guide svg { animation: none; } }

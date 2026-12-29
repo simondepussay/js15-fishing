@@ -2816,7 +2816,8 @@ body.is-playing .notice { opacity: 0; }
 @keyframes guide-bob { 50% { translate: 0 -6px; } }
 body.ob-cast #fishBtn, body.ob-aqua #aquaBtn { animation: ob-pulse 1.4s ease-out infinite; border-radius: 50%; }
 @keyframes ob-pulse { 0% { box-shadow: 0 0 0 0 rgba(255,255,255,.75); } 100% { box-shadow: 0 0 0 18px rgba(255,255,255,0); } }
-.guide-arrow { position: fixed; z-index: 31; transform: translateX(-50%); color: #E2843E; font-size: 22px; pointer-events: none; animation: guide-bob 1s ease-in-out infinite; text-shadow: 0 2px 4px rgba(18,50,70,.2); }
+.guide-arrow { position: fixed; z-index: 31; width: 48px; transform: translateX(-50%); pointer-events: none; animation: guide-bob 1s ease-in-out infinite; filter: drop-shadow(0 3px 4px rgba(18,50,70,.35)); }
+.guide-arrow svg { display: block; width: 100%; height: auto; overflow: visible; }
 
 /* はじめての1匹 */
 .result__first { margin: 0 0 2px; color: #E2843E; font-size: 20px; line-height: 1.2; font-weight: 800; letter-spacing: .04em; animation: first-pop .6s cubic-bezier(.2,.9,.3,1.5); }
@@ -2854,10 +2855,15 @@ body:has(#result:not([hidden])) .goal { display: none; }
 .aqua-tip--pin p { flex: 1; }
 .aqua-tip__ok { flex: none; margin-left: 8px; padding: 8px 14px; border: 0; border-radius: 999px; background: #2BA3AA; color: #fff; font: inherit; font-weight: bold; font-size: 14px; cursor: pointer; }
 /* 水族館の中の矢印：水族館より上に */
-.guide-arrow--aqua { z-index: 95; font-size: 28px; }
+.guide-arrow--aqua { z-index: 95; }
 body.ob-guide #notice { visibility: hidden; }
 /* スマホ：水槽の中の案内は、えさのボタンの下に */
 @media (max-width: 760px) { .aqua-tip--pin[data-key="tank"] { top: 128px; } }
+/* 横むきのスマホ：廊下では地図の左、水槽の中では いちばん上（矢印と重ならないように） */
+@media (max-height: 480px) {
+  .aqua-tip--pin[data-key="tank"] { top: 6px; }
+  .aqua-tip--pin[data-key="hall"] { top: 6px; left: 8px; width: min(320px, 48vw); transform: none; animation: none; }
+}
 .aqua-tip__turtle { width: 74px; flex: none; }
 .aqua-tip__turtle svg { width: 100%; height: auto; display: block; }
 .aqua-tip p { margin: 0; font-size: 14px; line-height: 1.45; }
