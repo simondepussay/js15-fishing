@@ -1370,7 +1370,7 @@ const Aquarium = (() => {
   Hall.mount(hall, {
     state: () => ({
       count: tankCount(), max: TANK_MAX, price: TANK_PRICES[tankCount()], money: money(), rate: perHour(),
-      seas: stats.seas, name: stats.aquaName || "", ups: stats.shops || [], ref: tank.clientWidth || 1000,
+      seas: stats.seas, name: stats.aquaName || "", ups: stats.shops || [], rods: stats.rods || [], gear: stats.gear || {}, sea: stats.sea, ref: tank.clientWidth || 1000,
       ready: stats.onboard === "done", guide: stats.onboard === "hall" || stats.onboard === "tank", quests: stats.quests || null,
       tanks: tankIds().map((t) => ({
         name: nameOf(t), deco: decoOf(t), cap: aquaMax(t), sets: setsDone(t).length, rare: rareOf(t),
@@ -1396,6 +1396,19 @@ const Aquarium = (() => {
       stats.shops = [...(stats.shops || []), id];
       save();
       renderCollection(catches, openDetail);
+    },
+    buyRod(sea, kind) {
+      const id = rodId(sea, kind), p = rodPrice(sea, kind);
+      if (!stats.seas.includes(sea) || (stats.rods || []).includes(id) || money() < p) return;
+      stats.spent += p;
+      stats.rods = [...(stats.rods || []), id];
+      save();
+      renderCollection(catches, openDetail);
+    },
+    wearRod(sea, kind) {
+      if (kind && !(stats.rods || []).includes(rodId(sea, kind))) return;
+      stats.gear = { ...(stats.gear || {}), [sea]: kind };
+      save();
     },
     setName(v) { stats.aquaName = v; save(); },
     setQuests(q) { stats.quests = q; save(); },

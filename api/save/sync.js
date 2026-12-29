@@ -35,7 +35,8 @@
     if (b === "best") return n === 2 ? "obj" : "max";
     if (b === "bestPerfects") return "max";
     if (b === "first") return n === 2 ? "obj" : "min";
-    if (b === "seas" || b === "storySeen" || b === "shops") return "union";
+    if (b === "seas" || b === "storySeen" || b === "shops" || b === "rods") return "union";
+    if (b === "gear") return n === 2 ? "obj" : "set"; // 海ごとの装備：gear[海] = さお（はずしたら ""）
     if (b === "medals") return n === 2 ? "obj" : "min"; // メダルは消えない（いちばん早く手に入れた時刻）
     if (b === "aquaItems" || b === "graves") return "keyed";
     if (b === "aquaFish") return "multi";
