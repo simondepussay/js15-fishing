@@ -62,7 +62,7 @@
       <h3>1. 集める情報</h3>
       <table>
         <tr><th>ゲームの記録</th><td>釣った魚、お金、水槽、メダルなど。ふだんはブラウザ（ローカルストレージ）または iPhone の中にだけ保存されます。</td></tr>
-        <tr><th>アカウント（任意）</th><td>ウェブ版または iPhone アプリでログインすると、記録をブラウザと iPhone のどちらでも使えるように、ゲームの記録・ニックネーム・アカウントのID・表示名をサーバー（Microsoft Azure）に保存します。ログインには Microsoft Entra External ID を使い、Google アカウントまたはメールアドレスで登録できます。パスワードを運営者が受け取ることはありません。iPhone アプリでは、ログインを続けるための情報を端末のキーチェーンに保存します。ログインしなければ、記録は端末の中だけに保存されます。</td></tr>
+        <tr><th>アカウント（任意）</th><td>ウェブ版または iPhone アプリでログインすると、記録をブラウザと iPhone のどちらでも使えるように、ゲームの記録・ニックネーム・アカウントのID・表示名をサーバー（Microsoft Azure）に保存します。ログインには Microsoft Entra External ID を使い、Apple アカウント、Google アカウント、またはメールアドレスで登録できます。Apple の「メールを非公開」も使えます。パスワードを運営者が受け取ることはありません。iPhone アプリでは、ログインを続けるための情報を端末のキーチェーンに保存します。ログインしなければ、記録は端末の中だけに保存されます。</td></tr>
         <tr><th>利用者数（合計）</th><td>ウェブ版では、1日ごとの合計だけを数えます（訪問の数、はじめてかどうか、言語、端末の種類、行ける海、釣ったかどうか、遊んだ時間、新しいアカウントの数）。名前・ID・IPアドレスは記録せず、一人ひとりの行動は追いません。1日に1回だけ数えるため、さいごに数えた日付などをブラウザに保存します。ブラウザで「トラッキング拒否」（Do Not Track / Global Privacy Control）を設定していると、数えません。</td></tr>
         <tr><th>広告</th><td>Google の広告（iPhone は Google AdMob、ウェブ版は Google AdSense）を表示します。Google は広告の表示と効果の測定のために、端末の広告ID・Cookie・おおまかな位置・IPアドレスなどを使うことがあります。</td></tr>
       </table>
@@ -86,6 +86,7 @@
       <ul>
         <li>Google AdMob / Google AdSense（広告）</li>
         <li>Microsoft Azure・Microsoft Entra External ID（アカウントと記録の保存）</li>
+        <li>Apple（ログインに Apple アカウントを選んだ場合）</li>
         <li>Google（ログインに Google アカウントを選んだ場合）</li>
       </ul>
 
@@ -111,7 +112,7 @@
       <h3>1. Information we collect</h3>
       <table>
         <tr><th>Game progress</th><td>Fish caught, money, tanks, medals, etc. By default it is stored only in your browser (local storage) or on your iPhone.</td></tr>
-        <tr><th>Account (optional)</th><td>If you sign in on the web or in the iPhone app, your game progress, nickname, account ID and display name are stored on a server (Microsoft Azure) so you can play in a browser and on iPhone. Sign-in uses Microsoft Entra External ID, with a Google account or an email address. We never receive your password. The iPhone app keeps the information needed to stay signed in in the device's keychain. If you don't sign in, your progress stays on your device only.</td></tr>
+        <tr><th>Account (optional)</th><td>If you sign in on the web or in the iPhone app, your game progress, nickname, account ID and display name are stored on a server (Microsoft Azure) so you can play in a browser and on iPhone. Sign-in uses Microsoft Entra External ID, with an Apple account, a Google account or an email address. You can use Apple's Hide My Email. We never receive your password. The iPhone app keeps the information needed to stay signed in in the device's keychain. If you don't sign in, your progress stays on your device only.</td></tr>
         <tr><th>Visitor numbers (totals)</th><td>On the web we only count daily totals (visits, first visit or not, language, type of device, seas unlocked, whether a fish was caught, play time, new accounts). We do not record names, IDs or IP addresses with them and do not follow individual players. To count each browser once a day, the date it was last counted is stored in the browser. Nothing is counted if your browser sends Do Not Track or Global Privacy Control.</td></tr>
         <tr><th>Ads</th><td>The game shows Google ads (Google AdMob on iPhone, Google AdSense on the web). Google may use your device's advertising ID, cookies, approximate location and IP address to show ads and measure them.</td></tr>
       </table>
@@ -135,6 +136,7 @@
       <ul>
         <li>Google AdMob / Google AdSense (ads)</li>
         <li>Microsoft Azure and Microsoft Entra External ID (accounts and saved progress)</li>
+        <li>Apple (if you choose to sign in with an Apple account)</li>
         <li>Google (if you choose to sign in with a Google account)</li>
       </ul>
 
@@ -160,7 +162,7 @@
       <h3>1. Informations collectées</h3>
       <table>
         <tr><th>Progression</th><td>Poissons pêchés, argent, bassins, médailles, etc. Par défaut, elle est enregistrée uniquement dans le navigateur (stockage local) ou sur l'iPhone.</td></tr>
-        <tr><th>Compte (facultatif)</th><td>Si vous vous connectez sur le site ou dans l'app iPhone, la progression, le pseudo, l'identifiant du compte et le nom affiché sont enregistrés sur un serveur (Microsoft Azure) pour jouer dans un navigateur comme sur iPhone. La connexion passe par Microsoft Entra External ID, avec un compte Google ou une adresse e-mail. Nous ne recevons jamais votre mot de passe. L'app iPhone garde les informations qui la maintiennent connectée dans le trousseau de l'appareil. Sans connexion, la progression reste uniquement sur l'appareil.</td></tr>
+        <tr><th>Compte (facultatif)</th><td>Si vous vous connectez sur le site ou dans l'app iPhone, la progression, le pseudo, l'identifiant du compte et le nom affiché sont enregistrés sur un serveur (Microsoft Azure) pour jouer dans un navigateur comme sur iPhone. La connexion passe par Microsoft Entra External ID, avec un compte Apple, un compte Google ou une adresse e-mail. Vous pouvez utiliser « Masquer mon adresse e-mail » d'Apple. Nous ne recevons jamais votre mot de passe. L'app iPhone garde les informations qui la maintiennent connectée dans le trousseau de l'appareil. Sans connexion, la progression reste uniquement sur l'appareil.</td></tr>
         <tr><th>Fréquentation (totaux)</th><td>Sur le site, nous comptons seulement des totaux par jour (visites, première visite ou non, langue, type d'appareil, mers débloquées, poisson pêché ou non, temps de jeu, nouveaux comptes). Aucun nom, identifiant ni adresse IP n'y est enregistré, et aucun joueur n'est suivi individuellement. Pour ne compter chaque navigateur qu'une fois par jour, la date du dernier comptage est gardée dans le navigateur. Rien n'est compté si votre navigateur envoie « Do Not Track » ou « Global Privacy Control ».</td></tr>
         <tr><th>Publicité</th><td>Le jeu affiche des pubs Google (Google AdMob sur iPhone, Google AdSense sur le web). Google peut utiliser l'identifiant publicitaire de l'appareil, des cookies, la position approximative et l'adresse IP pour afficher les pubs et les mesurer.</td></tr>
       </table>
@@ -184,6 +186,7 @@
       <ul>
         <li>Google AdMob / Google AdSense (publicité)</li>
         <li>Microsoft Azure et Microsoft Entra External ID (comptes et sauvegarde)</li>
+        <li>Apple (si vous choisissez de vous connecter avec un compte Apple)</li>
         <li>Google (si vous choisissez de vous connecter avec un compte Google)</li>
       </ul>
 
