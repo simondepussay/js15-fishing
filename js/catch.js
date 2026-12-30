@@ -255,7 +255,7 @@ const Catch = (() => {
       for (x.font = `800 ${size}px ${font}`; size > 14 && x.measureText(s).width > max;) x.font = `800 ${(size -= 2)}px ${font}`;
       x.fillText(s, a, b);
     };
-    text("フィッシュシー  FISH SEA", 540, 112, 46, "#1F6F80");
+    text(_t("5つの海") === "5つの海" ? "5つの海  THE 5 SEAS" : _t("5つの海"), 540, 112, 46, "#1F6F80");
     text(`${r.label}  ${"★".repeat(r.stars)}`, 540, 262, 44, r.stars > 1 ? LEVELS[r.stars - 1].c : "#8AA3A8");
     if (lv === 4) text(_t("ヌシ！ とても大きい！"), 540, 322, 40, "#C77A00");
     if (im) { const k = Math.min(800 / im.w, 430 / im.h); x.drawImage(im.img, 540 - (im.w * k) / 2, 570 - (im.h * k) / 2, im.w * k, im.h * k); }

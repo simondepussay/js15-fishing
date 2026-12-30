@@ -245,7 +245,7 @@ svg.hbox { display: block; overflow: visible; pointer-events: none; }
 .gx button { font: inherit; color: inherit; cursor: pointer; }
 .gx :focus-visible { outline: 3px solid #F5B82E; outline-offset: 2px; }
 /* haut : argent, fermer, mers */
-.gx__top { background: #1D3A5F; color: #fff; padding: calc(10px + env(safe-area-inset-top)) 12px 0; }
+.gx__top { background: #1D3A5F; color: #fff; padding: calc(10px + env(safe-area-inset-top)) calc(12px + env(safe-area-inset-right)) 0 calc(12px + env(safe-area-inset-left)); }
 .gx__bar { display: flex; align-items: center; gap: 10px; }
 .gx__bar h2 { flex: 1; margin: 0; font-size: 18px; line-height: 1.2; }
 .gx__money { padding: 6px 12px; border-radius: 99px; background: rgba(255,255,255,.14); font-weight: 800; font-variant-numeric: tabular-nums; }

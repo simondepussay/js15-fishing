@@ -1,4 +1,4 @@
-// Fish Sea : e-mail de statistiques, chaque matin (Google Apps Script).
+// Les 5 mers : e-mail de statistiques, chaque matin (Google Apps Script).
 // 1. script.google.com > Nouveau projet > coller ce fichier
 // 2. mettre la clé ci-dessous (la même que REPORT_KEY dans Azure ; ne jamais la publier)
 // 3. choisir la fonction « installer » > Exécuter > autoriser
@@ -16,7 +16,7 @@ function envoyer() {
   const r = UrlFetchApp.fetch(ADRESSE, { headers: { 'x-report-key': CLE }, muteHttpExceptions: true });
   if (r.getResponseCode() !== 200) throw new Error('Rapport indisponible : code ' + r.getResponseCode());
   const m = message(JSON.parse(r.getContentText()));
-  MailApp.sendEmail({ to: Session.getEffectiveUser().getEmail(), subject: m.sujet, body: m.texte, htmlBody: m.html, name: 'Fish Sea' });
+  MailApp.sendEmail({ to: Session.getEffectiveUser().getEmail(), subject: m.sujet, body: m.texte, htmlBody: m.html, name: 'Les 5 mers' });
 }
 
 function message(d) {
@@ -47,12 +47,12 @@ function message(d) {
   const barres = semaine.map((x, i) => '<td valign="bottom" align="center" style="padding:0 3px;font-size:12px;color:#1D3A5F">' + n(x.visits)
     + '<div style="height:' + Math.max(3, Math.round(n(x.visits) / max * 70)) + 'px;background:' + (i === 6 ? '#FF7A59' : '#5BC7CD') + ';border-radius:5px 5px 0 0"></div><div style="padding-top:4px;color:#5C6F82">' + JOURS[date(x.day).getUTCDay()].slice(0, 3) + '</div></td>').join('');
   const html = '<div style="max-width:520px;margin:auto;font-family:Helvetica,Arial,sans-serif;color:#1D3A5F">'
-    + '<div style="background:#2BA3AA;color:#fff;padding:18px 22px;border-radius:14px 14px 0 0"><b style="font-size:20px">Fish Sea</b><div style="font-size:14px">Hier, ' + long(h.day) + '</div></div>'
+    + '<div style="background:#2BA3AA;color:#fff;padding:18px 22px;border-radius:14px 14px 0 0"><b style="font-size:20px">Les 5 mers</b><div style="font-size:14px">Hier, ' + long(h.day) + '</div></div>'
     + '<div style="border:2px solid #2BA3AA;border-top:0;border-radius:0 0 14px 14px;padding:18px 22px">'
     + '<div style="font-size:15px">Visites</div><div style="font-size:40px;font-weight:bold;line-height:1.15">' + n(h.visits) + '</div><div style="font-size:14px;color:#5C6F82">' + comparaison + '</div>'
     + '<table width="100%" cellspacing="0" style="margin:16px 0;table-layout:fixed"><tr>' + barres + '</tr></table>'
     + '<table width="100%" cellspacing="0" style="font-size:14px">' + lignes.map((l) => '<tr><td style="padding:8px 8px 8px 0;border-top:1px solid #DDE8EC;color:#5C6F82">' + l[0] + '</td><td align="right" style="padding:8px 0;border-top:1px solid #DDE8EC;font-weight:bold">' + l[1] + '</td></tr>').join('') + '</table>'
     + '<p style="font-size:12px;color:#5C6F82;margin:14px 0 0">Totaux anonymes et approximatifs du site.</p></div></div>';
-  const texte = 'Fish Sea, hier (' + long(h.day) + ')\n\nVisites : ' + n(h.visits) + ' (' + comparaison + ')\n' + lignes.map((l) => l[0] + ' : ' + l[1]).join('\n');
-  return { sujet: 'Fish Sea : ' + n(h.visits) + (n(h.visits) > 1 ? ' visites' : ' visite') + ' hier', texte: texte, html: html };
+  const texte = 'Les 5 mers, hier (' + long(h.day) + ')\n\nVisites : ' + n(h.visits) + ' (' + comparaison + ')\n' + lignes.map((l) => l[0] + ' : ' + l[1]).join('\n');
+  return { sujet: 'Les 5 mers : ' + n(h.visits) + (n(h.visits) > 1 ? ' visites' : ' visite') + ' hier', texte: texte, html: html };
 }

@@ -1674,7 +1674,7 @@ body.is-playing { touch-action: none; } /* 指で円を追うとき、画面が�
 .sizes__n small { display: inline; }
 .sizes li button:first-of-type { margin-left: auto; }
 .pick__name { min-width: 0; }
-/* 上のバーが2行にならないよう、せまいときは「FISH SEA」を隠す */
+/* 上のバーが2行にならないよう、せまいときは「THE 5 SEAS」を隠す */
 @media (max-width: 1600px) and (min-width: 761px) {
   .logo span { display: none; }
   .hud__actions { margin-left: auto; }

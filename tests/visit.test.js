@@ -41,7 +41,7 @@ const call = async (f, body, headers = { origin }) => { const c = { log: { error
   let mail; const g = { UrlFetchApp: { fetch: () => ({ getResponseCode: () => 200, getContentText: () => JSON.stringify(r.body) }) }, MailApp: { sendEmail: (m) => { mail = m; } }, Session: { getEffectiveUser: () => ({ getEmail: () => "moi@example.com" }) } };
   vm.createContext(g); vm.runInContext(fs.readFileSync(path.join(__dirname, "../tools/rapport-quotidien/Code.gs"), "utf8"), g);
   g.envoyer();
-  assert(mail.subject === "Fish Sea : 42 visites hier" && mail.body.includes("+8 par rapport à la veille") && mail.body.includes("11 min") && mail.body.includes("Corail"));
+  assert(mail.subject === "Les 5 mers : 42 visites hier" && mail.body.includes("+8 par rapport à la veille") && mail.body.includes("11 min") && mail.body.includes("Corail"));
   const vide = g.message({ days: [...Array(8)].map((_, i) => ({ day: jst(now - (i + 1) * D) })), accounts: 0 });
   assert(!/NaN|undefined|Infinity/.test(vide.html + vide.texte + mail.htmlBody));
   if (process.argv[2]) fs.writeFileSync(process.argv[2], '<meta charset="utf-8"><body style="margin:20px;background:#fff">' + mail.htmlBody);

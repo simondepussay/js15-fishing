@@ -201,7 +201,7 @@ LANG_DATA["en"] = {
     "動画を見て レア以上 +10%": "Watch a video: Rare+ +10%",
     "つぎの一匹：いま +{v}%": "Next fish: now +{v}%",
     "つぎの一匹だけ・あと {adBoostsLeft} 回": "Next fish only · {adBoostsLeft} left",
-    "フィッシュシー": "Fish Sea",
+    "5つの海": "The 5 Seas",
     "円を追いかけ、リズムよくクリックして魚を釣るゲーム。図鑑つき。": "Follow the circle, click to the rhythm and catch fish. Encyclopedia included.",
     "合計": "Total",
     "発見": "Found",
