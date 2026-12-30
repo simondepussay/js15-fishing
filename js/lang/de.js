@@ -350,7 +350,7 @@ LANG_DATA["de"] = {
     "Microsoft でログイン": "Mit Microsoft anmelden",
     "記録はアカウントに保存されます。": "Dein Spielstand wird im Konto gespeichert.",
     "ログアウト": "Abmelden",
-    "メールアドレスか Google で登録・ログインすると、ニックネームと釣り免許証が作れます。記録もどのパソコンでも続きから遊べます。": "Registriere dich oder melde dich mit E-Mail oder Google an, um einen Spitznamen und einen Angelschein zu bekommen und auf jedem Gerät weiterzuspielen.",
+    "メールアドレス・Apple・Google で登録・ログインすると、ニックネームと釣り免許証が作れます。記録もどのパソコンでも続きから遊べます。": "Registriere dich oder melde dich mit E-Mail, Apple oder Google an, um einen Spitznamen und einen Angelschein zu bekommen und auf jedem Gerät weiterzuspielen.",
     "ログイン / 新規登録": "Anmelden / Registrieren",
     "リセット": "Zurücksetzen",
     "アカウントを削除": "Konto löschen",

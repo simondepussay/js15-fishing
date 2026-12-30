@@ -1,4 +1,4 @@
-// アカウント：Microsoft Entra External ID（メール＋パスワード、Google）
+// アカウント：Microsoft Entra External ID（メール＋パスワード、Apple、Google）
 // ログインしていないとき：ブラウザだけに保存（今まで通り）
 // ログインしているとき：記録を /api/save に保存し、どのパソコンでも続きから遊べる
 //
@@ -157,7 +157,7 @@ const Account = (() => {
     }
     if (!me) {
       return `
-        <p>${_t("メールアドレスか Google で登録・ログインすると、ニックネームと釣り免許証が作れます。記録もどのパソコンでも続きから遊べます。")}</p>
+        <p>${_t("メールアドレス・Apple・Google で登録・ログインすると、ニックネームと釣り免許証が作れます。記録もどのパソコンでも続きから遊べます。")}</p>
         <button type="button" class="btn btn--ghost" data-login>${_t("ログイン / 新規登録")}</button>`;
     }
     return `

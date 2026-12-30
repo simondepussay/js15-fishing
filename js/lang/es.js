@@ -350,7 +350,7 @@ LANG_DATA["es"] = {
     "Microsoft でログイン": "Entrar con Microsoft",
     "記録はアカウントに保存されます。": "Tu progreso se guarda en tu cuenta.",
     "ログアウト": "Cerrar sesión",
-    "メールアドレスか Google で登録・ログインすると、ニックネームと釣り免許証が作れます。記録もどのパソコンでも続きから遊べます。": "Regístrate o inicia sesión con correo o Google para tener un apodo y una licencia de pesca, y seguir en cualquier dispositivo.",
+    "メールアドレス・Apple・Google で登録・ログインすると、ニックネームと釣り免許証が作れます。記録もどのパソコンでも続きから遊べます。": "Regístrate o inicia sesión con correo, Apple o Google para tener un apodo y una licencia de pesca, y seguir en cualquier dispositivo.",
     "ログイン / 新規登録": "Iniciar sesión / Registrarse",
     "リセット": "Reiniciar",
     "アカウントを削除": "Eliminar cuenta",

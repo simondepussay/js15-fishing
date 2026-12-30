@@ -299,7 +299,7 @@ LANG_DATA["fr"] = {
     "Microsoft でログイン": "Se connecter avec Microsoft",
     "記録はアカウントに保存されます。": "Votre progression est enregistrée sur le compte.",
     "ログアウト": "Déconnexion",
-    "メールアドレスか Google で登録・ログインすると、ニックネームと釣り免許証が作れます。記録もどのパソコンでも続きから遊べます。": "Inscrivez-vous ou connectez-vous par e-mail ou Google pour obtenir un pseudo et un permis de pêche, et reprendre votre partie sur n'importe quel appareil.",
+    "メールアドレス・Apple・Google で登録・ログインすると、ニックネームと釣り免許証が作れます。記録もどのパソコンでも続きから遊べます。": "Inscrivez-vous ou connectez-vous par e-mail, Apple ou Google pour obtenir un pseudo et un permis de pêche, et reprendre votre partie sur n'importe quel appareil.",
     "ログイン / 新規登録": "Connexion / Inscription",
     "リセット": "Réinitialiser",
     "アカウントを削除": "Supprimer mon compte",
