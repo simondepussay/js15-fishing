@@ -9,6 +9,10 @@ const table = TableClient.fromConnectionString(process.env.STORAGE_CONNECTION, "
 const MAX = 32 * 1024; // 1人あたり 32KB まで
 // sync.js は js/sync.js のコピー（デプロイ前に cp js/sync.js api/save/sync.js）
 const Sync = require("./sync.js");
+// 新しいアカウントの数（1日ごとの合計）。数えられなくても、保存は止めない
+const { bump } = require("../visit/count.js");
+const daily = TableClient.fromConnectionString(process.env.STORAGE_CONNECTION, "daily");
+const countNew = (context) => bump(daily, { accounts: 1 }).catch((e) => context.log.error("count: " + e.message));
 const { remove, isRemoved, sweep } = require("./remove.js");
 
 // ログイン：External ID のアクセストークンを x-tsuri-token ヘッダーで受け取る
@@ -110,7 +114,7 @@ module.exports = async function (context, req) {
       const entity = { partitionKey: "save", rowKey: u.userId, data: text, name: u.name, rev, epoch, ids: JSON.stringify([body.id, ...ids].slice(0, 30)) };
       try {
         if (e) await table.updateEntity(entity, "Replace", { etag: e.etag });
-        else await table.createEntity(entity);
+        else { await table.createEntity(entity); await countNew(context); }
         return (context.res = json({ ...data, rev, epoch }));
       } catch (err) {
         if (err.statusCode === 412 || err.statusCode === 409) continue;
@@ -134,5 +138,6 @@ module.exports = async function (context, req) {
     { partitionKey: "save", rowKey: u.userId, data, name: u.name, rev, epoch, ids: (old && old.ids) || "[]" },
     "Replace"
   );
+  if (!old) await countNew(context);
   context.res = json({ rev, epoch });
 };
