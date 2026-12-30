@@ -307,14 +307,14 @@ const Catch = (() => {
   }
 
   async function send(blob) {
-    const file = new File([blob], "fish-sea.png", { type: "image/png" });
+    const file = new File([blob], "5-mers.png", { type: "image/png" });
     if (navigator.canShare && navigator.canShare({ files: [file] })) {
       try { await navigator.share({ files: [file] }); } catch (_) {} // やめたときも ここに来る
       return;
     }
     const a = document.createElement("a");
     a.href = URL.createObjectURL(blob);
-    a.download = "fish-sea.png";
+    a.download = "5-mers.png";
     a.click();
     setTimeout(() => URL.revokeObjectURL(a.href), 10000);
   }
