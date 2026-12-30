@@ -47,7 +47,7 @@ function newStats() {
     tankDeco: ["port"], // 水槽ごとの飾りつけ（海の id）
     medals: null,   // メダル id → 手に入れた時刻（null = まだ一度も判定していない）
     rods: [],       // 買った釣りざお「海:種類」（js/rods.js）
-    gear: {},       // 海ごとに装備しているさお { port: "rare" }（はずしたら ""）
+    gear: {},       // 海ごとに装備しているさお { port: "rare,size" }（はずしたら ""）
     shops: [],      // 廊下に作ったお店（HALL_SHOPS の id）。入館料がふえる
     aquaName: "",   // 水族館の名前（空なら「海の水族館」）
     quests: null,   // きょうの注文 { day, list: [{ w: だれ, f: 魚, g: お礼, ok }] }
@@ -168,13 +168,13 @@ function fish(perfects = 0, rareBonus = 0, from = null) {
 
   // サイズ（5段階）と価値
   const [min, max] = caught.size;
-  const rod = caught.grandpa ? "" : rodOf(stats, stats.sea);
+  const rod = caught.grandpa ? [] : rodsOf(stats, stats.sea);
   let s = caught.grandpa ? 1 : rollSize(); // おじいちゃんはいつも 148 cm
-  if (rod === "size" && s < 3 && Math.random() < RODS.size.up) s++;
+  if (rod.includes("size") && s < 3 && Math.random() < RODS.size.up) s++;
   const k = SIZES[s];
   const t = k.from + (k.to - k.from) * Math.random();
-  const size = Math.round((s === 4 ? max * t : min + (max - min) * t) * (rod === "size" ? RODS.size.cm : 1));
-  const value = Math.round(caught.value * k.mult * (0.9 + 0.2 * Math.random()) * (1 + 0.05 * Math.min(perfects, 10)) * (rod === "value" ? RODS.value.mul : 1));
+  const size = Math.round((s === 4 ? max * t : min + (max - min) * t) * (rod.includes("size") ? RODS.size.cm : 1));
+  const value = Math.round(caught.value * k.mult * (0.9 + 0.2 * Math.random()) * (1 + 0.05 * Math.min(perfects, 10)) * (rod.includes("value") ? RODS.value.mul : 1));
 
   const pay = Math.max(1, Math.round(value * CATCH_PAY));
   stats.totalValue += value;
@@ -399,7 +399,7 @@ function startFishing() {
 }
 
 // 星の竿：この海で「レア以上」に足すポイント
-const rodRare = () => (rodOf(stats, stats.sea) === "rare" ? RODS.rare.add : 0);
+const rodRare = () => (rodsOf(stats, stats.sea).includes("rare") ? RODS.rare.add : 0);
 
 function beginFishing() {
   if (Game.playing || Catch.busy) return;

@@ -169,7 +169,7 @@ svg.hbox { display: block; overflow: visible; pointer-events: none; }
 .hall__buy small { font-size: 11px; font-weight: 700; }
 
 /* 廊下の窓も、水槽と同じ昼・夕方・夜 */
-.hall__win:not(.hall__lock)::before, .hall__win:not(.hall__lock)::after { content: ""; position: absolute; inset: 0; pointer-events: none; z-index: 1; }
+.hall__win:not(.hall__lock)::before, .hall__win:not(.hall__lock)::after { content: ""; position: absolute; inset: 0; pointer-events: none; z-index: 1; border-radius: calc(var(--u) * 180px - 10px) calc(var(--u) * 180px - 10px) 14px 14px; }
 .hall__win:not(.hall__lock)::before { opacity: var(--dusk); background: linear-gradient(rgba(255, 150, 90, .5), rgba(255, 120, 140, .18) 45%, transparent 75%); mix-blend-mode: soft-light; }
 .hall__win:not(.hall__lock)::after {
   opacity: var(--night);

@@ -1,4 +1,4 @@
-// 釣りざお：きっぷ売り場（廊下）で買う。1本は1つの海だけで使える。海ごとに1本だけ装備できる
+// 釣りざお：きっぷ売り場（廊下）で買う。1本は1つの海だけで使える。同じ海の竿は いっしょに装備できて、効き目もかさなる
 // 値段は「次の海の値段」の何割か（竜宮の海の次はないので、50億を次の海の値段とみなす）
 // ・rare  … レア以上の確率 +15
 // ・size  … 大きさ（cm）1.2倍＋35% でサイズの段階が1つ上（特大まで。ヌシには変わらない）
@@ -14,10 +14,10 @@ function rodPrice(sea, kind) {
   return Math.round((SEAS[i + 1] ? SEAS[i + 1].price : ROD_LAST) * RODS[kind].k);
 }
 const rodId = (sea, kind) => sea + ":" + kind;
-// いま使えるさお（持っていて、装備しているもの）
-function rodOf(save, sea) {
-  const k = (save.gear || {})[sea];
-  return k && RODS[k] && (save.rods || []).includes(rodId(sea, k)) ? k : "";
+// いま使えるさお（持っていて、装備しているもの）の一覧。セーブでは "rare,size" のように「,」でつなぐ
+function rodsOf(save, sea) {
+  const on = String((save.gear || {})[sea] || "").split(",");
+  return Object.keys(RODS).filter((k) => on.includes(k) && (save.rods || []).includes(rodId(sea, k)));
 }
 
 // ---------- 売り場の画面（廊下の上に出る。アプリでも同じものを使う） ----------
@@ -30,11 +30,11 @@ const RodShop = (() => {
   const NAME = { rare: _t("星の竿"), size: _t("ジャンボ竿"), value: _t("お宝竿") };
   const TAG = { rare: _t("レア＋"), size: _t("サイズ"), value: _t("値打ち") };
   const SAY = {
-    idle: [_t("組合のきまりで、竿は いちどに3本まで。"), _t("休けいは 12時から 12時3分。組合のおかげです。"), _t("いすを たのんだら、いすのポスターが来た。"), _t("きっぷも 竿も売る。給料は ひとりぶん。イワシで。"), _t("わたしが 組合の代表です。組合員は わたしだけ。"), _t("ストは 17時から。仕事が終わるのも 17時。"), _t("このつばさは 工具を持つようには できてない。"), _t("暖房を たのんだ。それから 自分がだれか 思い出した。"), _t("5年も勉強した。流氷を。")],
+    idle: [_t("竿は いっしょに 装備できます。組合も みとめました。"), _t("組合のきまりで、竿は いちどに3本まで。"), _t("休けいは 12時から 12時3分。組合のおかげです。"), _t("いすを たのんだら、いすのポスターが来た。"), _t("きっぷも 竿も売る。給料は ひとりぶん。イワシで。"), _t("わたしが 組合の代表です。組合員は わたしだけ。"), _t("ストは 17時から。仕事が終わるのも 17時。"), _t("このつばさは 工具を持つようには できてない。"), _t("暖房を たのんだ。それから 自分がだれか 思い出した。"), _t("5年も勉強した。流氷を。")],
     rare: [_t("星が寄ってくる竿です。わたしには 来ませんけど。")], size: [_t("大きい魚むけ。小さい魚には 組合があるので。")], value: [_t("わたしより 給料のいい魚が釣れます。")],
     poor: [_t("お金が足りない？ おたがいさまです。"), _t("ツケは なし。組合も くれません。")],
     buy: [_t("お買い上げ！ わたしの取り分は ゼロ。組合に言います。"), _t("どうも。これで 氷が半分 買えます。")],
-    on: [_t("よくお似合いで。わたしの制服より。"), _t("装備しました。ぬらして返さないでください。")], off: [_t("しまいました。また 仕事がふえた。")],
+    on: [_t("よくお似合いで。わたしの制服より。"), _t("装備しました。ぬらして返さないでください。")], two: [_t("2本 いっぺんに？ 効き目も かさなります。わたしの疲れみたいに。")], three: [_t("3本とも？ うでは 2本しか ないのに。")], off: [_t("しまいました。また 仕事がふえた。")],
     lock: [_t("その海は 閉まってます。わたしの休暇ねがいと同じ。")],
   };
   const SHORT = { port: "港", kuroshio: "黒潮", sango: "珊瑚", shinkai: "深海", ryugu: "竜宮" }; // 日本語（ほかの言語は s.tab）
@@ -91,7 +91,7 @@ const RodShop = (() => {
   let root = null, el = null, host = null, S = null, sea = "port", kind = "rare", last = "", timer = 0, back = null, onClose = null;
   const $ = (q) => el.querySelector(q);
   const has = (k = kind) => (S.rods || []).includes(rodId(sea, k));
-  const worn = (id = sea) => rodOf(S, id);
+  const worn = (id = sea) => rodsOf(S, id);
   const open = () => S.seas.includes(sea);
   const short = () => rodPrice(sea, kind) - S.money;
   const pick = (k) => { let t; do t = SAY[k][Math.floor(Math.random() * SAY[k].length)]; while (t === last && SAY[k].length > 1); return last = t; };
@@ -124,15 +124,15 @@ const RodShop = (() => {
     el.querySelectorAll(".gx__rod").forEach((b) => { b.innerHTML = rod(sea, b.dataset.kind); });
   }
   function paint(say) {
-    const s = SEAS.find((x) => x.id === sea), own = has(), on = worn() === kind, lack = short();
+    const s = SEAS.find((x) => x.id === sea), own = has(), on = worn().includes(kind), lack = short();
     $(".gx__money").textContent = money(S.money);
     el.querySelectorAll(".gx__seas button").forEach((b) => {
       const id = b.dataset.rodsea;
-      b.className = `${id === sea ? "is-on" : ""} ${S.seas.includes(id) ? "" : "is-lock"} ${worn(id) ? "is-gear" : ""}`;
+      b.className = `${id === sea ? "is-on" : ""} ${S.seas.includes(id) ? "" : "is-lock"} ${worn(id).length ? "is-gear" : ""}`;
       b.setAttribute("aria-pressed", id === sea);
     });
     el.querySelectorAll(".gx__rod").forEach((b) => { b.classList.toggle("is-on", b.dataset.kind === kind); b.setAttribute("aria-pressed", b.dataset.kind === kind); });
-    $(".gx__plates").innerHTML = KINDS.map((k) => `<span class="${k === kind ? "is-on" : ""} ${has(k) ? "is-own" : ""}">${worn() === k ? "✓ " : ""}${TAG[k]}</span>`).join("");
+    $(".gx__plates").innerHTML = KINDS.map((k) => `<span class="${k === kind ? "is-on" : ""} ${has(k) ? "is-own" : ""}">${worn().includes(k) ? "✓ " : ""}${TAG[k]}</span>`).join("");
     $(".gx__what").innerHTML = `<div class="gx__name"><h3>${NAME[kind]}</h3><span class="gx__only">${_t("{sea}だけ", { sea: esc(s.name) })}</span></div>${effect()}`;
     const buy = $(".buy"), eq = $(".eq");
     buy.disabled = own || !open() || lack > 0;
@@ -164,7 +164,7 @@ const RodShop = (() => {
     if (b.classList.contains("gx__x")) { host.sfx("bouton", 0.3); return close(); }
     if (b.dataset.rodsea) {
       host.sfx("bouton", 0.3);
-      sea = b.dataset.rodsea; kind = worn() || kind;
+      sea = b.dataset.rodsea; kind = worn()[0] || kind;
       scene();
       return paint(pick(open() ? "idle" : "lock"));
     }
@@ -184,11 +184,11 @@ const RodShop = (() => {
       return $(".eq").focus({ preventScroll: true });
     }
     if (b.classList.contains("eq") && has()) {
-      const on = worn() === kind;
-      host.wearRod(sea, on ? "" : kind);
+      const now = worn(), on = now.includes(kind);
+      host.wearRod(sea, KINDS.filter((k) => (k === kind ? !on : now.includes(k))).join(","));
       S = host.state();
       host.sfx("bouton", 0.5);
-      paint(pick(on ? "off" : "on"));
+      paint(pick(on ? "off" : ["on", "two", "three"][now.length]));
     }
   }
 
@@ -197,7 +197,7 @@ const RodShop = (() => {
     root = into; host = h; onClose = closed; back = document.activeElement;
     S = host.state();
     sea = S.seas.includes(at) ? at : S.seas[S.seas.length - 1];
-    kind = worn() || "rare";
+    kind = worn()[0] || "rare";
     el = document.createElement("div");
     el.className = "gx";
     el.innerHTML = `<section class="gx__card" role="dialog" aria-modal="true" aria-label="${_t("釣りざお売り場")}">
