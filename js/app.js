@@ -203,6 +203,7 @@ function fish(perfects = 0, rareBonus = 0, from = null) {
     save(); // メダルの判定も ここで（演出のあとに出す）
   };
   save(); // 演出の途中でページを閉じても、釣った魚は残る
+  if (typeof Visit !== "undefined") Visit.fish();
   if (from) Catch.play(caught, s, from, show); else show();
   return caught;
 }
@@ -329,6 +330,7 @@ let lastTouch = Date.now(), playPending = 0;
 setInterval(() => {
   if (document.visibilityState !== "visible" || Date.now() - lastTouch > 120000) return;
   stats.playSec = (stats.playSec || 0) + 10;
+  if (typeof Visit !== "undefined") Visit.tick(10);
   if ((playPending += 10) >= 60) { playPending = 0; save(); }
 }, 10000);
 function playTimeText(sec) {
