@@ -9,7 +9,7 @@ const Splash = (() => {
   el.tabIndex = -1;
   el.innerHTML = `
     <canvas class="splash__sky" aria-hidden="true"></canvas>
-    <div class="splash__title"><div class="splash__fish" aria-hidden="true"></div><b>FISH SEA</b></div>
+    <div class="splash__title"><div class="splash__fish" aria-hidden="true"></div><b>&nbsp;</b></div>
     <div class="splash__foot">
       <div class="splash__bar" role="progressbar" aria-valuemin="0" aria-valuemax="100"><i></i><span class="splash__swim" aria-hidden="true"></span></div>
       <button type="button" class="splash__go" hidden></button>
@@ -90,6 +90,8 @@ const Splash = (() => {
 
   // 届いたものから入れる：ことば、魚の絵
   function dress() {
+    const name = word("5つの海").toUpperCase(), b = $(".splash__title b"); // 訳のファイルが届いたら、そのことばの名前に
+    if (name && b.textContent !== name) b.textContent = name;
     if (!ready && typeof _t === "function" && !$(".splash__label").textContent) $(".splash__label").textContent = word("読み込み中…");
     if ($(".splash__fish").firstChild || typeof fishData === "undefined" || typeof fishSVG !== "function") return;
     const art = (id) => { const f = fishData.find((x) => x.id === id); return f ? fishSVG(f) : ""; };

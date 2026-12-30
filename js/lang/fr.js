@@ -202,7 +202,7 @@ LANG_DATA["fr"] = {
     "つぎの一匹：いま +{v}%": "Prochain poisson : +{v} %",
     "つぎの一匹だけ・あと {adBoostsLeft} 回": "Pour le prochain poisson · encore {adBoostsLeft}",
     // ---- page ----
-    "フィッシュシー": "Fish Sea",
+    "5つの海": "Les 5 mers",
     "円を追いかけ、リズムよくクリックして魚を釣るゲーム。図鑑つき。": "Suivez le cercle, cliquez en rythme et pêchez des poissons. Avec une encyclopédie.",
     "合計": "Total", "発見": "Trouvés", "総額": "Valeur", "所持金": "Argent", "匹": "poissons",
     "海をえらぶ": "Choisir la mer",
