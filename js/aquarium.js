@@ -1405,9 +1405,9 @@ const Aquarium = (() => {
       save();
       renderCollection(catches, openDetail);
     },
-    wearRod(sea, kind) {
-      if (kind && !(stats.rods || []).includes(rodId(sea, kind))) return;
-      stats.gear = { ...(stats.gear || {}), [sea]: kind };
+    wearRod(sea, kinds) {
+      if (kinds && !kinds.split(",").every((k) => (stats.rods || []).includes(rodId(sea, k)))) return;
+      stats.gear = { ...(stats.gear || {}), [sea]: kinds };
       save();
     },
     setName(v) { stats.aquaName = v; save(); },

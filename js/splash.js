@@ -90,7 +90,7 @@ const Splash = (() => {
 
   // 届いたものから入れる：ことば、魚の絵
   function dress() {
-    if (!ready && typeof _t === "function" && !$(".splash__label").textContent) $(".splash__label").textContent = word("海を用意しています");
+    if (!ready && typeof _t === "function" && !$(".splash__label").textContent) $(".splash__label").textContent = word("読み込み中…");
     if ($(".splash__fish").firstChild || typeof fishData === "undefined" || typeof fishSVG !== "function") return;
     const art = (id) => { const f = fishData.find((x) => x.id === id); return f ? fishSVG(f) : ""; };
     $(".splash__fish").innerHTML = art("madai");

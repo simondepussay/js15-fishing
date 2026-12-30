@@ -93,7 +93,8 @@ const Hall = (() => {
     tactile: [_t("ふにゃふにゃ！"), _t("いたっ。ウニだ。"), _t("あくしゅしてくれた！"), _t("あはは！")],
     shoot: [_t("笑って！"), _t("「プランクトン」って言って！"), _t("うごかないで！")],
     shot: [_t("目、つぶっちゃった！"), _t("がくに入れよう。"), _t("いちばん いい角度。")],
-    any: [_t("おお！"), _t("いま 目が合った。"), _t("しーっ、ねてる。"), _t("あしたも来よう。")],
+    any: [_t("おお！"), _t("いま 目が合った。"), _t("しーっ、ねてる。"), _t("あしたも来よう。"),
+      _t("まばたき、しないね！"), _t("あの子、わたしに にてる。"), _t("うちの おふろより 広い。"), _t("あんなふうに およぎたい。"), _t("しゃしん、ぶれた！"), _t("なにを 食べるのかな？"), _t("いま 手をふってくれた！"), _t("名前、つけていい？"), _t("ガラスに はなが くっついた。"), _t("かくれるの、うまいなあ。"), _t("はやい！ もういない！"), _t("これで 3周目です。"), _t("おなかが すいてきた。ごめん。"), _t("ずっと 見ていられる。"), _t("へんな顔！ すき！"), _t("あわを かぞえてた。412。"), _t("出口、どっちだっけ？"), _t("うちの ねこには ないしょ。"), _t("だれが そうじしてるの？"), _t("いま、ため息ついた？"), _t("わたしも 釣りざおが ほしいなあ。"), _t("きっぷ売り場で 竿も 買えるの？"), _t("帰りに 竿を 買っちゃおうかな。")],
     ice: [_t("バニラ！"), _t("いちご！"), _t("いわし！"), _t("ダブルで！")],
   };
 
@@ -224,14 +225,14 @@ const Hall = (() => {
     lamp();
   }
   function sign() {
-    const n = S.name || _t("海の水族館"), w = [...n].reduce((a, c) => a + (c.charCodeAt(0) > 0x2E80 ? 1 : 0.6), 0);
+    const n = S.name || _t("＿＿＿水族館"), w = [...n].reduce((a, c) => a + (c.charCodeAt(0) > 0x2E80 ? 1 : 0.6), 0);
     const el = $(".hall__sign");
     el.innerHTML = `<span style="font-size:calc(var(--u) * ${Math.min(27, 258 / Math.max(5, w)).toFixed(1)}px)">${esc(n)}</span>`;
     el.setAttribute("aria-label", _t("水族館の名前を変える（いま：{name}）", { name: n }));
   }
   function gain(up) {
     const el = $(".hall__gain");
-    const html = `<span>${_t("入館料")} <b>${about(S.rate)}</b> ${_t("／1時間")}</span><span>${_t("所持金")} <b>${about(S.money)}</b></span>`;
+    const html = `<span>${_t("入館料")} <b>${about(S.rate)}</b> ${_t("／1時間")}</span><span>${_t("合計")} <b>${about(S.money)}</b></span>`;
     if (el.dataset.h !== html) { el.dataset.h = html; el.innerHTML = html; }
     if (up) { el.classList.remove("is-up"); void el.offsetWidth; el.classList.add("is-up"); }
   }
@@ -392,6 +393,15 @@ const Hall = (() => {
   function pose(o, p) { if (o.pose !== p) { if (o.pose) o.el.classList.remove("is-" + o.pose); if (p) o.el.classList.add("is-" + p); o.pose = p; } }
   function hop(o, wait = 0) {
     setTimeout(() => { o.el.classList.remove("is-jump"); void o.el.offsetWidth; o.el.classList.add("is-jump"); clearTimeout(o.jt); o.jt = setTimeout(() => o.el.classList.remove("is-jump"), 560); }, wait);
+  }
+  // お客さんのひとこと：ぜんぶ言いおわるまで、同じことばは出さない
+  let bag = [], said = "";
+  function chat() {
+    if (!bag.length) {
+      bag = [...SAY.any].sort(() => Math.random() - 0.5);
+      if (bag[bag.length - 1] === said) bag.reverse();
+    }
+    return said = bag.pop();
   }
   function talk(o, m, ms = 2900) {
     const box = o.el || o;
@@ -726,10 +736,12 @@ const Hall = (() => {
     gain(true);
     actors.filter((o) => !o.stop).sort((a, b) => Math.abs(a.x - U.x) - Math.abs(b.x - U.x)).slice(0, Math.min(3, U.sp.length)).forEach((o) => send(o, U.id));
   }
-  const nameSheet = () => sheet(`<h3>${_t("水族館の名前")}</h3><input maxlength="20" value="${esc(S.name || _t("海の水族館"))}" aria-label="${_t("水族館の名前")}" autocomplete="off" spellcheck="false" enterkeyhint="done">` + buttons([["shut", _t("キャンセル")], ["name", _t("看板をかける")]]));
+  // まだ名前がないとき：「＿＿＿」をぬいた残り（例：「Aquarium 」）から書きはじめる
+  const blank = () => _t("＿＿＿水族館").replace(/[_＿]+/, "");
+  const nameSheet = () => sheet(`<h3>${_t("水族館の名前")}</h3><input maxlength="20" value="${esc(S.name || blank())}" aria-label="${_t("水族館の名前")}" autocomplete="off" spellcheck="false" enterkeyhint="done">` + buttons([["shut", _t("キャンセル")], ["name", _t("看板をかける")]]));
   function setName() {
     const v = $(".hsheet input").value.replace(/\s+/g, " ").trim().slice(0, 20);
-    host.setName(v === _t("海の水族館") ? "" : v);
+    host.setName(v === blank().trim() || /^[_＿\s]*$/.test(v) ? "" : v);
     S = host.state();
     sheet(); sign();
     sfx("achat", 0.6);
@@ -758,7 +770,7 @@ const Hall = (() => {
       if (!o) return;
       if (o.q != null) { sfx("bouton", 0.3); return card(o.q); }
       hop(o); sfx("sursaut", 0.5);
-      if (season) { talk(o, pick(WORDS[season])); spray(6, ...whereIs(b.children[1]), TREAT[season], 150); } else talk(o, pick(SAY.any));
+      if (season) { talk(o, pick(WORDS[season])); spray(6, ...whereIs(b.children[1]), TREAT[season], 150); } else talk(o, chat());
       return;
     }
     if (q("[data-buytank]")) return host.buyTank();
