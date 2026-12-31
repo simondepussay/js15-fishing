@@ -214,7 +214,81 @@
     return state;
   }
 
-  const Sync = { diff, apply, clone, same };
+  // ---- 魚が死ぬ操作の見張り ----
+  // 古い記録のまま開いた端末は、もう えさをもらった魚を「おなかがすいて死んだ」ことにしてしまう。
+  // state（正しい記録）から見て ありえない死は、操作から取りのぞく（魚・持っている数・死んだ数・お墓・おなか）。
+  // 本当に えさがなければ、そろえたあとの記録で あらためて決まる。
+  // cur = 操作を作った端末の記録（わかるときだけ）
+  const STARVE = 26 * 3600e3; // js/aquarium.js と同じ
+  const TANK_MAX = 20;
+  const LIFE = ["full", "fullAt", "fedAt", "starved", "emptyAt"];
+  const tankOf = (stats, t) => (t ? (stats.tanks || [])[t - 1] : stats) || {};
+
+  function guard(state, ops, cur, now = Date.now()) {
+    if (!Array.isArray(ops) || !ops.length) return ops;
+    const st = (state && state.stats) || {}, cs = cur && cur.stats;
+    ops = clone(ops);
+    const at = (...p) => ops.find((o) => o && Array.isArray(o.p) && o.p.length === p.length && o.p.every((x, i) => x === p[i]));
+    const add = (p, v) => { const o = at(...p); if (o) o.v = (+o.v || 0) + v; else ops.push({ o: "add", p, v }); };
+    const sentFed = (t) => {
+      if (cs) return +tankOf(cs, t).fedAt || 0;
+      const o = t ? at("stats", "tanks") : at("stats", "fedAt");
+      return o ? +(t ? ((o.v || [])[t - 1] || {}).fedAt : o.v) || 0 : 0;
+    };
+    // この水槽では、いま新しく死ぬことはない：26時間たっていないか、もう決めてあるか、ほかの端末が あとで えさをあげた
+    const alive = (t) => {
+      const s = tankOf(st, t), fed = +s.fedAt || 0;
+      if (!fed) return false;
+      const sent = sentFed(t);
+      return Math.floor((now - fed) / STARVE) <= (+s.starved || 0) || (!!sent && sent < fed);
+    };
+    const saved = new Set();
+    const graves = at("stats", "graves");
+    if (graves && graves.o === "keyed") {
+      graves.put = (graves.put || []).filter((g) => {
+        const t = +(g && g.t) || 0;
+        if (!g || typeof g.id !== "string" || !alive(t)) return true;
+        saved.add(t);
+        const like = (x) => x && x.id === g.id && (+x.s || 0) === (+g.s || 0) && (+x.t || 0) === t;
+        let m = at("stats", "aquaFish");
+        if (!m) { m = { o: "multi", p: ["stats", "aquaFish"], v: [] }; ops.push(m); }
+        const list = m.v = m.v || [];
+        const here = (st.aquaFish || []).filter((x) => (+x.t || 0) === t).length
+          + list.reduce((n, e) => n + ((+JSON.parse(e.k).t || 0) === t ? e.d : 0), 0);
+        if (here < TANK_MAX) {
+          const e = list.find((x) => like(JSON.parse(x.k)));
+          if (e) e.d++;
+          else {
+            const same = (st.aquaFish || []).find(like);
+            list.push({ k: JSON.stringify(same || (t ? { id: g.id, s: g.s, t } : { id: g.id, s: g.s })), d: 1 });
+          }
+        }
+        const b = (((st.bag || {})[g.id] || [])[g.s]) || [0, 0];
+        add(["stats", "bag", g.id, g.s, 0], 1);
+        if (b[0]) add(["stats", "bag", g.id, g.s, 1], b[1] / b[0]);
+        add(["stats", "dead"], -1);
+        return false;
+      });
+    }
+    // おなかと えさの時刻：あとで えさをもらったほうを残す
+    const older = (t) => { const f = +tankOf(st, t).fedAt || 0, s = sentFed(t); return !!f && (s ? s < f : saved.has(t)); };
+    const drop = older(0) || (saved.has(0) && !(sentFed(0) > (+st.fedAt || 0)));
+    ops = ops.filter((o) => !(drop && o && o.o === "set" && Array.isArray(o.p) && o.p.length === 2 && o.p[0] === "stats" && LIFE.includes(o.p[1])));
+    const tanks = at("stats", "tanks");
+    if (tanks && Array.isArray(tanks.v)) tanks.v.forEach((x, i) => {
+      const s = (st.tanks || [])[i];
+      if (!x || !s || !(older(i + 1) || (saved.has(i + 1) && !(sentFed(i + 1) > (+s.fedAt || 0))))) return;
+      LIFE.forEach((k) => { if (s[k] === undefined) delete x[k]; else x[k] = s[k]; });
+    });
+    return ops.filter((o) => !(o && ((o.o === "add" && Math.abs(+o.v || 0) < 1e-9)
+      || (o.o === "multi" && !(o.v = (o.v || []).filter((e) => e.d)).length)
+      || (o.o === "keyed" && !(o.put || []).length && !(o.del || []).length))));
+  }
+
+  // 形のおかしい操作で止まらないように（apply が あらためて確かめる）
+  const safeGuard = (state, ops, cur, now) => { try { return guard(state, ops, cur, now); } catch (e) { return ops; } };
+
+  const Sync = { diff, apply, guard: safeGuard, clone, same };
   if (typeof module !== "undefined" && module.exports) module.exports = Sync;
   else root.Sync = Sync;
 })(typeof window !== "undefined" ? window : globalThis);

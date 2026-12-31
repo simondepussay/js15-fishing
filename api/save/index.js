@@ -106,7 +106,7 @@ module.exports = async function (context, req) {
       if (ids.includes(body.id)) return (context.res = json({ ...data, rev, epoch })); // 送りなおし：もう足してある
       // やり直す前の記録をもとにした変化：足さずに、いまの記録を返す
       if ((body.epoch || "") !== epoch) return (context.res = json({ ...data, rev, epoch, error: "reset" }, 409));
-      Sync.apply(data, body.ops);
+      Sync.apply(data, Sync.guard(data, body.ops)); // 古い記録のまま開いた端末が、えさをもらった魚を死なせないように
       data.savedAt = Date.now();
       rev++;
       const text = JSON.stringify(data);

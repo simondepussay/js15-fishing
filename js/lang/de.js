@@ -402,6 +402,7 @@ LANG_DATA["de"] = {
     "{fish}（{s}）のお墓：クリックで片づける": "Grab: {fish} ({s}) – klicken zum Aufräumen",
     "えさがなくて、{names}が死んでしまいました…": "Ohne Futter haben es {names} nicht geschafft …",
     "、": ", ",
+    "入館料は、ログインすると受け取れます。": "Melde dich an, um den Eintritt zu kassieren.",
     "入館料 {p} を受け取りました。": "{p} Eintritt kassiert.",
     "入館料が {p} たまっています。": "{p} Eintritt warten.",
     "{tanks}の魚たちがおなかをすかせています。えさをあげよう！": "Die Fische in {tanks} haben Hunger. Füttere sie!",
