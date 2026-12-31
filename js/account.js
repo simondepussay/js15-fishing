@@ -350,6 +350,7 @@ const Account = (() => {
       pend = [];
       epoch = server.epoch || "";
     }
+    pend = Sync.guard(core(server), pend, { stats }); // 古い記録で死んだことになった魚は、もどす
     const merged = Sync.apply(Sync.clone(core(server)), pend);
     base = Sync.clone(core(server)); // copie : la partie ne doit pas modifier la base
     rev = server.rev;
@@ -516,5 +517,5 @@ const Account = (() => {
   }
 
   const settled = init().catch(() => {}); // ログインと記録の読みこみが終わったか（はじめの画面が待つ）
-  return { settled, push, refresh: () => render(), get user() { return me; } };
+  return { settled, push, get ready() { return !!me && sync === "ok"; }, refresh: () => render(), get user() { return me; } };
 })();

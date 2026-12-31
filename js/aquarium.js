@@ -1039,9 +1039,16 @@ const Aquarium = (() => {
     st.starved = 0;
   }
 
+  // アカウントの記録とまだそろえていないブラウザ（ログアウト中・読みこみ中）：ここの記録は古いかもしれない。
+  // ほかの端末で えさをもらった魚を死なせたり、入館料を二重に受け取ったりしないように、時間を進めない
+  function stale() {
+    return !!localStorage.getItem("js15-fishing-user") && !(typeof Account !== "undefined" && Account.ready);
+  }
+
   // えさなしで26時間たつごとに、魚ごとの確率で死んでしまう（回を重ねるほど確率が上がる）
   // 死んでしまったときの知らせを返す（quiet なら自分では出さない）
   function starve(quiet = false, now = Date.now()) {
+    if (stale()) return "";
     const dead = [];
     let acc = false;
     tankIds().forEach((tk) => {
@@ -1129,6 +1136,7 @@ const Aquarium = (() => {
   }
   // 前に計算したときから今までの入館料を足す（12時間分まで）
   function accrue(now = Date.now()) {
+    if (stale()) return;
     if (!stats.gateAt) { stats.gateAt = now; return; }
     const dt = Math.max(0, now - stats.gateAt);
     stats.gateAt = now;
@@ -1138,6 +1146,7 @@ const Aquarium = (() => {
   }
 
   function collect() {
+    if (stale()) return showNotice(_t("入館料は、ログインすると受け取れます。"));
     accrue();
     const v = Math.floor(stats.gate);
     if (v < 1) return;
@@ -1295,7 +1304,7 @@ const Aquarium = (() => {
     setTimeout(() => g.classList.remove("is-pop"), 900);
   }
 
-  $("gateTake").addEventListener("click", () => { if (Math.floor(stats.gate) >= 1) { collectAnim(); collect(); } });
+  $("gateTake").addEventListener("click", () => { if (Math.floor(stats.gate) >= 1) { if (!stale()) collectAnim(); collect(); } });
 
   // タブ：真鍮の棒にぶら下がった看板。ばねで揺れる（選んだ看板は少し下がる）
   const signs = [...$("aquaTabs").querySelectorAll(".hsign")].map((n, i) => ({ n, plate: n.querySelector(".hsign__plate"), str: n.querySelector(".hsign__str"), a: 0, v: 0, L: 12, Lv: 0, ph: i * 1.7 }));
@@ -1705,7 +1714,11 @@ const Aquarium = (() => {
   setInterval(updateLamp, 60 * 1000);
 
   // ページを開いたときにも（水族館を開かなくても）確かめる
-  setTimeout(() => { syncEmpty(); starve(); }, 0);
+  // アカウントの記録を読みおわってから
+  addEventListener("load", () => {
+    const check = () => { if (!stale()) { syncEmpty(); starve(); } };
+    (typeof Account !== "undefined" ? Account.settled : Promise.resolve()).then(check);
+  });
 
   return { open, close };
 })();
