@@ -65,6 +65,11 @@ async function read(userId) {
   }
 }
 
+// 前の iPhone 版は時刻を秒で読む（新しい版は x-tsuri-time: ms を送る）：秒にもどして返す
+const forClient = (req, data) => {
+  const h = req.headers || {};
+  return /CFNetwork/.test(h["user-agent"] || "") && h["x-tsuri-time"] !== "ms" ? Sync.toSec(Sync.clone(data)) : data;
+};
 const json = (body, status = 200) => ({ status, headers: { "Content-Type": "application/json" }, body });
 const newEpoch = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
 
@@ -86,7 +91,7 @@ module.exports = async function (context, req) {
     try { await sweep(table, (m) => context.log.error(m)); } catch (e) { context.log.error("sweep: " + e.message); }
     const e = await read(u.userId);
     if (!e) return (context.res = { status: 204 });
-    context.res = json({ ...JSON.parse(e.data), rev: e.rev || 0, epoch: e.epoch || "" });
+    context.res = json({ ...forClient(req, Sync.fixTimes(JSON.parse(e.data))), rev: e.rev || 0, epoch: e.epoch || "" });
     return;
   }
 
@@ -99,13 +104,13 @@ module.exports = async function (context, req) {
     // ほかの端末と同時に書いたら（etag がちがったら）読みなおして、もう一度足す
     for (let attempt = 0; attempt < 8; attempt++) {
       const e = await read(u.userId);
-      const data = e ? JSON.parse(e.data) : { catches: {}, stats: {} };
+      const data = Sync.fixTimes(e ? JSON.parse(e.data) : { catches: {}, stats: {} });
       const ids = e && e.ids ? JSON.parse(e.ids) : [];
       let rev = (e && e.rev) || 0;
       const epoch = (e && e.epoch) || "";
-      if (ids.includes(body.id)) return (context.res = json({ ...data, rev, epoch })); // 送りなおし：もう足してある
+      if (ids.includes(body.id)) return (context.res = json({ ...forClient(req, data), rev, epoch })); // 送りなおし：もう足してある
       // やり直す前の記録をもとにした変化：足さずに、いまの記録を返す
-      if ((body.epoch || "") !== epoch) return (context.res = json({ ...data, rev, epoch, error: "reset" }, 409));
+      if ((body.epoch || "") !== epoch) return (context.res = json({ ...forClient(req, data), rev, epoch, error: "reset" }, 409));
       Sync.apply(data, Sync.guard(data, body.ops)); // 古い記録のまま開いた端末が、えさをもらった魚を死なせないように
       data.savedAt = Date.now();
       rev++;
@@ -115,7 +120,7 @@ module.exports = async function (context, req) {
       try {
         if (e) await table.updateEntity(entity, "Replace", { etag: e.etag });
         else { await table.createEntity(entity); await countNew(context); }
-        return (context.res = json({ ...data, rev, epoch }));
+        return (context.res = json({ ...forClient(req, data), rev, epoch }));
       } catch (err) {
         if (err.statusCode === 412 || err.statusCode === 409) continue;
         throw err;
@@ -128,7 +133,7 @@ module.exports = async function (context, req) {
   if (!body || typeof body !== "object" || typeof body.catches !== "object" || typeof body.stats !== "object") {
     return (context.res = { status: 400, body: { error: "bad save" } });
   }
-  const data = JSON.stringify({ catches: body.catches, stats: body.stats, savedAt: Date.now() });
+  const data = JSON.stringify({ ...Sync.fixTimes({ catches: body.catches, stats: body.stats }), savedAt: Date.now() });
   if (data.length > MAX) return (context.res = { status: 413, body: { error: "too large" } });
 
   const old = await read(u.userId);
