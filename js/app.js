@@ -349,6 +349,7 @@ function load(data) {
   if (!data) {
     try { data = JSON.parse(localStorage.getItem(SAVE_KEY)); } catch (e) { data = null; }
   }
+  if (data && typeof Sync !== "undefined") Sync.fixTimes(data); // iPhone から届いた秒の時刻
   catches = (data && data.catches) || {};
   stats = Object.assign(newStats(), (data && data.stats) || {});
   migrate();

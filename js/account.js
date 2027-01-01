@@ -336,7 +336,7 @@ const Account = (() => {
       if (!b || b.user !== me.homeAccountId) return null;
       if ((b.epoch || "") !== cloudEpoch) return null;
       IDENTITY.forEach((k) => { b.data.stats[k] = stats[k]; }); // ニックネームは差に入れない
-      return b.data;
+      return Sync.fixTimes(b.data);
     } catch (e) {
       return null;
     }

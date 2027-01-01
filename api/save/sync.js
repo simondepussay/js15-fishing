@@ -150,8 +150,52 @@
     return typeof p[i + 1] === "number" ? [] : {};
   }
 
+  // ---- 時刻の単位 ----
+  // web 版とサーバーはミリ秒、iPhone 版は秒。秒のまま混ざると「1970年から えさなし」になり、魚が死んでしまう。
+  // fixTimes：秒の時刻をミリ秒に直す（もうミリ秒ならそのまま）。toSec：iPhone に渡すときに秒にもどす
+  const TIMES = ["fullAt", "fedAt", "gateAt", "emptyAt"];
+  const ms = (v) => (typeof v === "number" && v > 1e8 ? Math.round(v < 1e11 ? v * 1000 : v) : v);
+  const sec = (v) => (typeof v === "number" && v >= 1e11 ? v / 1000 : v);
+  function eachTime(st, f) {
+    if (!st || typeof st !== "object") return;
+    const some = (o) => { if (o && typeof o === "object") TIMES.forEach((k) => { if (o[k] != null) o[k] = f(o[k]); }); };
+    some(st);
+    if (Array.isArray(st.tanks)) st.tanks.forEach(some);
+    if (Array.isArray(st.log)) st.log.forEach((e) => { if (e && e.at != null) e.at = f(e.at); });
+    if (st.medals && typeof st.medals === "object") Object.keys(st.medals).forEach((k) => { st.medals[k] = f(st.medals[k]); });
+  }
+  function fixTimes(d, now = Date.now()) {
+    const st = d && d.stats;
+    if (!st) return d;
+    eachTime(st, ms);
+    // 単位のまちがいで数えすぎた「死ぬかどうかの回数」
+    [st].concat(Array.isArray(st.tanks) ? st.tanks : []).forEach((t) => {
+      if (t && t.fedAt && t.starved > 1000) t.starved = Math.max(0, Math.floor((Math.min(now, t.emptyAt || now) - t.fedAt) / STARVE));
+    });
+    return d;
+  }
+  function toSec(d) { eachTime(d && d.stats, sec); return d; }
+  // 操作の中の時刻も直す（前の iPhone 版から届いたもの）
+  function fixOps(ops) {
+    if (!Array.isArray(ops)) return ops;
+    return ops.map((op) => {
+      const p = op && op.p;
+      if (!Array.isArray(p) || p[0] !== "stats" || op.v == null) return op;
+      if (p.length === 2 && op.o === "set" && TIMES.includes(p[1])) return { ...op, v: ms(op.v) };
+      if (p.length === 3 && p[1] === "medals") return { ...op, v: ms(op.v) };
+      if (p.length === 2 && (p[1] === "tanks" || p[1] === "log") && Array.isArray(op.v)) {
+        const v = clone(op.v);
+        eachTime({ [p[1]]: v }, ms);
+        return { ...op, v };
+      }
+      if (p.length === 2 && p[1] === "starved" && op.v > 1000) return { ...op, v: 0 };
+      return op;
+    });
+  }
+
   function apply(state, ops) {
-    (ops || []).forEach((op) => {
+    fixTimes(state);
+    (fixOps(ops) || []).forEach((op) => {
       const p = op && op.p;
       if (!Array.isArray(p) || !p.length || p.length > 6) return;
       if (p.some((key) => (typeof key !== "string" && typeof key !== "number") || BAD.includes(key))) return;
@@ -226,8 +270,9 @@
 
   function guard(state, ops, cur, now = Date.now()) {
     if (!Array.isArray(ops) || !ops.length) return ops;
-    const st = (state && state.stats) || {}, cs = cur && cur.stats;
-    ops = clone(ops);
+    state = fixTimes(clone(state)); // もとの記録は変えない
+    const st = (state && state.stats) || {}, cs = cur && cur.stats && fixTimes(clone(cur)).stats;
+    ops = clone(fixOps(ops));
     const at = (...p) => ops.find((o) => o && Array.isArray(o.p) && o.p.length === p.length && o.p.every((x, i) => x === p[i]));
     const add = (p, v) => { const o = at(...p); if (o) o.v = (+o.v || 0) + v; else ops.push({ o: "add", p, v }); };
     const sentFed = (t) => {
@@ -288,7 +333,7 @@
   // 形のおかしい操作で止まらないように（apply が あらためて確かめる）
   const safeGuard = (state, ops, cur, now) => { try { return guard(state, ops, cur, now); } catch (e) { return ops; } };
 
-  const Sync = { diff, apply, guard: safeGuard, clone, same };
+  const Sync = { diff, apply, guard: safeGuard, fixTimes, toSec, clone, same };
   if (typeof module !== "undefined" && module.exports) module.exports = Sync;
   else root.Sync = Sync;
 })(typeof window !== "undefined" ? window : globalThis);
