@@ -1807,6 +1807,29 @@ body.is-playing { touch-action: none; } /* 指で円を追うとき、画面が�
 .hud__stats div:last-child dt { color: var(--b-ink); }
 .hud__stats div:last-child dd { color: var(--b-ink); font-size: 17px; }
 
+/* ログインしていないとき：所持金の左に出す小さな帯 */
+.hud__stats .hud__join { margin-left: auto; }
+.hud__join[hidden] { display: none !important; }
+.hud__join:not([hidden]) + div:last-child { margin-left: 0; }
+.hud__stats .hud__join dd { font-size: 13px; }
+.hud__join button {
+  padding: 7px 14px; border: 0; border-radius: 999px;
+  background: #FFD36B; color: #1E3A5F;
+  font: inherit; font-weight: bold; white-space: nowrap; cursor: pointer;
+}
+.hud__join button:hover { background: #FFC94A; }
+.hud__join button:active { transform: scale(.97); }
+@media (max-width: 760px) {
+  .hud__stats .hud__join dd { font-size: 12px; }
+  .hud__join button { padding: 5px 10px; }
+}
+
+/* はじめてのログイン：どちらの記録を残すか */
+.twosaves { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 14px; }
+.twosaves span { display: block; padding: 10px 12px; border-radius: 16px; background: var(--b-soft); text-align: left; font-size: 13px; }
+.twosaves b { display: block; margin-bottom: 4px; font-size: 14px; color: var(--b-ink); text-align: center; }
+.twosaves i { display: flex; justify-content: space-between; gap: 6px; font-style: normal; white-space: nowrap; }
+
 /* 海のピル：今の海だけ → 押すと広がって海ごとに分かれる */
 .seas {
   position: fixed;

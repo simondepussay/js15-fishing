@@ -884,12 +884,12 @@ function ask(o) {
       resolve(v);
     };
     const key = (e) => {
-      if (e.key === "Escape") { e.stopPropagation(); done(false); }
+      if (e.key === "Escape") { e.stopPropagation(); if (!o.must) done(false); }
     };
     box.addEventListener("click", (e) => {
       const b = e.target.closest("[data-ans]");
       if (b) done(b.dataset.ans === "1");
-      else if (e.target === box) done(false);
+      else if (e.target === box && !o.must) done(false); // must：かならず どちらかを えらぶ
     });
     addEventListener("keydown", key, true);
     document.body.appendChild(box);

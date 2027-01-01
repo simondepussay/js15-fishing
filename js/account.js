@@ -10,6 +10,7 @@
 
 const Account = (() => {
   const box = document.getElementById("account");
+  const join = document.getElementById("join");
   const cfg = window.AUTH_CONFIG || {};
   const LINK_KEY = "js15-fishing-user"; // このブラウザの記録が、どのユーザーのものか
   const PROVIDER_KEY = "js15-fishing-provider"; // 前回ログインしたサービス（自動で入りなおす）
@@ -116,6 +117,8 @@ const Account = (() => {
         <div class="login__menu">${menu}<hr>${Sound.menuPart()}${langPart()}</div>
       </details>`;
     if (editing) box.querySelector("[data-nick-input]")?.focus();
+    // 所持金の左の帯：ログインできるのに、していないときだけ
+    join.hidden = !authOk || !!me;
   }
 
   // ことば：えらぶと、そのことばで読みこみ直す
@@ -232,6 +235,11 @@ const Account = (() => {
     }
     if (e.target.closest("[data-login]")) app.loginRedirect({ scopes: [cfg.scope] });
     if (e.target.closest("[data-logout]")) app.logoutRedirect({ account: me });
+  });
+
+  join.addEventListener("click", () => {
+    if (!swa) return void app.loginRedirect({ scopes: [cfg.scope] });
+    box.querySelector("details").setAttribute("open", "");
   });
 
   // メニューの外をさわったら閉じる（Esc でも）
@@ -362,6 +370,34 @@ const Account = (() => {
     if (pend.length) push();
   }
 
+  // はじめてのログインで、このブラウザにもアカウントにも記録があるとき：どちらで遊ぶか（iPhone 版と同じ）
+  const played = (d) => !!d && !!d.stats && ((d.stats.landed || 0) > 0 || (d.stats.fights || 0) > 0);
+  function summary(name, d) {
+    const st = Object.assign(newStats(), d.stats);
+    const row = (k, v) => `<i>${k}<strong>${v}</strong></i>`;
+    return `<span><b>${name}</b>${row(_t("発見"), fishData.filter((f) => (d.catches || {})[f.id] > 0).length)}${row(_t("所持金"), yen(st.totalValue - st.catchCut + st.sold + st.gateEarned + (st.questEarned || 0) - st.spent))}${row(_t("海"), (st.seas || []).length)}</span>`;
+  }
+  async function keepLocal(local, cloud) {
+    for (;;) {
+      const account = await ask({
+        must: true,
+        title: _t("どちらの記録で遊びますか？"),
+        text: `<span class="twosaves">${summary(_t("このブラウザ"), local)}${summary(_t("アカウント"), cloud)}</span>`,
+        cancel: _t("このブラウザ"),
+        ok: _t("アカウント"),
+      });
+      const sure = await ask({
+        must: true,
+        danger: true,
+        title: _t("この記録を残しますか？"),
+        text: account ? _t("このブラウザの記録は消えて、アカウントの記録になります。") : _t("アカウントの記録は消えて、このブラウザの記録になります。"),
+        ok: _t("残す"),
+        cancel: _t("キャンセル"),
+      });
+      if (sure) return !account;
+    }
+  }
+
   // ログインした直後：アカウントの記録を読む（ニックネームと免許証もここから）
   async function pull() {
     let r;
@@ -390,10 +426,15 @@ const Account = (() => {
         return render();
       }
       epoch = cloud.epoch || "";
+      const both = (!linked || mine) && played(local) && played(cloud);
       // やり直したことのある記録（epoch あり）は、ブラウザの古い記録でまるごと上書きしない
       if (mine && local && !cloud.epoch && (local.savedAt || 0) > (cloud.savedAt || 0)) {
         // 古い版の記録：このブラウザのほうが新しければ、まるごと送る
         whole = true;
+        send = true;
+      } else if (both && await keepLocal(local, cloud)) {
+        whole = true;
+        resetting = true; // ほかの端末にも、この記録にそろえてもらう
         send = true;
       } else {
         load(cloud);
